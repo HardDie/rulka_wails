@@ -28,3 +28,11 @@ RULKA_DIR ?= $(HOME)/Library/Containers/com.isaacmarovitz.Whisky/Bottles/3A0817B
 re-code:
 	scripts/re/decompile.sh "$(RULKA_DIR)"
 	scripts/re/check-rea.sh "$(RULKA_DIR)"
+
+.PHONY: re-assets re-layout
+re-assets:
+	scripts/re/assets.sh "$(RULKA_DIR)"
+
+re-layout:
+	re/.venv/bin/python -I scripts/re/layout.py "$(RULKA_DIR)" re/layout/image-roulette.json \
+		ImageRouletteModule ImageCell 'ContentElementView#1733' TextFileButton

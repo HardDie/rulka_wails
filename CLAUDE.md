@@ -70,13 +70,15 @@ Rules for agents and contributors.
 1. Code: REA MCP server, <https://github.com/morluto/rea>.
    1. Install: `npx rea-agents setup`, pick Claude Code.
    2. Needs Node 22.23.4+, 24.22.1+ or 26.12.1+.
-   3. .NET targets use its `ilspycmd` provider.
+   3. .NET: built-in `inspect-managed-members`; C# text from ILSpy.
    4. Fallback: `scripts/re/decompile.sh` (ILSpy only).
 2. Assets: `scripts/re/assets.sh` + `assets.py`, UnityPy.
    1. REA does not read Unity asset bundles.
    2. UnityPy pinned to 1.25.4 in a venv under `re/.venv`.
    3. Always run Python with `-I`: the bundles are not ours.
    4. Audio to WAV, then mono MP3 by `ffmpeg`.
+   5. TypeTreeGeneratorAPI 0.0.10 rebuilds stripped typetrees.
+   6. `scripts/re/used-assets.tsv` lists the copied assets.
 3. Raw output goes to `re/` and is git-ignored.
 4. Only assets the port uses are copied into `frontend/src/assets/`.
 5. Findings go to `docs/wiki/`.

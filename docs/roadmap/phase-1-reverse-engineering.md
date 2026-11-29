@@ -8,7 +8,7 @@ Findings go to `docs/wiki/`.
 | ID | Sub-step | Status |
 |----|----------|--------|
 | P1.1 | Decompile code | Done |
-| P1.2 | Extract assets | Todo |
+| P1.2 | Extract assets | Done |
 | P1.3 | Layout and style spec | Todo |
 | P1.4 | Config model and storage | Todo |
 | P1.5 | Reference captures | Todo |
