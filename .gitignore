@@ -9,6 +9,7 @@ frontend/dist/*
 !frontend/dist/gitkeep
 frontend/test-results/
 frontend/playwright-report/
+frontend/coverage/
 
 # Go
 coverage.out
