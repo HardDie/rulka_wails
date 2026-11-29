@@ -11,8 +11,8 @@ Findings go to `docs/wiki/`.
 | P1.2 | Extract assets | Done |
 | P1.3 | Layout and style spec | Done |
 | P1.4 | Config model and storage | Done |
-| P1.5 | Reference captures | Todo |
-| P1.6 | Mechanics notes | Todo |
+| P1.5 | Reference captures | Blocked |
+| P1.6 | Mechanics notes | Done |
 | P1.7 | Strings | Todo |
 
 ## P1.1. REA setup and decompile code
@@ -107,6 +107,9 @@ Findings go to `docs/wiki/`.
    5. Each `ImageFill` mode.
 4. Tests: none.
 5. Done when: P5.2 has a reference for each state.
+6. Blocked: needs the owner at the Mac.
+   1. Rulka must run under Whisky and be driven by hand.
+   2. The agent session has no screen-recording or GUI access.
 
 ## P1.6. Mechanics notes
 
