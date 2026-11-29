@@ -103,7 +103,7 @@ describe('roulette actions', () => {
 
   it('call the bindings and swallow results and errors', async () => {
     const calls: unknown[][] = []
-    const names = ['Spin', 'Stop', 'Rotate', 'Regenerate', 'UpdateConfig', 'SetCellCount', 'SaveConfig']
+    const names = ['Spin', 'Stop', 'Rotate', 'Regenerate', 'UpdateConfig', 'SetCellCount', 'SaveConfig', 'DeleteWinner', 'ToggleCover']
     const Roulette = Object.fromEntries(names.map((n, i) => [n, (...a: unknown[]) => {
       calls.push([n, ...a])
       return i % 2 ? Promise.reject(new Error(n)) : Promise.resolve(true)
@@ -117,6 +117,11 @@ describe('roulette actions', () => {
     await roulette.updateConfig(cfg)
     await roulette.setCellCount(4)
     await expect(roulette.saveConfig()).resolves.toBeUndefined()
-    expect(calls).toEqual([['Spin'], ['Stop'], ['Rotate'], ['Regenerate'], ['UpdateConfig', cfg], ['SetCellCount', 4], ['SaveConfig']])
+    await expect(roulette.deleteWinner()).resolves.toBeUndefined()
+    await expect(roulette.toggleCover(3)).resolves.toBeUndefined()
+    expect(calls).toEqual([
+      ['Spin'], ['Stop'], ['Rotate'], ['Regenerate'], ['UpdateConfig', cfg], ['SetCellCount', 4], ['SaveConfig'],
+      ['DeleteWinner'], ['ToggleCover', 3],
+    ])
   })
 })

@@ -1,5 +1,5 @@
-import {render} from '@testing-library/svelte'
-import {describe, expect, it} from 'vitest'
+import {fireEvent, render} from '@testing-library/svelte'
+import {describe, expect, it, vi} from 'vitest'
 import RouletteStrip from './RouletteStrip.svelte'
 import {makeState, refState} from '../../test/states'
 
@@ -104,5 +104,28 @@ describe('RouletteStrip', () => {
     expect(img.style.objectFit).toBe('fill')
     expect(one(container, 'ArrowRight').style.filter).toMatch(/^url\("?#arrow-right-/)
     expect(container.querySelector('filter[id^="arrow-right-"]')).not.toBeNull()
+  })
+
+  it('passes clicks on Closed cells, including empty ones, to onCellClick', async () => {
+    const st = makeState({images: 2, cells: [1, 0, 2]})
+    st.config.cellMode = 2
+    const onCellClick = vi.fn()
+    const {container} = render(RouletteStrip, {state: st, offset: 0, onCellClick})
+    const hits = all(container, 'CellHit')
+    expect(hits).toHaveLength(5)
+    // PreserveAspect: the hit box is the padded content box, like ImageContent.
+    expect(hits[1].style.width).toBe('970px')
+    await fireEvent.click(hits[1])
+    await fireEvent.click(hits[2])
+    expect(onCellClick.mock.calls).toEqual([[1], [2]])
+  })
+
+  it('takes no clicks without onCellClick or outside Closed mode', async () => {
+    const st = refState()
+    st.config.cellMode = 2
+    expect(all(render(RouletteStrip, {state: st, offset: 0}).container, 'CellHit')).toHaveLength(0)
+    const open = refState()
+    const {container} = render(RouletteStrip, {state: open, offset: 0, onCellClick: vi.fn()})
+    expect(all(container, 'CellHit')).toHaveLength(0)
   })
 })

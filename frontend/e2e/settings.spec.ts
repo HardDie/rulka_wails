@@ -250,7 +250,7 @@ test.describe('settings at 1920x1080', () => {
       await expect(timer).toHaveAttribute('data-inert', '')
       await expect(timer.locator('.digits')).toHaveText('00:00:00:00')
     }
-    await expect(main(page).locator('[data-el="DeleteCurrentElementButton"]')).toHaveAttribute('data-inert', '')
+    await expect(main(page).locator('[data-el="DeleteCurrentElementButton"]')).not.toHaveAttribute('data-inert')
   })
 
   test('change a value: state updates, save, value persists after reload', async ({page}) => {
@@ -340,7 +340,7 @@ test.describe('settings at 1920x1080', () => {
     expect((await mockState(page)).config.imageParameters.filtation).toBe(true)
   })
 
-  test('roll, stop, rotate and regenerate call the bindings; stop clicks', async ({page}) => {
+  test('roll, stop, rotate, regenerate and delete winner call the bindings; stop clicks', async ({page}) => {
     await page.addInitScript(() => {
       const w = window as any
       w.__played = []
@@ -356,8 +356,7 @@ test.describe('settings at 1920x1080', () => {
     await main(page).locator('[data-el="SwitchDireciton"]').click()
     await main(page).locator('[data-el="DeleteCurrentElementButton"]').click()
     await expect.poll(() => callNames(page)).toEqual(
-      expect.arrayContaining(['Spin', 'Stop', 'Regenerate', 'Rotate']))
-    expect(await callNames(page)).not.toContain('DeleteWinner')
+      expect.arrayContaining(['Spin', 'Stop', 'Regenerate', 'Rotate', 'DeleteWinner']))
     expect((await mockState(page)).config.startRotation).toBe(90)
     await expect(page.locator('[data-el="SaveButton"]')).toHaveAttribute('data-unsaved', '')
     const played = await page.evaluate(() => (window as any).__played as string[])

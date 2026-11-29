@@ -14,3 +14,5 @@
 | UC-10 | Change a setting | `frontend/src/lib/settings.ts` | Implemented | [uc-10-change-setting.md](desktop-ui/uc-10-change-setting.md) |
 | UC-11 | Save settings | `frontend/src/components/Screen.svelte` | Implemented | [uc-11-save-settings.md](desktop-ui/uc-11-save-settings.md) |
 | UC-12 | Switch cell, random and fill modes | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-12-switch-modes.md](desktop-ui/uc-12-switch-modes.md) |
+| UC-13 | Delete the winner | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-13-delete-winner.md](desktop-ui/uc-13-delete-winner.md) |
+| UC-14 | Open a covered cell | `frontend/src/components/RouletteStrip.svelte` | Implemented | [uc-14-toggle-cover.md](desktop-ui/uc-14-toggle-cover.md) |

@@ -153,6 +153,8 @@ Other cells keep their content.
 
 * `RemoveElement` and `DeleteElement` both match by `FullName`, which for an image is its file name without extension. The list view and the filler share one list, so each removes the first item with that name: with two same-named images in different subfolders, both go (and with three, the winner may stay). `Filler.Delete` matches by `Item.Name` the same way; the service (`roulette.Service.DeleteWinner`) applies both removals to its list, see [Roulette service](Roulette-Service).
 * Step 3 is redundant: `DeleteElement` always ends with `Reset()`.
+* The button has no `ClickSound`: a delete plays nothing.
+* Port: `DeleteCurrentElementButton` calls `DeleteWinner` (P3.6). The emptied cell stays on the centre line; the list view drops the row.
 
 ## 5. Cell modes (`RouletteCellMode`)
 

@@ -40,6 +40,8 @@ Use option 1.
 1. `RouletteStrip.svelte` takes `state`, `offset`, and the animator's `swing` and `covers`.
    1. No timers, no Wails imports.
    2. Types and `imageUrl` come from `lib/model.ts`.
+   3. Optional `onCellClick(cell)` for Closed-mode clicks.
+   4. The app passes `ToggleCover`; the OBS page omits it.
 2. Geometry is in `lib/strip.ts`, pure and tested.
    1. Cell positions reuse `spin.ts` (`cellY`).
 3. The local frame is `field + fieldSize`, turned by `rotate(−startRotation)`.

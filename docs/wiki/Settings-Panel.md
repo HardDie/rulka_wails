@@ -13,7 +13,7 @@ Tab 0 (`MainWindow`), tab 5 (`CustomizationWindowPrefab`) and the top-right Save
 | `frontend/src/lib/settings.ts` | Field specs, input parsing and clamping, switchers, toggles, colors, volumes, slider geometry |
 | `frontend/src/lib/customization.ts` | Tab 5 rows, block tops, list sizes and scroll start |
 | `frontend/src/lib/text.ts` | Visible text by i18n key (Russian until P3.7) |
-| `frontend/src/lib/backend.ts` | `roulette.*` actions: `Spin`, `Stop`, `Rotate`, `Regenerate`, `UpdateConfig`, `SetCellCount`, `SaveConfig` |
+| `frontend/src/lib/backend.ts` | `roulette.*` actions: `Spin`, `Stop`, `Rotate`, `Regenerate`, `UpdateConfig`, `SetCellCount`, `SaveConfig`, `DeleteWinner`, `ToggleCover` |
 | `frontend/src/lib/sound.ts` | `stopClick()` and `Preview` (row play buttons) |
 
 ## Data flow
@@ -63,7 +63,7 @@ Rulka's `UIDataReader.ConfigValueChanged`, applied on every keystroke:
 | `RegenerateButton` | `Regenerate` (does not light Save) | |
 | `CellsModeSwitcher`, `RandomMode`, `ImageFillSwitcher` | next option, wrapping (`EnumSwitcher.Switch`) | |
 | `ToggleFiltration` | `imageParameters.filtation` | |
-| `DeleteCurrentElementButton` | inert; the winner flow (P3.6) wires it | |
+| `DeleteCurrentElementButton` | `DeleteWinner` (see [Mechanics](Mechanics) §4 "Delete winner") | none: the button has no `ClickSound` |
 
 Switcher icons and tooltip keys follow the option; out-of-range values show option 0.
 

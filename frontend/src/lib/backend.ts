@@ -57,4 +57,8 @@ export const roulette = {
   updateConfig: (c: State['config']) => drop(Roulette.UpdateConfig(c)),
   setCellCount: (n: number) => drop(Roulette.SetCellCount(n)),
   saveConfig: () => drop(Roulette.SaveConfig()),
+  // DeleteCurrentElementButton (DeleteWinnerRelatedContent).
+  deleteWinner: () => drop(Roulette.DeleteWinner()),
+  // A click on a Closed-mode cell (CellCover.OnPointerClick).
+  toggleCover: (cell: number) => drop(Roulette.ToggleCover(cell)),
 }

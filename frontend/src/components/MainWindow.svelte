@@ -27,12 +27,14 @@
     onStop?: () => void
     onRotate?: () => void
     onRegenerate?: () => void
+    onDeleteWinner?: () => void
     onConfig?: (c: Config) => void
     onCellCount?: (n: number) => void
   }
 
   let {
-    config = null, cellCount = 0, onOpenFile, onOpenFolder, onRoll, onStop, onRotate, onRegenerate, onConfig, onCellCount,
+    config = null, cellCount = 0, onOpenFile, onOpenFolder, onRoll, onStop, onRotate, onRegenerate, onDeleteWinner, onConfig,
+    onCellCount,
   }: Props = $props()
 
   const switchers: Switcher[] = [SWITCHERS.cellMode, SWITCHERS.randomMode, SWITCHERS.imageFill]
@@ -49,8 +51,8 @@
 <div class="window" data-el="MainWindow">
   <GridButton button={MAIN_LOAD_BUTTONS.file} onclick={onOpenFile} />
   <GridButton button={MAIN_LOAD_BUTTONS.folder} onclick={onOpenFolder} />
-  <!-- Delete winner: the winner flow (P3.6) wires it. -->
-  <GridButton button={MAIN_BUTTONS.remove} />
+  <!-- Delete winner: no ClickSound in Rulka, so no sound. -->
+  <GridButton button={MAIN_BUTTONS.remove} onclick={onDeleteWinner} />
   <GridButton button={MAIN_BUTTONS.regenerate} onclick={onRegenerate} />
   <GridButton button={MAIN_BUTTONS.roll} onclick={onRoll} />
 

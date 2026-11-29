@@ -37,12 +37,13 @@ describe('MainWindow settings', () => {
     expect(onConfig.mock.lastCall![0].imageParameters.filtation).toBe(true)
   })
 
-  it('wires the action buttons; delete winner and the timer stay inert', async () => {
-    const on = {onRoll: vi.fn(), onStop: vi.fn(), onRotate: vi.fn(), onRegenerate: vi.fn()}
+  it('wires the action buttons; the timer stays inert', async () => {
+    const on = {onRoll: vi.fn(), onStop: vi.fn(), onRotate: vi.fn(), onRegenerate: vi.fn(), onDeleteWinner: vi.fn()}
     const {container} = render(MainWindow, {config: config(), ...on})
-    for (const el of ['RollButton', 'StopButton', 'SwitchDireciton', 'RegenerateButton']) await fireEvent.click(one(container, el))
+    const els = ['RollButton', 'StopButton', 'SwitchDireciton', 'RegenerateButton', 'DeleteCurrentElementButton']
+    for (const el of els) await fireEvent.click(one(container, el))
     for (const f of Object.values(on)) expect(f).toHaveBeenCalledOnce()
-    expect(one(container, 'DeleteCurrentElementButton').hasAttribute('data-inert')).toBe(true)
+    expect(one(container, 'DeleteCurrentElementButton').hasAttribute('data-inert')).toBe(false)
     expect(one(container, 'TriggerTimer').hasAttribute('data-inert')).toBe(true)
     expect(one(container, 'TimerName').textContent).toBe('Период автозапуска')
   })

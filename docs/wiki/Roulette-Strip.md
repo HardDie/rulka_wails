@@ -15,13 +15,15 @@
 ## Props
 
 ```svelte
-<RouletteStrip state={st} offset={frame.offset} swing={frame.swing} covers={frame.covers} />
+<RouletteStrip state={st} offset={frame.offset} swing={frame.swing} covers={frame.covers}
+               onCellClick={roulette.toggleCover} />
 ```
 
 * `state`: the roulette `State` from Go.
 * `offset`: strip offset in reference px, up positive. At rest it is `strip.offset`; while spinning the animator passes `offset(plan, t)` (see [Spin animation](Spin-Animation)).
 * `swing`: arrow swing 0..1 (default 0). Each arrow turns by its `maxAngle` (left +25°, right −25°, Unity counter-clockwise) times `swing`, after the left arrow's mirror (`arrowTransform`).
 * `covers`: Closed-mode cover slide per cell index, 0 = covering, 1 = slid away. A missing cell uses its `open` flag. The cover moves by `coverShift`: 2 × the view width, left at 0°, down at 90°, right at 180°, up at 270° (Rulka's `Translate` in `Space.Self` turns `transform.right` twice).
+* `onCellClick`: optional; called with the cell index on a click in Closed mode. The app window passes `roulette.toggleCover` (`ToggleCover`); the OBS page omits it, and then no cell takes clicks.
 * No timers, no Wails calls. The parent places it over the `WorkWindow` box (Screen's `cells` snippet).
 
 ## How it works
@@ -38,6 +40,7 @@
   * The entry size is the size after Rulka's 1600 px cap, so a large file still decides "fits" like Rulka.
 * `filtation`: `image-rendering: pixelated` when off, `auto` when on.
 * Cell modes: Alternate uses the odd tint on `cells[].odd`; Closed draws `CoverMask` + `CellCover` (odd tints) unless `cells[].open`. The cover sits outside the view, like in the prefab.
+* Clicks (Closed mode, with `onCellClick`): Rulka's `CellCover` component sits on `ImageContent`, whose image is the raycast target; the cover and its mask are not. So the port puts a transparent `CellHit` button on the image rect (`placeImage`), or on the padded box when the cell is empty, and the cover mask has `pointer-events: none`. Rulka's empty `ImageContent` keeps the size of its last image; the port uses the padded box.
 * Arrows: `arrows(config, field)` ports `SetupArrow`. They sit in the local frame outside the mask, so they turn with the work window and can overhang its frame. The left one is mirrored around its pivot.
 * Tints come from `config.customSprites` (outer, inner); `DEFAULT_THEME` is the fallback.
 
@@ -57,7 +60,8 @@ Known differences:
 
 ## Not done yet
 
-* Click on a cell to toggle its cover (`ToggleCover`); cell tooltip with the image name.
+* Cell tooltip with the image name (`ImageCell` sets a `Tooltip` with `contentName`).
+* Rulka ignores a cover click while its slide runs (`locked`); the port reverses the slide from where it is.
 * User sprite files in `customSprites` (`filePath`): only the default sprites are drawn.
 * Rulka keeps the filter an image had when it was loaded; the port applies `filtation` at once.
 * The image module has no "mark": `markSize` is used by text modules only.

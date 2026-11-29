@@ -61,6 +61,7 @@
           offset={frame?.offset ?? st.strip.offset}
           swing={frame?.swing ?? 0}
           covers={frame?.covers}
+          onCellClick={roulette.toggleCover}
         />
       {/if}
     {/snippet}
@@ -76,6 +77,7 @@
           onStop={stop}
           onRotate={roulette.rotate}
           onRegenerate={roulette.regenerate}
+          onDeleteWinner={roulette.deleteWinner}
           onConfig={roulette.updateConfig}
           onCellCount={roulette.setCellCount}
         />

@@ -2,6 +2,8 @@
   The roulette strip: cells, images, covers and arrows of the work window.
   It fills the WorkWindow box; the frame (View) is drawn by the parent.
   Data comes from props only (no Wails, no timers), so the OBS page can mount it.
+  `onCellClick` is optional: the app window passes ToggleCover, the OBS page
+  omits it and its cells take no clicks.
   Geometry lives in lib/strip.ts; motion comes from lib/animator.ts.
 -->
 <script lang="ts">
@@ -22,6 +24,7 @@
     viewSize,
     workSize,
     CELL_INSET,
+    CellMode,
   } from '../lib/strip'
   import {isWhite, tintMatrix} from '../lib/tint'
   import arrowLeft from '../assets/sprites/arrowLeft.png'
@@ -35,9 +38,11 @@
     swing?: number
     // Closed-mode cover slides by cell index (animator); missing: at rest.
     covers?: Map<number, number>
+    // Click on a Closed-mode cell (CellCover.OnPointerClick), by cell index.
+    onCellClick?: (cell: number) => void
   }
 
-  let {state: st, offset, swing = 0, covers}: Props = $props()
+  let {state: st, offset, swing = 0, covers, onCellClick}: Props = $props()
   const id = $props.id()
 
   let cfg = $derived(st.config)
@@ -50,6 +55,8 @@
   let colors = $derived(stripColors(cfg))
   let arrowList = $derived(arrows(cfg, field))
   let smooth = $derived(cfg.imageParameters.filtation)
+  // Rulka's CellCover sits on ImageContent: only Closed cells take clicks.
+  let clickable = $derived(!!onCellClick && cfg.cellMode === CellMode.Closed)
   const SRC = {left: arrowLeft, right: arrowRight}
   const EL = {left: 'ArrowLeft', right: 'ArrowRight'}
   let tint = $derived({left: colors.arrowLeft, right: colors.arrowRight})
@@ -112,6 +119,21 @@
               style:object-fit={place.fit}
               style:image-rendering={smooth ? 'auto' : 'pixelated'}
             />
+          {/if}
+          {#if clickable}
+            <!-- Hit box of ImageContent (raycast target even when empty). -->
+            {@const hit = place?.rect ?? box}
+            <button
+              class="hit"
+              type="button"
+              data-el="CellHit"
+              aria-label={c.entry?.name ?? ''}
+              style:left="{hit.x}px"
+              style:top="{hit.y}px"
+              style:width="{hit.w}px"
+              style:height="{hit.h}px"
+              onclick={() => onCellClick?.(c.index)}
+            ></button>
           {/if}
         </div>
         {#if c.covered}
@@ -203,6 +225,16 @@
 
   .cover-mask {
     overflow: hidden;
+    /* The cover is no raycast target; clicks reach the hit box below. */
+    pointer-events: none;
+  }
+
+  .hit {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
 
   .defs {
