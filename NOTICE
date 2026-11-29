@@ -163,3 +163,11 @@ Copyright (c) 2004 Larry Snyder, based on Bitstream Vera Sans
 Copyright (c) 2003 by Bitstream, Inc.
 License: GNU LGPL 2.1 or later.
 Rulka itself uses Microsoft Tahoma, which is not included here.
+
+
+6. Screenshots of Rulka
+=======================
+
+docs/wiki/images/ref-*.png are screenshots of Rulka by Amanwaf,
+taken as visual references for the port (see docs/wiki/Reference-Captures.md).
+All rights in what they show remain with Amanwaf.

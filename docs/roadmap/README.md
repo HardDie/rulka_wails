@@ -5,7 +5,7 @@
 | ID | Phase | File | Status |
 |----|-------|------|--------|
 | P0 | Bootstrap | [phase-0-bootstrap.md](phase-0-bootstrap.md) | In progress |
-| P1 | Reverse engineering | [phase-1-reverse-engineering.md](phase-1-reverse-engineering.md) | In progress |
+| P1 | Reverse engineering | [phase-1-reverse-engineering.md](phase-1-reverse-engineering.md) | Done |
 | P2 | Core logic (Go) | [phase-2-core.md](phase-2-core.md) | Todo |
 | P3 | Desktop UI (Svelte) | [phase-3-desktop-ui.md](phase-3-desktop-ui.md) | Todo |
 | P4 | OBS overlay | [phase-4-obs-overlay.md](phase-4-obs-overlay.md) | Todo |

@@ -11,7 +11,7 @@ Findings go to `docs/wiki/`.
 | P1.2 | Extract assets | Done |
 | P1.3 | Layout and style spec | Done |
 | P1.4 | Config model and storage | Done |
-| P1.5 | Reference captures | Blocked |
+| P1.5 | Reference captures | Done |
 | P1.6 | Mechanics notes | Done |
 | P1.7 | Strings | Done |
 
@@ -107,9 +107,10 @@ Findings go to `docs/wiki/`.
    5. Each `ImageFill` mode.
 4. Tests: none.
 5. Done when: P5.2 has a reference for each state.
-6. Blocked: needs the owner at the Mac.
-   1. Rulka must run under Whisky and be driven by hand.
-   2. The agent session has no screen-recording or GUI access.
+6. Note: captured by an agent with computer use.
+   1. List and how-to: `docs/wiki/Reference-Captures.md`.
+   2. `make re-capture` sets up test images and the wrapper app.
+   3. The spin video is not captured; no screen recorder.
 
 ## P1.6. Mechanics notes
 

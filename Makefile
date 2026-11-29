@@ -40,3 +40,9 @@ re-layout:
 .PHONY: re-strings
 re-strings:
 	python3 -I scripts/re/strings.py "$(RULKA_DIR)" re/layout/image-roulette.json frontend/src/i18n
+
+# Reference captures (P1.5): test images into the bottle, then start Rulka.
+.PHONY: re-capture
+re-capture:
+	re/.venv/bin/python -I scripts/re/ref-images.py "$(RULKA_DIR)/../ref-images"
+	scripts/re/rulka-app.sh "$(RULKA_DIR)"

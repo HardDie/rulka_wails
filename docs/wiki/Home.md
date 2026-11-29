@@ -13,3 +13,4 @@ These pages do not replace the ADRs in `docs/architecture/`.
 * [Config](Config) — settings model, defaults, limits, storage.
 * [Mechanics](Mechanics) — spin, winner, random modes, content list, sounds.
 * [Strings](Strings) — RU and EN UI strings.
+* [Reference captures](Reference-Captures) — screenshots of the original module.
