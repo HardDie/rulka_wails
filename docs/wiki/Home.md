@@ -18,3 +18,4 @@ These pages do not replace the ADRs in `docs/architecture/`.
 * [Screen frame](Screen-Frame) — the Svelte screen frame and its scaling.
 * [Roulette strip](Roulette-Strip) — cells, images, covers and arrows (`RouletteStrip.svelte`).
 * [Spin animation](Spin-Animation) — frame loop, arrow swing, cover slide and sounds (`animator.ts`, `sound.ts`).
+* [Content panel](Content-Panel) — tab 1 image list, load buttons, list scrolling (`ContentPanel.svelte`).

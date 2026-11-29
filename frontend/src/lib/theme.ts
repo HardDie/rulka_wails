@@ -25,3 +25,8 @@ export const PANEL_BORDER = '#387ccd' // ControlPanel frame
 export const SAVE_BORDER = '#397ccd' // HighlightedButton._baseColor
 export const SAVE_BORDER_HOT = '#c71f29' // HighlightedButton._highlightedColor
 export const SAVE_FILL = '#121212'
+// Tab 1 (ContentViewerWindow), set in the prefab, not themed.
+export const VIEWER_BORDER = '#25b632' // Viewer/Border
+export const VIEWER_FILL = '#121212' // Viewer/RouletterBackground
+export const ROW_BORDER = '#133b17' // ContentElementView
+export const LIST_NAME_BORDER = '#a9af47' // FileName input

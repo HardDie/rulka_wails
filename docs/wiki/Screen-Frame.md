@@ -25,4 +25,4 @@ The empty module screen in Svelte (P3.1): work window, save button, control pane
 
 ## Versus the reference
 
-At 1344×756 the frame lines up with `ref-idle-empty.png` within about one screen pixel (borders, tabs, save button). Cells and the arrow: see [Roulette strip](Roulette-Strip). Not drawn yet: the tab windows. Not ported at all: Rulka's main-menu icon column right of the panel and its language/theme buttons.
+At 1344×756 the frame lines up with `ref-idle-empty.png` within about one screen pixel (borders, tabs, save button). Cells and the arrow: see [Roulette strip](Roulette-Strip). Tab 1 and the tab 0 load buttons: see [Content panel](Content-Panel). Not drawn yet: the rest of tab 0 and tab 5. Not ported at all: Rulka's main-menu icon column right of the panel and its language/theme buttons.

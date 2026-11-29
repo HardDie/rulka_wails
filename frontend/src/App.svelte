@@ -1,7 +1,9 @@
 <script lang="ts">
   import Screen from './components/Screen.svelte'
   import RouletteStrip from './components/RouletteStrip.svelte'
-  import {watchState, type State} from './lib/backend'
+  import MainWindow from './components/MainWindow.svelte'
+  import ContentPanel from './components/ContentPanel.svelte'
+  import {content, watchState, type State} from './lib/backend'
   import {Animator, type Frame} from './lib/animator'
   import {Sound, spinSounds, webAudio} from './lib/sound'
 
@@ -28,7 +30,8 @@
   })
 </script>
 
-<main id="root">
+<!-- Rulka shows a loading cursor while images load (AssetsLoader.LoadingStart). -->
+<main id="root" style:cursor={st?.loading ? 'progress' : null}>
   <Screen>
     {#snippet cells()}
       {#if st}
@@ -40,5 +43,32 @@
         />
       {/if}
     {/snippet}
+    {#snippet window(t)}
+      <!-- Windows stay mounted and are hidden, like Unity's SetActive(false). -->
+      <div class="tab-window" hidden={t.window !== 'main'}>
+        <MainWindow onOpenFile={content.openFile} onOpenFolder={content.openFolder} />
+      </div>
+      <div class="tab-window" hidden={t.window !== 'content'}>
+        <ContentPanel
+          items={st?.items ?? []}
+          smooth={st?.config.imageParameters.filtation ?? false}
+          onOpenFile={content.openFile}
+          onOpenFolder={content.openFolder}
+          onClear={content.clear}
+          onRemove={content.remove}
+        />
+      </div>
+    {/snippet}
   </Screen>
 </main>
+
+<style>
+  .tab-window {
+    position: absolute;
+    inset: 0;
+  }
+
+  .tab-window[hidden] {
+    display: none;
+  }
+</style>

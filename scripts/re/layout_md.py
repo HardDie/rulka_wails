@@ -105,8 +105,9 @@ def visuals(comps):
             text = (c.get("m_text") or "").replace("\n", "⏎").replace("|", "\\|")
             if len(text) > 40:
                 text = text[:40] + "…"
+            off = "" if c.get("m_Enabled", 1) else " (disabled)"
             out.append(f"text \"{text}\" {num(c.get('m_fontSize'))}px {hex_color(c.get('m_fontColor'))} {align}"
-                       f"{' ' + style if style else ''}{auto}")
+                       f"{' ' + style if style else ''}{auto}{off}")
         elif t in LAYOUTS:
             p = c.get("m_Padding", {})
             pad = f"{p.get('m_Left', 0)},{p.get('m_Right', 0)},{p.get('m_Top', 0)},{p.get('m_Bottom', 0)}"

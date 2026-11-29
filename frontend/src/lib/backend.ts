@@ -1,6 +1,6 @@
 // Names shared with the Go side. app_test.go checks they match.
 import {EventsOn} from '../../wailsjs/runtime/runtime'
-import {State as getState} from '../../wailsjs/go/bindings/Roulette'
+import * as Roulette from '../../wailsjs/go/bindings/Roulette'
 import type {State} from './model'
 
 export type {State} from './model'
@@ -32,6 +32,17 @@ export function watchState(cb: (st: State) => void): () => void {
     }
   }
   const off = onState(push)
-  getState().then(push, () => {})
+  Roulette.State().then(push, () => {})
   return off
+}
+
+// Content list actions (bindings.Roulette). The new state arrives as an event.
+// Rulka shows nothing for a busy or skipped load, so the result is dropped.
+const drop = (p: Promise<unknown>): Promise<void> => p.then(() => {}, () => {})
+
+export const content = {
+  openFile: () => drop(Roulette.OpenFile()),
+  openFolder: () => drop(Roulette.OpenFolder()),
+  remove: (i: number) => drop(Roulette.Remove(i)),
+  clear: () => drop(Roulette.Clear()),
 }

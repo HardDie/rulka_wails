@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {IMAGE_PREFIX, STATE_EVENT, imageUrl, newer, onState, watchState} from './backend'
+import {IMAGE_PREFIX, STATE_EVENT, content, imageUrl, newer, onState, watchState} from './backend'
 import {makeState} from '../../test/states'
 
 describe('backend names', () => {
@@ -71,5 +71,27 @@ describe('watchState', () => {
     watchState(cb)()
     await Promise.resolve()
     expect(cb).not.toHaveBeenCalled()
+  })
+})
+
+describe('content actions', () => {
+  afterEach(() => {
+    delete (window as any).go
+  })
+
+  it('call the bindings and swallow results and errors', async () => {
+    const calls: unknown[][] = []
+    const fn = (name: string, fail = false) => (...a: unknown[]) => {
+      calls.push([name, ...a])
+      return fail ? Promise.reject(new Error(name)) : Promise.resolve({busy: true, cancelled: false, skipped: []})
+    }
+    ;(window as any).go = {
+      bindings: {Roulette: {OpenFile: fn('OpenFile'), OpenFolder: fn('OpenFolder', true), Remove: fn('Remove', true), Clear: fn('Clear')}},
+    }
+    await expect(content.openFile()).resolves.toBeUndefined()
+    await expect(content.openFolder()).resolves.toBeUndefined()
+    await expect(content.remove(3)).resolves.toBeUndefined()
+    await expect(content.clear()).resolves.toBeUndefined()
+    expect(calls).toEqual([['OpenFile'], ['OpenFolder'], ['Remove', 3], ['Clear']])
   })
 })

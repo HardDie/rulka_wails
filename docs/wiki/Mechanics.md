@@ -136,7 +136,8 @@ Port (`internal/random`):
 
 * Loading replaces the list; there is no "add to list".
 * After a load: `filler.AddContent` + `Reset()`, then `FillPresent()` fills the cells already on screen.
-* A row shows: index (1-based), type ("Image"), name, thumbnail, remove button.
+* A row shows: index (1-based), name, thumbnail, remove button. The type label ("Image") is set but its text component is disabled, so it never shows.
+* The list view is centred on its view (Content pivot 0.5): see [Content panel](Content-Panel).
 
 ### Delete winner (`DeleteWinner`)
 

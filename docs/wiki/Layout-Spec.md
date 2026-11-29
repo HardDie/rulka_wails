@@ -57,6 +57,9 @@ CSS: left = xMin, width = xMax − xMin,
 * Alignment: horizontal/vertical as listed (e.g. `center/middle`).
 * `auto 8-26` means TMP auto-size between those sizes: shrink to fit the box.
 * Texts in the dump hold Rulka's placeholder strings; `i18n KEY` gives the real string key (P1.7).
+* `(disabled)` after a text: the TMP component is off and draws nothing.
+  * Input `Placeholder`s are off in the scene; the input field shows them while empty.
+  * `ContentElementView/ContentType` stays off: rows show no "Image" label.
 
 ## Runtime colors (default theme)
 
@@ -310,42 +313,42 @@ Prefab tables (`ImageCell`, `ContentElementView`, `TextFileButton`) are placed i
 | · · · · · NumericalBlock |  | 1435,357 404×688 | a 0,0–1,1 p 0.5,0.5 pos 0,-136 size 0,-272 |  |
 | · · · · · · RollSpeed |  | 1435,357 100×48 | a 0,1–0,1 p 0,1 pos 0,0 size 100,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · Text Area |  | 1440,362 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · Placeholder |  | 1440,362 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · Placeholder |  | 1440,362 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · Text |  | 1440,362 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "9999​" 22px #ffffff center/middle |
 | · · · · · · · FieldName |  | 1545,356 294×50 | a 1,0.5–1,0.5 p 0,0.5 pos 10,0 size 294.5,50 | text "Скорость" 26px #ffffff left/middle; i18n SPEED |
 | · · · · · · Acceleration |  | 1435,409 100×48 | a 0,1–0,1 p 0,1 pos 0,-52 size 100,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · Text Area |  | 1440,414 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · Placeholder |  | 1440,414 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · Placeholder |  | 1440,414 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · Text |  | 1440,414 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "9999​" 22px #ffffff center/middle |
 | · · · · · · · FieldName |  | 1545,408 294×50 | a 1,0.5–1,0.5 p 0,0.5 pos 10,0 size 294.5,50 | text "Ускорение" 26px #ffffff left/middle; i18n ACCELERATION |
 | · · · · · · Decceleration |  | 1435,461 100×48 | a 0,1–0,1 p 0,1 pos 0,-104 size 100,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · Text Area |  | 1440,466 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · Placeholder |  | 1440,466 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · Placeholder |  | 1440,466 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · Text |  | 1440,466 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "9999​" 22px #ffffff center/middle |
 | · · · · · · · FieldName |  | 1545,460 294×50 | a 1,0.5–1,0.5 p 0,0.5 pos 10,0 size 294.5,50 | text "Замедление" 26px #ffffff left/middle; i18n DECCELERATION |
 | · · · · · · EvenTime |  | 1435,513 100×48 | a 0,1–0,1 p 0,1 pos 0,-156 size 100,48 | img contorlWindow sliced #ffffff; input chars 3 |
 | · · · · · · · Text Area |  | 1440,518 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · Placeholder |  | 1440,518 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · Placeholder |  | 1440,518 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · Text |  | 1440,518 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "999​" 22px #ffffff center/middle |
 | · · · · · · · FieldName |  | 1545,512 294×50 | a 1,0.5–1,0.5 p 0,0.5 pos 10,0 size 294.5,50 | text "Время вращения" 26px #ffffff left/middle; i18n ROLL_TIME |
 | · · · · · · CellWidth |  | 1435,565 100×48 | a 0,1–0,1 p 0,1 pos 0,-208 size 100,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · Text Area |  | 1440,570 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · Placeholder |  | 1440,570 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · Placeholder |  | 1440,570 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · Text |  | 1440,570 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "9999​" 22px #ffffff center/middle |
 | · · · · · · · FieldName |  | 1545,564 294×50 | a 1,0.5–1,0.5 p 0,0.5 pos 10,0 size 294.5,50 | text "Ширина ячейки" 26px #ffffff left/middle; i18n WIDTH |
 | · · · · · · CellHeight |  | 1435,617 100×48 | a 0,1–0,1 p 0,1 pos 0,-260 size 100,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · Text Area |  | 1440,622 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · Placeholder |  | 1440,622 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · Placeholder |  | 1440,622 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · Text |  | 1440,622 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "9999​" 22px #ffffff center/middle |
 | · · · · · · · FieldName |  | 1545,616 294×50 | a 1,0.5–1,0.5 p 0,0.5 pos 10,0 size 294.5,50 | text "Высота ячейки" 26px #ffffff left/middle; i18n HEIGHT |
 | · · · · · · CellGap |  | 1435,669 100×48 | a 0,1–0,1 p 0,1 pos 0,-312 size 100,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · Text Area |  | 1440,674 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · Placeholder |  | 1440,674 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · Placeholder |  | 1440,674 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · Text |  | 1440,674 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "9999​" 22px #ffffff center/middle |
 | · · · · · · · FieldName |  | 1545,668 294×50 | a 1,0.5–1,0.5 p 0,0.5 pos 10,0 size 294.5,50 | text "Между ячейками" 26px #ffffff left/middle; i18n GAP |
 | · · · · · · CellCount |  | 1435,721 100×48 | a 0,1–0,1 p 0,1 pos 0,-364 size 100,48 | img contorlWindow sliced #ffffff; input chars 2 |
 | · · · · · · · Text Area |  | 1440,726 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · Placeholder |  | 1440,726 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · Placeholder |  | 1440,726 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 22px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · Text |  | 1440,726 90×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "99​" 22px #ffffff center/middle |
 | · · · · · · · FieldName |  | 1545,720 294×50 | a 1,0.5–1,0.5 p 0,0.5 pos 10,0 size 294.5,50 | text "Число ячеек" 26px #ffffff left/middle; i18n CELL_COUNT |
 | · · · · ContentViewerWindow | off | 1435,85 404×960 | a 0,0–1,1 p 1,0.5 pos 0,0 size 0,0 |  |
@@ -413,7 +416,7 @@ Prefab tables (`ImageCell`, `ContentElementView`, `TextFileButton`) are placed i
 | · · · · · · · · · · · Border |  | 1705,287 32×32 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 10,10 | img leftArrowOff simple #ffffff |
 | · · · · · · · · · · TextColor | off | 1739,287 32×32 | a 1,0.5–1,0.5 p 0,0.5 pos -70,0 size 32,32 | img fontColor simple #ffffff; button → SetTextColor; tooltip TOOLTIP_TEXT_COLOR |
 | · · · · · · · · · · LoadFont | off | 1773,287 32×32 | a 1,0.5–1,0.5 p 0,0.5 pos -36,0 size 32,32 | img fontSize simple #ffffff; button → LoadFont; tooltip TOOLTIP_LOAD_FONT |
-| · · · · · · · · · · PreferedSize | off | 1738,273 71×60 | a 1,0.5–1,0.5 p 0,0.5 pos -71,0 size 71,60 | text "32x32" 12px #ffffff center/middle; tooltip TOOLTIP_PREFERED_SIZE |
+| · · · · · · · · · · PreferedSize | off | 1738,273 71×60 | a 1,0.5–1,0.5 p 0,0.5 pos -71,0 size 71,60 | text "32x32" 12px #ffffff center/middle (disabled); tooltip TOOLTIP_PREFERED_SIZE |
 | · · · · · · · · · SpriteElementEditor (4) | (layout) | 1435,343 374×60 | a 0,1–0,1 p 0.5,0.5 pos 187,-170 size 374,60 | CustomImageEditor |
 | · · · · · · · · · · SpriteName |  | 1435,343 118×30 | a 0,1–0,1 p 0,0.5 pos -0,-15 size 118,30 | text "Ускорение" 16px #ffffff left/middle auto 10-16; i18n SPRITE_CELL_ODD |
 | · · · · · · · · · · SpritePath |  | 1435,373 118×30 | a 0,0–0,0 p 0,0.5 pos 0,15 size 118,30 | img InputFieldBackground sliced #ffffff (disabled); input |
@@ -429,7 +432,7 @@ Prefab tables (`ImageCell`, `ContentElementView`, `TextFileButton`) are placed i
 | · · · · · · · · · · · Border |  | 1705,357 32×32 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 10,10 | img leftArrowOff simple #ffffff |
 | · · · · · · · · · · TextColor | off | 1739,357 32×32 | a 1,0.5–1,0.5 p 0,0.5 pos -70,0 size 32,32 | img fontColor simple #ffffff; button → SetTextColor; tooltip TOOLTIP_TEXT_COLOR |
 | · · · · · · · · · · LoadFont | off | 1773,357 32×32 | a 1,0.5–1,0.5 p 0,0.5 pos -36,0 size 32,32 | img fontSize simple #ffffff; button → LoadFont; tooltip TOOLTIP_LOAD_FONT |
-| · · · · · · · · · · PreferedSize | off | 1738,343 71×60 | a 1,0.5–1,0.5 p 0,0.5 pos -71,0 size 71,60 | text "32x32" 12px #ffffff center/middle; tooltip TOOLTIP_PREFERED_SIZE |
+| · · · · · · · · · · PreferedSize | off | 1738,343 71×60 | a 1,0.5–1,0.5 p 0,0.5 pos -71,0 size 71,60 | text "32x32" 12px #ffffff center/middle (disabled); tooltip TOOLTIP_PREFERED_SIZE |
 | · · · · · · · · · SpriteElementEditor (5) | (layout) | 1435,413 374×60 | a 0,1–0,1 p 0.5,0.5 pos 187,-240 size 374,60 | CustomImageEditor |
 | · · · · · · · · · · SpriteName |  | 1435,413 118×30 | a 0,1–0,1 p 0,0.5 pos -0,-15 size 118,30 | text "Ускорение" 16px #ffffff left/middle auto 4-16; i18n SPRITE_ARROW_LEFT |
 | · · · · · · · · · · SpritePath |  | 1435,443 118×30 | a 0,0–0,0 p 0,0.5 pos 0,15 size 118,30 | img InputFieldBackground sliced #ffffff (disabled); input |
@@ -465,61 +468,61 @@ Prefab tables (`ImageCell`, `ContentElementView`, `TextFileButton`) are placed i
 | · · · · · · · · · ArrowsConfiguration (1) | (layout) | 1435,553 374×100 | a 0,1–0,1 p 0.5,0.5 pos 187,-400 size 374,100 | Localizator |
 | · · · · · · · · · · ArrowSize |  | 1455,553 64×48 | a 0,1–0,1 p 0,1 pos 20,0 size 64,48 | img contorlWindow sliced #ffffff; input chars 3 |
 | · · · · · · · · · · · Text Area |  | 1460,558 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · · · · · Placeholder |  | 1460,558 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · · · · · Placeholder |  | 1460,558 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · · · · · Text |  | 1460,558 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "100​" 16px #ffffff center/middle |
 | · · · · · · · · · · · FieldName |  | 1519,552 90×50 | a 1,0.5–1,0.5 p 0,0.5 pos 0,0 size 90,50 | text "Размер стрелки" 18px #ffffff left/middle auto 4-18; tooltip TOOLTIP_ARROW_SIZE_DESC; i18n TOOLTIP_ARROW_SIZE |
 | · · · · · · · · · · ArrowPivot |  | 1622,553 64×48 | a 0.5,1–0.5,1 p 0,1 pos 0,0 size 64,48 | img contorlWindow sliced #ffffff; input chars 3 |
 | · · · · · · · · · · · Text Area |  | 1627,558 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · · · · · Placeholder |  | 1627,558 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · · · · · Placeholder |  | 1627,558 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · · · · · Text |  | 1627,558 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "50​" 16px #ffffff center/middle |
 | · · · · · · · · · · · FieldName |  | 1686,552 122×50 | a 1,0.5–1,0.5 p 0,0.5 pos 0,0 size 122.15,50 | text "Pivot" 18px #ffffff left/middle auto 4-18; tooltip TOOLTIP_ARROW_PIVOT_DESC; i18n TOOLTIP_ARROW_PIVOT |
 | · · · · · · · · · · ArrowAttach |  | 1500,605 64×48 | a 0.5,0–0.5,0 p 0.5,0 pos -90,0 size 64,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · · · · · Text Area |  | 1505,610 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · · · · · Placeholder |  | 1505,610 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · · · · · Placeholder |  | 1505,610 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · · · · · Text |  | 1505,610 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "5555​" 16px #ffffff center/middle |
 | · · · · · · · · · · · FieldName |  | 1564,604 235×50 | a 1,0.5–1,0.5 p 0,0.5 pos 0,0 size 234.77,50 | text "ATTACH" 18px #ffffff left/middle auto 4-18; tooltip TOOLTIP_ARROW_ATTACH_DESC; i18n TOOLTIP_ARROW_ATTACH |
 | · · · · · · · · · FieldParameters | (layout) | 1435,663 374×82 | a 0,1–0,1 p 0.5,0.5 pos 187,-501.1 size 374,82.2 | ContentSizeEditor |
 | · · · · · · · · · · FieldName |  | 1435,663 374×25 | a 0,1–1,1 p 0,1 pos 0,0 size 0,25 | text "Отступы для поля" 16px #ffffff center/top; i18n TOOLTIP_FIELD_PADDING |
 | · · · · · · · · · · Left |  | 1435,687 64×48 | a 0,0.5–0,0.5 p 0,0.5 pos 0,-6.7 size 64,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · · · · · Text Area |  | 1440,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · · · · · Placeholder |  | 1440,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · · · · · Placeholder |  | 1440,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · · · · · Text |  | 1440,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "4444​" 16px #ffffff center/middle |
 | · · · · · · · · · · · FieldName |  | 1499,686 40×50 | a 1,0.5–1,0.5 p 0,0.5 pos 0,0 size 40,50 | text "→" 24px #ffffff left/middle |
 | · · · · · · · · · · Right |  | 1530,687 64×48 | a 0,0.5–0,0.5 p 0,0.5 pos 95,-6.7 size 64,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · · · · · Text Area |  | 1535,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · · · · · Placeholder |  | 1535,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · · · · · Placeholder |  | 1535,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · · · · · Text |  | 1535,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "4444​" 16px #ffffff center/middle |
 | · · · · · · · · · · · FieldName |  | 1594,686 40×50 | a 1,0.5–1,0.5 p 0,0.5 pos 0,0 size 40,50 | text "←" 24px #ffffff left/middle |
 | · · · · · · · · · · Top |  | 1625,687 64×48 | a 0,0.5–0,0.5 p 0,0.5 pos 190,-6.7 size 64,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · · · · · Text Area |  | 1630,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · · · · · Placeholder |  | 1630,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · · · · · Placeholder |  | 1630,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · · · · · Text |  | 1630,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "4444​" 16px #ffffff center/middle |
 | · · · · · · · · · · · FieldName |  | 1689,686 40×50 | a 1,0.5–1,0.5 p 0,0.5 pos 0,0 size 40,50 | text "↓" 24px #ffffff left/middle |
 | · · · · · · · · · · Bottom |  | 1720,687 64×48 | a 0,0.5–0,0.5 p 0,0.5 pos 285,-6.7 size 64,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · · · · · Text Area |  | 1725,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · · · · · Placeholder |  | 1725,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · · · · · Placeholder |  | 1725,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · · · · · Text |  | 1725,692 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "4444​" 16px #ffffff center/middle |
 | · · · · · · · · · · · FieldName |  | 1784,686 40×50 | a 1,0.5–1,0.5 p 0,0.5 pos 0,0 size 40,50 | text "↑" 24px #ffffff left/middle |
 | · · · · · · · · · FieldParameters (1) | (layout) | 1435,755 374×82 | a 0,1–0,1 p 0.5,0.5 pos 187,-593.3 size 374,82.2 | ContentSizeEditor |
 | · · · · · · · · · · FieldName |  | 1435,755 374×25 | a 0,1–1,1 p 0,1 pos 0,0 size 0,25 | text "Отступы для поля" 16px #ffffff center/top; i18n TOOLTIP_CELL_PADDING |
 | · · · · · · · · · · Left |  | 1435,779 64×48 | a 0,0.5–0,0.5 p 0,0.5 pos 0,-6.7 size 64,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · · · · · Text Area |  | 1440,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · · · · · Placeholder |  | 1440,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · · · · · Placeholder |  | 1440,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · · · · · Text |  | 1440,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "4444​" 16px #ffffff center/middle |
 | · · · · · · · · · · · FieldName |  | 1499,778 40×50 | a 1,0.5–1,0.5 p 0,0.5 pos 0,0 size 40,50 | text "→" 24px #ffffff left/middle |
 | · · · · · · · · · · Right |  | 1530,779 64×48 | a 0,0.5–0,0.5 p 0,0.5 pos 95,-6.7 size 64,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · · · · · Text Area |  | 1535,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · · · · · Placeholder |  | 1535,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · · · · · Placeholder |  | 1535,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · · · · · Text |  | 1535,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "4444​" 16px #ffffff center/middle |
 | · · · · · · · · · · · FieldName |  | 1594,778 40×50 | a 1,0.5–1,0.5 p 0,0.5 pos 0,0 size 40,50 | text "←" 24px #ffffff left/middle |
 | · · · · · · · · · · Top |  | 1625,779 64×48 | a 0,0.5–0,0.5 p 0,0.5 pos 190,-6.7 size 64,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · · · · · Text Area |  | 1630,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · · · · · Placeholder |  | 1630,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · · · · · Placeholder |  | 1630,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · · · · · Text |  | 1630,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "4444​" 16px #ffffff center/middle |
 | · · · · · · · · · · · FieldName |  | 1689,778 40×50 | a 1,0.5–1,0.5 p 0,0.5 pos 0,0 size 40,50 | text "↓" 24px #ffffff left/middle |
 | · · · · · · · · · · Bottom |  | 1720,779 64×48 | a 0,0.5–0,0.5 p 0,0.5 pos 285,-6.7 size 64,48 | img contorlWindow sliced #ffffff; input chars 4 |
 | · · · · · · · · · · · Text Area |  | 1725,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size -10,-10 | mask |
-| · · · · · · · · · · · · Placeholder |  | 1725,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic; layout-el ignore |
+| · · · · · · · · · · · · Placeholder |  | 1725,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "..." 16px #ffffff center/middle italic (disabled); layout-el ignore |
 | · · · · · · · · · · · · Text |  | 1725,784 54×38 | a 0,0–1,1 p 0.5,0.5 pos 0,0 size 0,0 | text "4444​" 16px #ffffff center/middle |
 | · · · · · · · · · · · FieldName |  | 1784,778 40×50 | a 1,0.5–1,0.5 p 0,0.5 pos 0,0 size 40,50 | text "↑" 24px #ffffff left/middle |
 | · · · · · · SpritesScrollbar |  | 1814,203 20×426 | a 1,0–1,1 p 0.5,0.5 pos -15,-25 size 20,-50 | img sliderShell sliced #ffffff; Scrollbar |
@@ -657,7 +660,7 @@ Prefab tables (`ImageCell`, `ContentElementView`, `TextFileButton`) are placed i
 |---------|-------|--------------|---------------|-------|
 | ContentElementView |  | 362,480 1020×120 | a 0.5,0.5–0.5,0.5 p 0.5,0.5 pos -88.15,0 size 1020,120 | img commonBorder sliced #133b17; ContentElementView |
 | · Numeration |  | 378,495 122×90 | a 0,0–0,1 p 0.5,0.5 pos 76.93,0 size 121.86,-30 | text "1" 30px #ffffff center/middle |
-| · ContentType |  | 506,495 204×90 | a 0,0–0,1 p 0.5,0.5 pos 246.58,0 size 204.41,-30 | text "Image" 30px #235227 center/middle |
+| · ContentType |  | 506,495 204×90 | a 0,0–0,1 p 0.5,0.5 pos 246.58,0 size 204.41,-30 | text "Image" 30px #235227 center/middle (disabled) |
 | · ContentName |  | 506,495 532×90 | a 0,0–0,1 p 0.5,0.5 pos 410.44,0 size 532.14,-30 | text "Image" 20px #ffffff center/middle |
 | · Image |  | 1042,495 250×90 | a 1,0–1,1 p 0.5,0.5 pos -214.7,0 size 250,-30 | img none simple #ffffff preserve-aspect (disabled) |
 | · RemoveButton |  | 1327,520 40×40 | a 1,0.5–1,0.5 p 1,0.5 pos -15,0 size 40,40 | img remove simple #ffffff; button → Remove; tooltip TOOLTIP_DELETE |

@@ -12,3 +12,4 @@
 | [008](008-canvas-scaling.md) | Unity canvas in CSS: reference px and one scale | Accepted |
 | [009](009-roulette-strip.md) | Roulette strip component | Accepted |
 | [010](010-spin-animator.md) | Spin animator and sounds | Accepted |
+| [011](011-content-list-scroll.md) | Content list scroll and tab windows | Accepted |
