@@ -105,7 +105,8 @@ Findings go to `docs/wiki/`.
    3. Mid-spin and stopped on a winner.
    4. Settings panel open.
    5. Each `ImageFill` mode.
-4. Tests: none.
+   6. Each rotation: 90° idle, spin and winner; 180° and 270° idle.
+4. Tests: `captures_doc_test.go` checks the wiki list matches the images.
 5. Done when: P5.2 has a reference for each state.
 6. Note: captured by an agent with computer use.
    1. List and how-to: `docs/wiki/Reference-Captures.md`.

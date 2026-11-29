@@ -199,6 +199,8 @@ At 90°/270° the cell's width and height are swapped first.
 
 So at 90° the strip runs left/right on screen with upright images.
 
+Seen in Rulka at module defaults (see [Reference captures](Reference-Captures)): the recount also rewrites the cell height, like editing "Cell count". At 90° and 270° the field is 1366 long (1386 minus 10 + 10 padding), so the count becomes round(1366 / (196 + 10)) = 7 and the height round((1366 − 6·10) / 7) = 187. Back at 0° or 180° it is 5 cells of 196 again. The arrow follows the rotation: right at 0°, top at 90°, left at 180°, bottom at 270°.
+
 ## 9. Auto-roll timer
 
 `TriggerTimer` links two `CustomTimer`s:
