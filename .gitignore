@@ -4,7 +4,9 @@ re/
 # Wails / frontend
 build/bin/
 frontend/node_modules/
-frontend/dist/
+frontend/package.json.md5
+frontend/dist/*
+!frontend/dist/gitkeep
 frontend/test-results/
 frontend/playwright-report/
 
