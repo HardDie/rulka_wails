@@ -6,3 +6,4 @@
 * [Mechanics](Mechanics)
 * [Strings](Strings)
 * [Reference captures](Reference-Captures)
+* [Roulette service](Roulette-Service)

@@ -69,7 +69,7 @@ The port does not step per frame. It uses the closed form of the same rules (ADR
 * `Roll(motion, layout, state, has)` and `Stop(…)` return a `Plan`: segments (phase, start, duration, offset, speed, accel), the winner cell, the final offset and the length. `has(i)` says whether cell `i` has content.
 * Accelerate starts from the current speed (none if already at `moveSpeed`; `acceleration = 0` jumps to it). Rolling lasts exactly `evenMoveTimer`. Decelerate lasts `speed / decceleration`. A deceleration below 1 is raised to 1 (Rulka would spin forever).
 * Arrow ticks: `Touched(offset)` is the last cell above the arrow line; `Ticks(prev, offset)` is one frame of `CheckArrowsTouch`, starting from `InitialTouched()` (the `Fill` marks, quirk kept).
-* Frame loop: Go stores the plan and its start time; each frame draws `offset(plan, now − start)` and calls `ticks`.
+* Frame loop: Go stores the plan and its start time; each frame draws `offset(plan, now − start)` and calls `ticks`. Which image each cell shows is decided in Go when the plan starts ([Roulette service](Roulette-Service), ADR 006).
 * Fill places cell 0 with the raw `cellHeight` and the arrow line uses it too, while the borders use `CellHeight` (≥ 30). The port keeps both (`RawCellHeight`, `CellHeight`).
 * Deviation: Rulka's stop point depends on the frame rate (the last Accelerate frame overshoots `moveSpeed`, and Decelerate turns that into extra distance). At defaults it lands about 33 px later at 60 fps, 76 px at 144 fps, 367 px at 30 fps than the closed form. `frames_test.go` replays Rulka's frame loop and checks the bound `v·dt·(3 + a/d)`. Content is random, so this is not visible.
 * The motion uses no RNG; Go and TS share `internal/spin/testdata/fixtures.json` and match within 0.5 px.
@@ -150,7 +150,7 @@ Port (`internal/random`):
 
 Other cells keep their content.
 
-* `DeleteElement` matches by `FullName`, which for an image is its file name without extension. Two images with the same name in different subfolders: the first one in the list is removed. The port (`Filler.Delete`) matches by `Item.Name` the same way.
+* `RemoveElement` and `DeleteElement` both match by `FullName`, which for an image is its file name without extension. The list view and the filler share one list, so each removes the first item with that name: with two same-named images in different subfolders, both go (and with three, the winner may stay). `Filler.Delete` matches by `Item.Name` the same way; the service (`roulette.Service.DeleteWinner`) applies both removals to its list, see [Roulette service](Roulette-Service).
 * Step 3 is redundant: `DeleteElement` always ends with `Reset()`.
 
 ## 5. Cell modes (`RouletteCellMode`)
@@ -233,6 +233,7 @@ Port (`internal/content`):
 * "Fails to decode" is checked by reading the image header (`image.DecodeConfig`, format sniffed from the bytes). Skipped files are returned to the caller for the log.
 * `Item.Width`/`Height` are the size after the 1600 px cap (same float math and floor as `TextureToTexture2D`). The pixels themselves are not resized in Go.
 * Unlike Rulka, the last loaded folder is remembered for the pickers, in `content.json` (ADR 004).
+* The ignore of a second load lives in `internal/roulette`: `LoadFolder`/`LoadFile` return `ErrBusy` while a load runs. Cancelling a picker is `Service.Clear()`, called by the bindings.
 
 ## 8. Rotation
 

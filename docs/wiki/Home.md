@@ -14,3 +14,4 @@ These pages do not replace the ADRs in `docs/architecture/`.
 * [Mechanics](Mechanics) — spin, winner, random modes, content list, sounds.
 * [Strings](Strings) — RU and EN UI strings.
 * [Reference captures](Reference-Captures) — screenshots of the original module.
+* [Roulette service](Roulette-Service) — runtime state, cell stream, State JSON.

@@ -1,0 +1,107 @@
+# Roulette service
+
+`internal/roulette` owns the runtime state of the module: the image list, the strip cells, the running spin and the last winner. It ports the glue of Rulka's `ImageRouletteController`, `Roulette` and `ContentFiller` on top of `config`, `content`, `random`, `spin` and `fit`. Design: ADR 006 (`docs/architecture/006-roulette-service.md`).
+
+## API
+
+```go
+s := roulette.New(roulette.Options{
+    Config: cfg, LastFolder: last,          // from config.Load, content.LoadState
+    RNG: nil, Clock: nil,                   // nil: math/rand from time, SystemClock
+    SaveConfig:  func(c config.Config) error { return config.Save(path, c) },
+    SaveContent: func(st content.State) error { return content.SaveState(path, st) },
+})
+cancel := s.Subscribe(roulette.Func(func(st roulette.State) { /* push */ }))
+```
+
+| Method | Rulka | Notes |
+|--------|-------|-------|
+| `State()` | | Copy of the current state. |
+| `Subscribe(sub)` | | Returns cancel. Ordered, one event at a time. |
+| `LoadFolder(dir)`, `LoadFile(path)` | `LoadImages`, `LoadImage` | `ErrBusy` while a load runs. Saves the last folder. |
+| `Remove(i)` | row remove button | Reset + FillPresent. |
+| `Clear()` | `ClearList(true)` | Bindings call it when a picker is cancelled. |
+| `Regenerate()` | Regenerate (`ToggleDuplicates`) | Reset + FillPresent. |
+| `Spin()` | `Roll` | Ignored during the winner snap. |
+| `Stop()` | `StopRoll` | Repeated-stop quirk kept. |
+| `DeleteWinner()` | `DeleteWinnerRelatedContent` | Works at rest and while spinning. |
+| `ToggleCover(cell)` | click on a `CellCover` | Closed mode only. |
+| `UpdateConfig(c)` | settings fields | Clamped; see below. Not saved. |
+| `Rotate()` | `RotateModuleButton(90)` | Recounts the cell height. |
+| `SetCellCount(n)` | "Cell count" field | Rewrites the cell height. |
+| `SaveConfig()` | Save button | ADR 003: only on explicit save. |
+| `Close()` | | Stops the spin timer. |
+
+A subscriber must not call a mutating method from inside `OnChange`: delivery holds the event lock. Start a goroutine for that.
+
+## State JSON
+
+```json
+{
+  "version": 12, "at": 1795953600123.4,
+  "items": [{"id": 1, "name": "cat", "path": "/abs/cat.png", "width": 800, "height": 600}],
+  "lastFolder": "/abs", "loading": false,
+  "config": { "cellWidth": 1000, "...": "config.Config" },
+  "field": {"w": 1366, "h": 1020},
+  "layout": {"cellHeight": 196, "rawCellHeight": 196, "gap": 10, "field": 1020, "count": 5},
+  "strip": {
+    "gen": 1, "offset": 0, "high": 0, "touched": 0, "first": 0,
+    "cells": [{"item": 1, "odd": false, "open": false}],
+    "retained": []
+  },
+  "spinning": true,
+  "spin": {"plan": {"start": {}, "segments": [], "winner": 64, "final": 12802, "duration": 11.7},
+           "startedAt": 1795953600000.0, "stop": false},
+  "rolling": true,
+  "winner": null
+}
+```
+
+* `items[].id` is stable and never reused. `cells[].item` is an ID; 0 is an empty cell.
+* `strip.retained`: entries still shown by cells but no longer in `items` (after Delete winner). Look up IDs in `items` and `retained`.
+* Cell `first + k` is `cells[k]`, drawn at `layout.Y(i, offset)` = `top − i·step + offset`.
+* `strip.cells` holds every cell the running plan will reach. Cells outside the field are under the mask; draw them all or cull by `y`.
+* Sprite: Default → even; Alternate → `odd ? ODD : EVEN`; Closed → even plus a cover (`SPRITE_CELL_ODD_IMG`) unless `open`.
+* Motion: at rest `strip.offset`; while `spin` is set, `offset(plan, (Date.now() − startedAt)/1000)`.
+* Arrow ticks: start each spin from `prev = strip.touched`, then `ticks(layout, prev, offset)` per frame.
+* At the end of a plan, play the winner sound (also when `plan.winner` is −1, as `AnnounceWinner(null)` does). The next state has `winner`.
+* `at` lets a remote view estimate its clock skew against `startedAt`.
+* Image fit is not sent: CSS `object-fit` on the padded box gives the rect of `internal/fit` (see [Mechanics](Mechanics) §6).
+
+## Cell stream
+
+Rulka spawns and disposes cells while the strip moves (`CheckForSpawn`, `DisposeCell`). Both depend only on the offset:
+
+* cell i (> `count`) spawns once `offset > spawnY − top + (i − 1)·step`;
+* cell j is disposed once `offset > disposeY − top + j·step`;
+* equal offsets: spawn first, as in `MoveCells`.
+
+So when a plan starts, Go runs these events up to the plan's highest offset. Each spawn takes its sprite parity and its content from the filler; each dispose in RandomOnScreen returns the content to the pool. The winner snap's `has(i)` spawns cells on demand. The result is the same for any frame rate and any number of views.
+
+* `spawned` / `disposed` are the processed events. They can run ahead of the strip (a plan was cut short by a width change); the present cells are always `layout.Range(high)`.
+* A content change (load, remove, clear, regenerate, mode change, delete winner) rewinds the events to the current moment, then resets the filler. Rulka resets the filler on all of them, so no undo of the pool is needed.
+* During a spin, after a content change, the snap is planned again from the same decelerate end. Once the snap runs, the winner cell is fixed (Rulka's `AdjustWinner` holds the cell).
+* `colorIndex` (Alternate parity) restarts on Fill and FillPresent, as in Rulka; after a rewind it is recovered from the last present cell.
+
+## Config changes
+
+| Change | Effect | Rulka |
+|--------|--------|-------|
+| `fieldSize`, `startRotation` | recount cell height, rebuild | `SetWorkFieldSize` |
+| cell height, gap, cell mode | rebuild (new `gen`, offset 0, Fill) | `CheckCellParameters` |
+| cell width only | stop the spin, keep cells | `CheckCellParameters` width branch |
+| random mode | Reset + FillPresent | `ToggleDuplicates` |
+| speeds, timer | stored; next Spin/Stop uses them | read live each frame |
+| arrows, images, sprites, sounds | stored | views redraw |
+
+The field is the work window (1386 × 1040, swapped at 90°/270°) minus `fieldSize`.
+
+## Deviations
+
+* Speed settings changed mid-spin apply from the next Spin or Stop (plans are closed form, ADR 005).
+* A geometry change cancels the spin. In Rulka `Roulette.Stop` zeroes the speed but the coroutine goes on: it may re-accelerate, and it snaps a winner later.
+* Stop during the winner snap is ignored. Rulka would start a second decelerate on the snap speed.
+* Spin during a manual stop replaces the stop. Rulka runs both coroutines at once.
+* While a load runs, the list shows empty but the filler keeps the old options until the load ends. Rulka empties the shared options at once without a reset.
+* Rulka disposes at most one cell per frame (the `foreach` over a changing list throws). The port has no frames.
+* Disposing an empty cell: Rulka throws inside `MoveCells` (caught). The port returns nothing to the pool. No visible difference.
