@@ -8,7 +8,7 @@ Goal: an empty Wails + Svelte app with all test runners wired.
 | P0.2 | Test runners and `make test` | Done |
 | P0.3 | Docs skeleton and ADR 001 | Done |
 | P0.4 | License and NOTICE | Done |
-| P0.5 | CI on three OSes | Todo |
+| P0.5 | CI on three OSes | Blocked |
 
 ## P0.1. Wails scaffold
 
@@ -73,3 +73,6 @@ Goal: an empty Wails + Svelte app with all test runners wired.
    4. Build output kept as a CI artifact.
 4. Tests: the workflow itself.
 5. Done when: all three jobs are green.
+6. Blocked: the repo has no GitHub remote yet.
+   1. The workflow is written but has not run.
+   2. Push to GitHub, then fix any red job.
