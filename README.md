@@ -8,4 +8,4 @@ The "Рулетка картинок" module from [Rulka](https://amanwaf.itch.i
 
 Status: planning. See [docs/roadmap](docs/roadmap/README.md).
 
-License: GPLv3. Rulka's assets: see `NOTICE`.
+License: GPLv3, see [LICENSE](LICENSE). Rulka's assets: see [NOTICE](NOTICE).
