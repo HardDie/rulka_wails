@@ -854,3 +854,18 @@ func TestPlanMaxSnapDown(t *testing.T) {
 		t.Errorf("planMax %v prefixEnd %v", planMax(p), prefixEnd(p))
 	}
 }
+
+func TestEntry(t *testing.T) {
+	s, _ := newTest(t, config.Default(), 3)
+	e, ok := s.Entry(2)
+	if !ok || e.ID != 2 || e.Name != "a1" {
+		t.Fatalf("Entry(2) = %+v, %v", e, ok)
+	}
+	if _, ok := s.Entry(0); ok {
+		t.Error("Entry(0) found")
+	}
+	s.Clear()
+	if _, ok := s.Entry(2); ok {
+		t.Error("Entry(2) kept after Clear")
+	}
+}

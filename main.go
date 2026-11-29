@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"log"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -15,19 +16,25 @@ var assets embed.FS
 const WindowTitle = "Rulka Image Roulette"
 
 func main() {
-	app := NewApp()
+	paths, err := DefaultPaths()
+	if err != nil {
+		log.Printf("paths: %v", err)
+	}
+	app := NewApp(paths)
 
-	err := wails.Run(&options.App{
+	err = wails.Run(&options.App{
 		Title:  WindowTitle,
 		Width:  1024,
 		Height: 768,
 		AssetServer: &assetserver.Options{
-			Assets: assets,
+			Assets:  assets,
+			Handler: app.Images,
 		},
 		BackgroundColour: &options.RGBA{R: 27, G: 38, B: 54, A: 1},
 		OnStartup:        app.startup,
+		OnShutdown:       app.shutdown,
 		Bind: []interface{}{
-			app,
+			app.Roulette,
 		},
 	})
 	if err != nil {

@@ -10,7 +10,7 @@ test-go:
 	go test ./...
 
 test-ui:
-	cd frontend && npm test
+	cd frontend && npm run check && npm test
 
 test-e2e:
 	cd frontend && npm run test:e2e

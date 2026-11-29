@@ -7,5 +7,10 @@ export function installWailsMock(): void {
   w.runtime = new Proxy({}, {
     get: (_t, name) => name === 'EventsOnMultiple' ? () => noop : noop,
   })
-  w.go = {main: {App: {}}}
+  // bindings.Roulette: every method resolves to null.
+  w.go = {
+    bindings: {
+      Roulette: new Proxy({}, {get: () => () => Promise.resolve(null)}),
+    },
+  }
 }

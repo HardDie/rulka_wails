@@ -129,6 +129,15 @@ func (s *Service) State() State {
 	return s.snapshotLocked()
 }
 
+// Entry returns the entry with id while the list, a cell or the random
+// pool still refers to it. Image servers use it to map IDs to files.
+func (s *Service) Entry(id int) (Entry, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, ok := s.byID[id]
+	return e, ok
+}
+
 // Subscribe adds sub; cancel removes it.
 func (s *Service) Subscribe(sub Subscriber) (cancel func()) {
 	s.subMu.Lock()

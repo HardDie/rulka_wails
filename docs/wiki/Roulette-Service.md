@@ -31,8 +31,30 @@ cancel := s.Subscribe(roulette.Func(func(st roulette.State) { /* push */ }))
 | `SetCellCount(n)` | "Cell count" field | Rewrites the cell height. |
 | `SaveConfig()` | Save button | ADR 003: only on explicit save. |
 | `Close()` | | Stops the spin timer. |
+| `Entry(id)` | | Entry by ID while the list, a cell or the pool refers to it. Image lookup. |
 
 A subscriber must not call a mutating method from inside `OnChange`: delivery holds the event lock. Start a goroutine for that.
+
+## Bindings
+
+Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from the saved config and last folder, calls `bindings.Forward` on startup and `Close` on shutdown.
+
+| Binding | Service | Returns |
+|---------|---------|---------|
+| `State()` | `State()` | First snapshot; then listen to `roulette:state`. |
+| `OpenFolder()` | picker → `LoadFolder` | `LoadResult{cancelled, busy, skipped}` |
+| `OpenFile()` | picker → `LoadFile` | `LoadResult` |
+| `Remove(i)`, `Clear()`, `Regenerate()` | same | |
+| `Spin()`, `Stop()`, `ToggleCover(cell)` | same | `false` if ignored |
+| `DeleteWinner()` | same | the entry, or `null` |
+| `UpdateConfig(c)`, `Rotate()`, `SetCellCount(n)`, `SaveConfig()` | same | |
+
+* Event `roulette:state` (`bindings.StateEvent`) carries every new `State`. In TS: `onState(cb)` from `frontend/src/lib/backend.ts`; generated types in `frontend/wailsjs/go/`.
+* Pickers open in the last folder if it still exists. Titles "Select Folder" / "Select Image", filter `*.png;*.jpg`.
+* Cancel → `Clear()`: the list and the cells empty, as in Rulka.
+* While a load runs, no picker opens and the result has `busy: true`. A picker that returns during a load is ignored the same way.
+* Images: `<img src="/img/{id}">` (`imageUrl(id)` in TS). `internal/media` serves the file of a known entry ID through the Wails AssetServer `Handler`; anything else is 404. The OBS server (P4) can mount the same handler.
+* The Wails runtime is behind the `bindings.Runtime` interface; tests use a fake.
 
 ## State JSON
 
@@ -104,4 +126,5 @@ The field is the work window (1386 × 1040, swapped at 90°/270°) minus `fieldS
 * Spin during a manual stop replaces the stop. Rulka runs both coroutines at once.
 * While a load runs, the list shows empty but the filler keeps the old options until the load ends. Rulka empties the shared options at once without a reset.
 * Rulka disposes at most one cell per frame (the `foreach` over a changing list throws). The port has no frames.
+* Rulka empties the list view before the picker opens; the bindings clear only when it is cancelled (or the load replaces the list).
 * Disposing an empty cell: Rulka throws inside `MoveCells` (caught). The port returns nothing to the pool. No visible difference.

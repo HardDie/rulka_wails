@@ -12,7 +12,7 @@ Every package: no Wails import, injectable RNG and clock, 90% coverage.
 | P2.4 | Spin planner | Done |
 | P2.5 | Image fit | Done |
 | P2.6 | Roulette service | Done |
-| P2.7 | Wails bindings | Todo |
+| P2.7 | Wails bindings | Done |
 
 ## P2.1. Config package
 

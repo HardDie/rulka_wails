@@ -2,27 +2,165 @@ package main
 
 import (
 	"context"
+	"image"
+	"image/png"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
+
+	"github.com/wailsapp/wails/v2/pkg/runtime"
+
+	"rulka_wails/bindings"
+	"rulka_wails/internal/config"
+	"rulka_wails/internal/content"
+	"rulka_wails/internal/media"
 )
-
-type ctxKey struct{}
-
-func TestAppStartupStoresContext(t *testing.T) {
-	app := NewApp()
-	if app.ctx != nil {
-		t.Fatal("new App must have no context before startup")
-	}
-
-	ctx := context.WithValue(context.Background(), ctxKey{}, "rulka")
-	app.startup(ctx)
-
-	if app.ctx != ctx {
-		t.Fatal("startup must store the given context")
-	}
-}
 
 func TestWindowTitle(t *testing.T) {
 	if WindowTitle != "Rulka Image Roulette" {
 		t.Fatalf("WindowTitle = %q", WindowTitle)
+	}
+}
+
+func TestDefaultPaths(t *testing.T) {
+	p, err := DefaultPaths()
+	if err != nil {
+		t.Skip("no user config dir:", err)
+	}
+	if filepath.Base(p.Config) != config.FileName || filepath.Base(p.Content) != content.StateFile {
+		t.Errorf("paths %+v", p)
+	}
+}
+
+// appRuntime is a fake Wails runtime: one folder picker, events counted.
+type appRuntime struct {
+	dir    string
+	events int
+}
+
+func (r *appRuntime) EventsEmit(name string, _ ...any) {
+	if name == bindings.StateEvent {
+		r.events++
+	}
+}
+
+func (r *appRuntime) OpenDirectoryDialog(runtime.OpenDialogOptions) (string, error) {
+	return r.dir, nil
+}
+
+func (r *appRuntime) OpenFileDialog(runtime.OpenDialogOptions) (string, error) {
+	return "", nil
+}
+
+func tempPaths(t *testing.T) Paths {
+	home := t.TempDir()
+	return Paths{
+		Config:  filepath.Join(home, config.AppDir, config.FileName),
+		Content: filepath.Join(home, content.AppDir, content.StateFile),
+	}
+}
+
+func TestAppLoadsSavedFiles(t *testing.T) {
+	p := tempPaths(t)
+	c := config.Default()
+	c.CellGap = 25
+	if err := config.Save(p.Config, c); err != nil {
+		t.Fatal(err)
+	}
+	last := t.TempDir()
+	if err := content.SaveState(p.Content, content.State{LastFolder: last}); err != nil {
+		t.Fatal(err)
+	}
+	a := NewApp(p)
+	st := a.Roulette.State()
+	if st.Config.CellGap != 25 || st.LastFolder != last {
+		t.Errorf("gap %v, folder %q", st.Config.CellGap, st.LastFolder)
+	}
+	a.shutdown(context.Background())
+}
+
+func TestAppBrokenFiles(t *testing.T) {
+	p := tempPaths(t)
+	for _, f := range []string{p.Config, p.Content} {
+		if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f, []byte("{"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a := newApp(p, &appRuntime{})
+	st := a.Roulette.State()
+	if st.Config.CellGap != config.Default().CellGap || st.LastFolder != "" {
+		t.Errorf("not defaults: gap %v, folder %q", st.Config.CellGap, st.LastFolder)
+	}
+}
+
+// The app pushes events after attach, serves loaded images by ID
+// and remembers the folder for the next run.
+func TestAppFlow(t *testing.T) {
+	dir := t.TempDir()
+	f, err := os.Create(filepath.Join(dir, "cat.png"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := png.Encode(f, image.NewRGBA(image.Rect(0, 0, 3, 3))); err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+
+	p := tempPaths(t)
+	rt := &appRuntime{dir: dir}
+	a := newApp(p, rt)
+	a.startup(context.Background()) // no Wails runtime: a.wails is nil
+	if _, err := a.Roulette.OpenFolder(); err != nil {
+		t.Fatal(err)
+	}
+	if rt.events == 0 {
+		t.Error("no state events after startup")
+	}
+	st := a.Roulette.State()
+	if len(st.Items) != 1 {
+		t.Fatalf("items %+v", st.Items)
+	}
+
+	rec := httptest.NewRecorder()
+	a.Images.ServeHTTP(rec, httptest.NewRequest("GET", media.URL(st.Items[0].ID), nil))
+	if rec.Code != http.StatusOK || rec.Header().Get("Content-Type") != "image/png" {
+		t.Errorf("image: %d %q", rec.Code, rec.Header().Get("Content-Type"))
+	}
+	rec = httptest.NewRecorder()
+	a.Images.ServeHTTP(rec, httptest.NewRequest("GET", media.URL(st.Items[0].ID+1), nil))
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("unknown image: %d", rec.Code)
+	}
+
+	a.shutdown(context.Background())
+	n := rt.events
+	a.Roulette.Clear()
+	if rt.events != n {
+		t.Error("events after shutdown")
+	}
+	if again := NewApp(p); again.Roulette.State().LastFolder != dir {
+		t.Errorf("last folder not kept: %q", again.Roulette.State().LastFolder)
+	}
+}
+
+// frontend/src/lib/backend.ts repeats the Go names.
+func TestFrontendNames(t *testing.T) {
+	src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", "backend.ts"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"STATE_EVENT = '" + bindings.StateEvent + "'",
+		"IMAGE_PREFIX = '" + media.Prefix + "'",
+	} {
+		if !strings.Contains(string(src), want) {
+			t.Errorf("backend.ts lacks %q", want)
+		}
 	}
 }

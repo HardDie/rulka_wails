@@ -8,3 +8,4 @@
 | [004](004-last-folder-storage.md) | Last folder storage | Accepted |
 | [005](005-closed-form-spin.md) | Closed-form spin motion | Accepted |
 | [006](006-roulette-service.md) | Roulette service state | Accepted |
+| [007](007-wails-bindings.md) | Wails bindings | Accepted |

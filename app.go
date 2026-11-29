@@ -1,18 +1,99 @@
 package main
 
-import "context"
+import (
+	"context"
+	"log"
+	"net/http"
 
-// App is the Wails application root.
+	"rulka_wails/bindings"
+	"rulka_wails/internal/config"
+	"rulka_wails/internal/content"
+	"rulka_wails/internal/media"
+	"rulka_wails/internal/roulette"
+)
+
+// Paths are the files the app keeps between runs (ADR 003, ADR 004).
+type Paths struct {
+	Config  string
+	Content string
+}
+
+// DefaultPaths are the files under os.UserConfigDir.
+func DefaultPaths() (Paths, error) {
+	c, err := config.DefaultPath()
+	if err != nil {
+		return Paths{}, err
+	}
+	s, err := content.DefaultStatePath()
+	if err != nil {
+		return Paths{}, err
+	}
+	return Paths{Config: c, Content: s}, nil
+}
+
+// App is the Wails application root: the service and its bindings.
 type App struct {
-	ctx context.Context
+	svc      *roulette.Service
+	rt       bindings.Runtime
+	wails    *bindings.WailsRuntime
+	cancel   func()
+	Roulette *bindings.Roulette
+	// Images serves media.Prefix{id} through the Wails AssetServer.
+	Images http.Handler
 }
 
-// NewApp creates the application root.
-func NewApp() *App {
-	return &App{}
+// NewApp loads the config and the last folder and builds the service.
+// Broken files fall back to defaults and are logged.
+func NewApp(p Paths) *App {
+	w := &bindings.WailsRuntime{}
+	a := newApp(p, w)
+	a.wails = w
+	return a
 }
 
-// startup stores the Wails runtime context.
+func newApp(p Paths, rt bindings.Runtime) *App {
+	cfg, err := config.Load(p.Config)
+	if err != nil {
+		log.Printf("config: %v", err)
+	}
+	st, err := content.LoadState(p.Content)
+	if err != nil {
+		log.Printf("content state: %v", err)
+	}
+	svc := roulette.New(roulette.Options{
+		Config:      cfg,
+		LastFolder:  st.LastFolder,
+		SaveConfig:  func(c config.Config) error { return config.Save(p.Config, c) },
+		SaveContent: func(s content.State) error { return content.SaveState(p.Content, s) },
+	})
+	return &App{
+		svc:      svc,
+		rt:       rt,
+		Roulette: bindings.NewRoulette(svc, rt),
+		Images: media.Handler(func(id int) (string, bool) {
+			e, ok := svc.Entry(id)
+			return e.Path, ok
+		}),
+	}
+}
+
+// startup is OnStartup: start the runtime, push state changes.
 func (a *App) startup(ctx context.Context) {
-	a.ctx = ctx
+	if a.wails != nil {
+		a.wails.Start(ctx)
+	}
+	a.attach()
+}
+
+func (a *App) attach() {
+	a.cancel = bindings.Forward(a.svc, a.rt)
+}
+
+// shutdown is OnShutdown: stop events and the spin timer.
+// The last folder is already saved after every load.
+func (a *App) shutdown(context.Context) {
+	if a.cancel != nil {
+		a.cancel()
+	}
+	a.svc.Close()
 }
