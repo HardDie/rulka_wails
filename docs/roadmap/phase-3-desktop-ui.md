@@ -6,7 +6,7 @@ Components render state; logic stays in `frontend/src/lib/` or Go.
 
 | ID | Sub-step | Status |
 |----|----------|--------|
-| P3.1 | Design tokens and screen frame | Todo |
+| P3.1 | Design tokens and screen frame | Done |
 | P3.2 | Roulette strip | Todo |
 | P3.3 | Spin animation and sounds | Todo |
 | P3.4 | Content panel | Todo |

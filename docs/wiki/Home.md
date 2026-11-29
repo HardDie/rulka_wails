@@ -15,3 +15,4 @@ These pages do not replace the ADRs in `docs/architecture/`.
 * [Strings](Strings) — RU and EN UI strings.
 * [Reference captures](Reference-Captures) — screenshots of the original module.
 * [Roulette service](Roulette-Service) — runtime state, cell stream, State JSON.
+* [Screen frame](Screen-Frame) — the Svelte screen frame and its scaling.

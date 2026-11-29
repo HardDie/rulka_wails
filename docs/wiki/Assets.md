@@ -20,6 +20,7 @@ The list was built from the module's scene dump (`make re-layout`, see [Layout s
 * That generator has two bugs, patched in `unity.py`: the align flag of the MonoBehaviour header sits on `m_GameObject` instead of `m_Enabled`, and `List<string>` is typed `string` instead of `vector`.
 * Audio data lives in `Rulka_Data/sharedassets0.resource`; it must be loaded next to `data.unity3d`.
 * The Unity version (2021.3.45f2) is read from the `data.unity3d` header.
+* Some sprites are tight-packed: UnityPy's `Sprite.image` crops them to their texture rect (e.g. `iconImageRoulette` comes out 43×45). Unity's Image draws the whole sprite rect, margin included, so `assets.py` pads each sprite back to `m_Rect` at `m_RD.textureRectOffset`. Without it the tab icons and the save icon render too large.
 
 ## Sounds
 

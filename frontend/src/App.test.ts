@@ -3,8 +3,8 @@ import {describe, expect, it} from 'vitest'
 import App from './App.svelte'
 
 describe('App', () => {
-  it('renders the root element', () => {
+  it('mounts the screen in the root element', () => {
     const {container} = render(App)
-    expect(container.querySelector('main#root')).not.toBeNull()
+    expect(container.querySelector('main#root [data-el="Canvas"]')).not.toBeNull()
   })
 })

@@ -4,7 +4,7 @@ Usage: assets.py <Rulka dir> <out dir>
 
 Writes:
   <out>/textures/<name>.png   Texture2D
-  <out>/sprites/<name>.png    Sprite (cropped from its texture)
+  <out>/sprites/<name>.png    Sprite (its full rect, cut from its texture)
   <out>/audio/<name>.wav      AudioClip
   <out>/fonts/<name>.ttf      Font with embedded data
   <out>/index.tsv             type, name, file, path ID, out file,
@@ -20,6 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from PIL import Image  # noqa: E402
 from unity import Game  # noqa: E402
 
 KINDS = {"Texture2D": "textures", "Sprite": "sprites", "AudioClip": "audio", "Font": "fonts"}
@@ -40,13 +41,33 @@ def geometry(kind, tree):
     return "", "", ""
 
 
-def write(obj, kind, path_base):
+def full_rect(img, tree):
+    """Pads a tight-packed sprite back to its full rect.
+
+    UnityPy crops a sprite to its texture rect. Unity's Image draws the whole
+    sprite rect, transparent margin included, so icons must keep it.
+    """
+    r = tree.get("m_Rect") or {}
+    w, h = round(r.get("width", 0)), round(r.get("height", 0))
+    if (w, h) == img.size or w < img.width or h < img.height:
+        return img
+    off = (tree.get("m_RD") or {}).get("textureRectOffset") or {}
+    x = round(off.get("x", 0))
+    y = h - img.height - round(off.get("y", 0))  # Unity y points up
+    out = Image.new("RGBA", (w, h))
+    out.paste(img.convert("RGBA"), (x, y))
+    return out
+
+
+def write(obj, kind, path_base, tree=None):
     """Writes one object; returns the file names written."""
     data = obj.parse_as_object()
     if kind in ("Texture2D", "Sprite"):
         img = data.image
         if img is None or img.width == 0 or img.height == 0:
             return []
+        if kind == "Sprite":
+            img = full_rect(img, tree or {})
         img.save(path_base + ".png")
         return [path_base + ".png"]
     if kind == "AudioClip":
@@ -88,7 +109,7 @@ def main():
         base = safe(name) if key not in seen else f"{safe(name)}~{obj.path_id}"
         seen[key] = True
         try:
-            written = write(obj, kind, os.path.join(out, KINDS[kind], base))
+            written = write(obj, kind, os.path.join(out, KINDS[kind], base), g.tree(obj))
         except Exception as e:  # one bad object must not stop the dump
             print(f"skip {kind} {name}: {e}", file=sys.stderr)
             continue

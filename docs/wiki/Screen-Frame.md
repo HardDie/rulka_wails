@@ -1,0 +1,28 @@
+# Screen frame
+
+The empty module screen in Svelte (P3.1): work window, save button, control panel and tabs. Decision record: ADR 008 (`docs/architecture/008-canvas-scaling.md`).
+
+## Files
+
+| File | Role |
+|------|------|
+| `frontend/src/styles/tokens.css` | Fonts (`@font-face` for Wine Tahoma), page colors, frame sizes in reference px |
+| `frontend/src/lib/scaler.ts` | Unity Canvas Scaler rule: window size → scale and canvas size |
+| `frontend/src/lib/sprites.ts` | 9-slice sprites and their borders (Unity l b r t → CSS t r b l) |
+| `frontend/src/lib/tint.ts` | `Image.color` multiply as an `feColorMatrix` |
+| `frontend/src/lib/theme.ts` | Default theme tints and the fixed colors (panel, save button) |
+| `frontend/src/lib/tabs.ts` | The six tabs, their icons and windows, click rule |
+| `frontend/src/components/Sliced.svelte` | A sliced Unity Image filling its parent |
+| `frontend/src/components/Screen.svelte` | The frame; mounted by `App.svelte` |
+
+## How it works
+
+* `Screen` renders a `Canvas` div sized in reference px (1920 wide; height follows the window aspect) and scales it with `transform: scale(s)`. Inside, CSS mirrors each RectTransform's anchors: `WorkWindow` is centred with a −247 px shift, `ControlPanel` hangs from the right edge and stretches vertically, `SaveButton` sits in the top-right corner.
+* Elements carry `data-el` with Rulka's GameObject name; the Playwright test (`frontend/e2e/screen.spec.ts`) finds them by it and compares boxes with [Layout spec](Layout-Spec).
+* Tooltips are only marked: `data-tooltip` holds the i18n key. Rulka shows them while ALT is held; that comes later.
+* Closed tabs are clipped 10 px at the bottom (`TabMask`); the open tab is not, so it covers the panel's top edge.
+* Snippet props leave room for later steps: `cells` renders inside `CellsContainer` (P3.2), `window` renders the open tab's window inside `Windows` (P3.4, P3.5).
+
+## Versus the reference
+
+At 1344×756 the frame lines up with `ref-idle-empty.png` within about one screen pixel (borders, tabs, save button). Not drawn yet: cells, arrow, the tab windows. Not ported at all: Rulka's main-menu icon column right of the panel and its language/theme buttons.

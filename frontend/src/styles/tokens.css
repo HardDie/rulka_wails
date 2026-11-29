@@ -1,0 +1,68 @@
+/* Design tokens of the Image Roulette screen.
+   Source: docs/wiki/Layout-Spec.md. Sizes are reference px (1920x1080 canvas). */
+
+@font-face {
+  font-family: 'Wine Tahoma';
+  src: url('../assets/fonts/wine-tahoma.ttf') format('truetype');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Wine Tahoma';
+  src: url('../assets/fonts/wine-tahomabd.ttf') format('truetype');
+  font-weight: 700;
+}
+
+:root {
+  /* Fonts (ADR 002). */
+  --font-ui: Tahoma, 'Wine Tahoma', sans-serif;
+  --font-size-label: 26px;
+
+  /* Colors. */
+  --color-bg: #121212;
+  --color-text: #ffffff;
+  --color-placeholder: #848484;
+  /* Sprite tints are theme values: see src/lib/theme.ts. */
+
+  /* Canvas (Canvas Scaler reference resolution). */
+  --ref-width: 1920px;
+  --ref-height: 1080px;
+
+  /* Work window (WorkWindow: centre anchors, pos -247,0). */
+  --work-width: 1386px;
+  --work-height: 1040px;
+  --work-shift-x: -247px;
+  --work-inner-inset: 10px; /* RouletterBackground size -20,-20 */
+  --field-left: 10px; /* default fieldSize */
+  --field-right: 10px;
+  --field-top: 10px;
+  --field-bottom: 10px;
+
+  /* Save button (top-right corner). */
+  --save-size: 54px;
+  --save-margin: 12px;
+  --save-border-out: 6px; /* Border size 12,12 */
+
+  /* Control panel (right column). */
+  --panel-width: 435px;
+  --panel-right: 65px;
+  --panel-top: 70px;
+  --panel-bottom: 20px; /* size.y -90 = top 70 + bottom 20 */
+  --windows-left: 15px; /* size -31,-30, pos -0.5,0 */
+  --windows-right: 16px;
+  --windows-y: 15px;
+
+  /* Tabs. */
+  --tabs-side: 12px; /* TabController size.x -24 */
+  --tabs-height: 68px;
+  --tabs-rise: 58px; /* TabController stands 68 - 10 above the panel */
+  --tab-width: 64px;
+  --tab-height: 68px;
+  --tab-step: 66px;
+  --tab-clip: 10px; /* TabMask hides the bottom 10 px of closed tabs */
+  --tab-icon: 64px;
+
+  /* Buttons. */
+  --button-size: 64px;
+  --button-step: 68px;
+}
