@@ -61,6 +61,19 @@ step                = H + g                   =  206
   * A new tick restarts the swing from rest.
 * `Roulette.Stop` (module hidden, cell settings changed) resets both arrows.
 
+### Port (`internal/spin`, `frontend/src/lib/spin.ts`)
+
+The port does not step per frame. It uses the closed form of the same rules (ADR 005): each phase has constant acceleration, so the offset is a quadratic in `t` and `Offset(plan, t)` is exact at any frame rate.
+
+* `Layout`: cell `i` (0 = top cell of `Fill`) sits at `y = Top − i·Step + offset`, where `offset` is how far the strip has moved up since `Fill`. `Range(offset)` gives the cells Rulka keeps (spawn and dispose rules above).
+* `Roll(motion, layout, state, has)` and `Stop(…)` return a `Plan`: segments (phase, start, duration, offset, speed, accel), the winner cell, the final offset and the length. `has(i)` says whether cell `i` has content.
+* Accelerate starts from the current speed (none if already at `moveSpeed`; `acceleration = 0` jumps to it). Rolling lasts exactly `evenMoveTimer`. Decelerate lasts `speed / decceleration`. A deceleration below 1 is raised to 1 (Rulka would spin forever).
+* Arrow ticks: `Touched(offset)` is the last cell above the arrow line; `Ticks(prev, offset)` is one frame of `CheckArrowsTouch`, starting from `InitialTouched()` (the `Fill` marks, quirk kept).
+* Frame loop: Go stores the plan and its start time; each frame draws `offset(plan, now − start)` and calls `ticks`.
+* Fill places cell 0 with the raw `cellHeight` and the arrow line uses it too, while the borders use `CellHeight` (≥ 30). The port keeps both (`RawCellHeight`, `CellHeight`).
+* Deviation: Rulka's stop point depends on the frame rate (the last Accelerate frame overshoots `moveSpeed`, and Decelerate turns that into extra distance). At defaults it lands about 33 px later at 60 fps, 76 px at 144 fps, 367 px at 30 fps than the closed form. `frames_test.go` replays Rulka's frame loop and checks the bound `v·dt·(3 + a/d)`. Content is random, so this is not visible.
+* The motion uses no RNG; Go and TS share `internal/spin/testdata/fixtures.json` and match within 0.5 px.
+
 ## 2. Winner
 
 `ChooseWinner` → `Central()`:
@@ -79,6 +92,8 @@ step                = H + g                   =  206
 3. In `Closed` cell mode, uncover the winner.
 
 There is no other winner UI: the result is the centred cell.
+
+Port: `Layout.Central(offset, has)` is `Central`, including the 1000 px limit and the tie going to the upper cell. The plan's snap is exact, so the winner lands on `y = 0`; Rulka's `WaitForSeconds(0.5)` can add or drop a frame of snap travel.
 
 ## 3. Random modes (`RouletteRandomMode`)
 

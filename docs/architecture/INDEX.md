@@ -6,3 +6,4 @@
 | [002](002-wine-tahoma-font.md) | Wine Tahoma instead of Microsoft Tahoma | Accepted |
 | [003](003-config-storage.md) | Config storage | Accepted |
 | [004](004-last-folder-storage.md) | Last folder storage | Accepted |
+| [005](005-closed-form-spin.md) | Closed-form spin motion | Accepted |
