@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {DEFAULT_CLIPS, Preview, Sound, SoundId, spinSounds, webAudio, type AudioBackend, type Voice} from './sound'
+import {COMMON_CLIPS, DEFAULT_CLIPS, Preview, Sound, SoundId, spinSounds, webAudio, type AudioBackend, type Voice} from './sound'
 import {Animator} from './animator'
 import {initialTouched, touched, type Plan} from './spin'
 import {planMax, refState, spinState} from '../../test/states'
@@ -252,5 +252,23 @@ describe('Preview', () => {
 
   it('plays the manual timer stop clip', () => {
     expect(DEFAULT_CLIPS[SoundId.TimerStopClick]).toMatch(/buttonClick/)
+  })
+})
+
+describe('common clips', () => {
+  it('play the timer clips at volume 1, whatever the module volumes', () => {
+    const r = recorder()
+    const s = new Sound(r.backend)
+    s.setConfig({customSounds: [{elementID: SoundId.TimerStopClick, volume: 0.2}]} as any)
+    s.common('TimerStart')
+    s.common('TimerStop')
+    s.common('ButtonClick')
+    expect(r.calls.map((c) => [c.src, c.volume, c.loop])).toEqual([
+      [COMMON_CLIPS.TimerStart, 1, false], [COMMON_CLIPS.TimerStop, 1, false], [COMMON_CLIPS.ButtonClick, 1, false],
+    ])
+    expect(COMMON_CLIPS.TimerStart).toMatch(/timerStart/)
+    expect(COMMON_CLIPS.TimerStop).toMatch(/timerStop/)
+    s.dispose()
+    expect(s.common('TimerStart')).toBeNull()
   })
 })

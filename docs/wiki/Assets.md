@@ -39,7 +39,7 @@ Timers fall back to common clips (`GlobalConfig.commonClips`) when their own IDs
 
 | Common ID | Clip | Played when |
 |-----------|------|-------------|
-| `ButtonClick` | `buttonClick` | Timer stop button (`CustomTimer`) |
+| `ButtonClick` | `buttonClick` | Timer pause (`CustomTimer.StartTimer` while running) |
 | `TimerStart` | `timerStart` | Timer starts |
 | `TimerStop` | `timerStop` | Timer ends by itself |
 

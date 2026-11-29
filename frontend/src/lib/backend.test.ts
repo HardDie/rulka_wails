@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {IMAGE_PREFIX, STATE_EVENT, content, imageUrl, language, newer, onState, roulette, watchState} from './backend'
+import {IMAGE_PREFIX, STATE_EVENT, content, imageUrl, language, newer, onState, roulette, timer, watchState} from './backend'
 import {get} from 'svelte/store'
 import {language as current} from './i18n'
 import {makeState} from '../../test/states'
@@ -124,6 +124,30 @@ describe('roulette actions', () => {
     expect(calls).toEqual([
       ['Spin'], ['Stop'], ['Rotate'], ['Regenerate'], ['UpdateConfig', cfg], ['SetCellCount', 4], ['SaveConfig'],
       ['DeleteWinner'], ['ToggleCover', 3],
+    ])
+  })
+})
+
+describe('timer actions', () => {
+  afterEach(() => {
+    delete (window as any).go
+  })
+
+  it('call the bindings and swallow results and errors', async () => {
+    const calls: unknown[][] = []
+    const names = ['TimerToggle', 'TimerStop', 'TimerSwitchDirection', 'SetTimerClock', 'SetTimerPeriod']
+    const Roulette = Object.fromEntries(names.map((n, i) => [n, (...a: unknown[]) => {
+      calls.push([n, ...a])
+      return i % 2 ? Promise.reject(new Error(n)) : Promise.resolve('start')
+    }]))
+    ;(window as any).go = {bindings: {Roulette}}
+    await timer.toggle()
+    await expect(timer.stop()).resolves.toBeUndefined()
+    await timer.switchDirection()
+    await timer.setClock([1, 2, 3, 4])
+    await timer.setPeriod([0, 0, 1, 30])
+    expect(calls).toEqual([
+      ['TimerToggle'], ['TimerStop'], ['TimerSwitchDirection'], ['SetTimerClock', 1, 2, 3, 4], ['SetTimerPeriod', 0, 0, 1, 30],
     ])
   })
 })

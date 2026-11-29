@@ -65,6 +65,17 @@ export const roulette = {
   toggleCover: (cell: number) => drop(Roulette.ToggleCover(cell)),
 }
 
+// Auto-roll timer (bindings.Roulette, ADR 014). Go ticks it and rolls;
+// the new state arrives as an event.
+type Fields = readonly number[]
+export const timer = {
+  toggle: () => drop(Roulette.TimerToggle()),
+  stop: () => drop(Roulette.TimerStop()),
+  switchDirection: () => drop(Roulette.TimerSwitchDirection()),
+  setClock: (f: Fields) => drop(Roulette.SetTimerClock(f[0], f[1], f[2], f[3])),
+  setPeriod: (f: Fields) => drop(Roulette.SetTimerPeriod(f[0], f[1], f[2], f[3])),
+}
+
 // UI language (bindings.Global). Go stores it in global.json (ADR 013).
 export const language = {
   // Applies the stored language; Russian stays when the call fails.

@@ -6,7 +6,7 @@ Tab 0 (`MainWindow`), tab 5 (`CustomizationWindowPrefab`) and the top-right Save
 
 | File | What |
 |------|------|
-| `frontend/src/components/MainWindow.svelte` | Tab 0: buttons, switchers, timer (inert), the eight number fields |
+| `frontend/src/components/MainWindow.svelte` | Tab 0: buttons, switchers, auto-roll timer, the eight number fields |
 | `frontend/src/components/CustomizationWindow.svelte` | Tab 5: sprite rows, arrow geometry, field and cell padding, sound rows, language buttons |
 | `frontend/src/components/NumberField.svelte` | One `TMP_InputField` (integer, `contorlWindow` sliced) |
 | `frontend/src/components/TintedImage.svelte` | A Unity "simple" image multiplied by a color |
@@ -67,9 +67,16 @@ Rulka's `UIDataReader.ConfigValueChanged`, applied on every keystroke:
 
 Switcher icons and tooltip keys follow the option; out-of-range values show option 0.
 
-## Auto-roll timer (inert)
+## Auto-roll timer
 
-`TriggerTimer` and `Period` are drawn at their spec places: time fields showing `00:00:00:00`, the play, stop and direction buttons, and the "Period" label (`TOOLTIP_TRIGGER_PERIOD`). They carry `data-inert` and do nothing: the timer has no Go backend yet (see [Mechanics](Mechanics) §9). A later sub-step adds it.
+`TriggerTimer` and `Period` sit at their spec places. Go owns the timer (ADR 014, [Mechanics](Mechanics) §9); `MainWindow.svelte` only draws `state.autoRoll` and forwards clicks.
+
+* Fields (`TimerFields.svelte`): four inputs of two digits each, grey placeholder `00`. Every keystroke sends all four fields (`SetTimerClock` / `SetTimerPeriod`); while focused the typed text stays, on blur the field shows Go's value (`lib/timer.ts`).
+* `StartTimerForward`: play/pause; the icon is `rollButton` when stopped, `pauseButton` while running.
+* `StopTimer`: clock to zero (silent, as in Rulka).
+* `StartTimerBackward`: direction toggle; `revertedDirection` while counting up, `forwardDirection` while counting down.
+* `Period` has no buttons (they are inactive in Rulka); its label is `TOOLTIP_TRIGGER_PERIOD`.
+* Sounds (`TimerSounds`): `TimerStart` on start, `ButtonClick` on pause, `TimerStop` when a count-down ends; common clips at volume 1.
 
 ## Tab 5
 

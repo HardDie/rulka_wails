@@ -261,6 +261,14 @@ Seen in Rulka at module defaults (see [Reference captures](Reference-Captures)):
 * Play/pause button toggles; Stop resets the clock to zero.
 * Sounds: start → `TimerStart`; natural end (count-down hits 0) → `TimerStop`; pause → `ButtonClick` (common clips, see [Assets](Assets)).
 * Timer values are not saved.
+* The first tick is one second after a start; nothing rolls at t=0. The roll check runs before the end check, so a count-down rolls at zero (when the period is not zero).
+* The time is absolute: started at 00:00:00:04 with period 3, it rolls at 6 and 9 s.
+* Pause keeps the fields; a resume reads them again and re-reads the period. The period fields are written back normalized at each start.
+* Stop works only after the first start (`routine != null`); it sets the clock to zero and plays no sound (its `ClickSound` ID `SOUND_TIMER_STOP_TXT` is not in the image module's store).
+* A count-down started at zero never ends: the clock goes negative (`-01` seconds) and still rolls on multiples.
+* The direction toggle shows `revertedDirection` while counting up, `forwardDirection` while counting down; it applies from the next tick.
+* A roll during a roll restarts it from the current speed; during the winner snap it is ignored (`locked`).
+* Port: Go owns the timer (`internal/autoroll`, ticked by `internal/roulette`, ADR 014). The fourth field pair is seconds, so the display needs no per-frame interpolation.
 
 ## 10. Sounds
 

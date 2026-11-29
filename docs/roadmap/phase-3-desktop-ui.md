@@ -13,6 +13,7 @@ Components render state; logic stays in `frontend/src/lib/` or Go.
 | P3.5 | Settings panel | Done |
 | P3.6 | Winner flow | Done |
 | P3.7 | Localization | Done |
+| P3.8 | Auto-roll timer | Done |
 
 ## P3.1. Design tokens and screen frame
 
@@ -90,3 +91,18 @@ Components render state; logic stays in `frontend/src/lib/` or Go.
 3. Outputs: `lib/i18n.ts`, language switch in settings.
 4. Tests: Vitest: missing key falls back to the key name.
 5. Done when: no hard-coded UI strings remain.
+
+## P3.8. Auto-roll timer
+
+1. Goal: the `TriggerTimer` and `Period` controls work as in Rulka.
+2. Inputs: P3.5, P2.6, P1.6 §9.
+3. Outputs:
+   1. `internal/autoroll`: the timer logic, pure.
+   2. The roulette service ticks it each second; a period hit calls `Spin`.
+   3. Timer state in `State`; bindings for play/pause, stop, direction, fields.
+   4. `lib/timer.ts`: field editing, display, sounds.
+4. Tests:
+   1. Go unit and integration with a fake clock.
+   2. Vitest: field parsing and formatting, sound events.
+   3. Playwright: set period, start, fake clock advances, `Spin` called.
+5. Done when: matches `CustomTimer` and `TriggerTimer` behavior.

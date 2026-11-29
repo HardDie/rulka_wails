@@ -17,6 +17,7 @@ import (
 	"sync"
 	"time"
 
+	"rulka_wails/internal/autoroll"
 	"rulka_wails/internal/config"
 	"rulka_wails/internal/content"
 	"rulka_wails/internal/fit"
@@ -90,6 +91,8 @@ type Service struct {
 	version           uint64
 	// unsaved: the config changed since the last SaveConfig (ADR 012).
 	unsaved bool
+	// auto is the auto-roll timer (autoroll.go).
+	auto autoState
 
 	subMu   sync.Mutex
 	subs    map[int]Subscriber
@@ -111,6 +114,7 @@ func New(o Options) *Service {
 		byPath:      map[string]int{},
 		nextID:      1,
 		subs:        map[int]Subscriber{},
+		auto:        autoState{t: autoroll.New()},
 	}
 	if s.clock == nil {
 		s.clock = SystemClock()
@@ -179,11 +183,13 @@ func (s *Service) commit() {
 	}
 }
 
-// Close cancels the pending spin timer. The state stays as it is.
+// Close cancels the pending spin end and timer tick.
+// The state stays as it is.
 func (s *Service) Close() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.stopTimer()
+	s.stopAuto()
 }
 
 // ---- Spin ----
@@ -288,13 +294,21 @@ func (s *Service) start(p spin.Plan, stop bool) {
 // While moving, it restarts from the current speed.
 func (s *Service) Spin() bool {
 	s.mu.Lock()
-	if s.locked() {
+	if !s.spinLocked() {
 		s.mu.Unlock()
+		return false
+	}
+	s.commit()
+	return true
+}
+
+// spinLocked starts a roll with s.mu held; false during the snap.
+func (s *Service) spinLocked() bool {
+	if s.locked() {
 		return false
 	}
 	from := s.now()
 	s.start(spin.Roll(spin.NewMotion(s.cfg), s.layout, from, s.has), false)
-	s.commit()
 	return true
 }
 

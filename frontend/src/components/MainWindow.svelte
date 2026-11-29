@@ -5,17 +5,17 @@
   import GridButton from './GridButton.svelte'
   import NumberField from './NumberField.svelte'
   import Sliced from './Sliced.svelte'
+  import TimerFields from './TimerFields.svelte'
   import {MAIN_LOAD_BUTTONS} from '../lib/contentList'
   import {
-    CELL_COUNT, FILTRATION, MAIN_BUTTONS, MAIN_FIELDS, SWITCHERS, TIMER_IDLE, option, switched, withFiltration, withValue,
+    CELL_COUNT, FILTRATION, MAIN_BUTTONS, MAIN_FIELDS, SWITCHERS, option, switched, withFiltration, withValue,
     type Switcher,
   } from '../lib/settings'
   import {CONTROL_WINDOW} from '../lib/sprites'
   import {t} from '../lib/i18n'
   import type {Config} from '../lib/model'
-  import rollButton from '../assets/icons/rollButton.png'
+  import {TIMER_IDLE, directionIcon, playIcon, type Fields, type TimerState} from '../lib/timer'
   import pause from '../assets/icons/pause.png'
-  import revertedDirection from '../assets/icons/revertedDirection.png'
 
   interface Props {
     config?: Config | null
@@ -30,12 +30,21 @@
     onDeleteWinner?: () => void
     onConfig?: (c: Config) => void
     onCellCount?: (n: number) => void
+    // Auto-roll timer (state.autoRoll) and its controls.
+    timer?: TimerState | null
+    onTimerToggle?: () => void
+    onTimerStop?: () => void
+    onTimerDirection?: () => void
+    onTimerClock?: (f: Fields) => void
+    onTimerPeriod?: (f: Fields) => void
   }
 
   let {
     config = null, cellCount = 0, onOpenFile, onOpenFolder, onRoll, onStop, onRotate, onRegenerate, onDeleteWinner, onConfig,
-    onCellCount,
+    onCellCount, timer = null, onTimerToggle, onTimerStop, onTimerDirection, onTimerClock, onTimerPeriod,
   }: Props = $props()
+
+  let tm = $derived(timer ?? TIMER_IDLE)
 
   const switchers: Switcher[] = [SWITCHERS.cellMode, SWITCHERS.randomMode, SWITCHERS.imageFill]
 
@@ -67,30 +76,32 @@
   />
   <GridButton button={MAIN_BUTTONS.stop} onclick={onStop} />
 
-  <!-- Auto-roll timer (Mechanics §9): no backend yet, drawn inert. -->
-  {#each [{el: 'TriggerTimer', left: 0, h: 132}, {el: 'Period', left: 204, h: 137}] as tm (tm.el)}
-    <div class="timer" data-el={tm.el} data-inert="" style:left="{tm.left}px" style:height="{tm.h}px">
-      <div class="timer-border" data-el="{tm.el}/Border">
-        <Sliced sprite={CONTROL_WINDOW} />
-        <div class="digits">
-          {#each TIMER_IDLE as d, i (i)}{#if i > 0}<span class="divider">:</span>{/if}<span class="digit">{d}</span>{/each}
-        </div>
-      </div>
-      {#if tm.el === 'TriggerTimer'}
-        <button type="button" class="timer-button" data-el="StartTimerForward" data-tooltip="TOOLTIP_TIMER_PLAY_PAUSE" style:left="0">
-          <img src={rollButton} alt="" />
-        </button>
-        <button type="button" class="timer-button" data-el="StopTimer" data-tooltip="SOUND_TIMER_END" style:left="68px">
-          <img src={pause} alt="" />
-        </button>
-        <button type="button" class="timer-button" data-el="StartTimerBackward" data-tooltip="TOOLTIP_TIMER_BACK" style:left="136px">
-          <img src={revertedDirection} alt="" />
-        </button>
-      {:else}
-        <div class="timer-name" data-el="TimerName" data-i18n="TOOLTIP_TRIGGER_PERIOD">{$t('TOOLTIP_TRIGGER_PERIOD')}</div>
-      {/if}
+  <!-- Auto-roll timer (Mechanics §9): Go ticks it (ADR 014). -->
+  <div class="timer" data-el="TriggerTimer" style:left="0" style:height="132px">
+    <div class="timer-border" data-el="TriggerTimer/Border">
+      <Sliced sprite={CONTROL_WINDOW} />
+      <TimerFields fields={tm.clock} onfields={onTimerClock} />
     </div>
-  {/each}
+    <button type="button" class="timer-button" data-el="StartTimerForward" data-tooltip="TOOLTIP_TIMER_PLAY_PAUSE"
+      data-running={tm.running ? '' : null} data-inert={onTimerToggle ? null : ''} style:left="0" onclick={() => onTimerToggle?.()}>
+      <img src={playIcon(tm)} alt="" />
+    </button>
+    <button type="button" class="timer-button" data-el="StopTimer" data-tooltip="SOUND_TIMER_END" data-inert={onTimerStop ? null : ''} style:left="68px"
+      onclick={() => onTimerStop?.()}>
+      <img src={pause} alt="" />
+    </button>
+    <button type="button" class="timer-button" data-el="StartTimerBackward" data-tooltip="TOOLTIP_TIMER_BACK"
+      aria-pressed={tm.forward} data-inert={onTimerDirection ? null : ''} style:left="136px" onclick={() => onTimerDirection?.()}>
+      <img src={directionIcon(tm)} alt="" />
+    </button>
+  </div>
+  <div class="timer" data-el="Period" style:left="204px" style:height="137px">
+    <div class="timer-border" data-el="Period/Border">
+      <Sliced sprite={CONTROL_WINDOW} />
+      <TimerFields fields={tm.period} onfields={onTimerPeriod} />
+    </div>
+    <div class="timer-name" data-el="TimerName" data-i18n="TOOLTIP_TRIGGER_PERIOD">{$t('TOOLTIP_TRIGGER_PERIOD')}</div>
+  </div>
 
   <div class="numbers" data-el="NumericalBlock">
     {#each MAIN_FIELDS as f, i (f.el)}
@@ -141,27 +152,6 @@
     top: 0;
     width: 200px;
     height: 64px;
-  }
-
-  /* Content: pos -1,0 size -38,-20; horizontal layout of 34+10 px cells. */
-  .digits {
-    position: absolute;
-    left: 18px;
-    top: 10px;
-    width: 162px;
-    height: 44px;
-    display: flex;
-    font-size: 26px;
-    line-height: 44px;
-    text-align: center;
-  }
-
-  .digit {
-    width: 34px;
-  }
-
-  .divider {
-    width: 10px;
   }
 
   .timer-button {

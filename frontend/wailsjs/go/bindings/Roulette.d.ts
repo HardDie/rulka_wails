@@ -22,11 +22,21 @@ export function SaveConfig():Promise<void>;
 
 export function SetCellCount(arg1:number):Promise<void>;
 
+export function SetTimerClock(arg1:number,arg2:number,arg3:number,arg4:number):Promise<void>;
+
+export function SetTimerPeriod(arg1:number,arg2:number,arg3:number,arg4:number):Promise<void>;
+
 export function Spin():Promise<boolean>;
 
 export function State():Promise<roulette.State>;
 
 export function Stop():Promise<boolean>;
+
+export function TimerStop():Promise<boolean>;
+
+export function TimerSwitchDirection():Promise<void>;
+
+export function TimerToggle():Promise<string>;
 
 export function ToggleCover(arg1:number):Promise<boolean>;
 

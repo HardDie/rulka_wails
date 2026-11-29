@@ -94,4 +94,4 @@ Use options 1 and 5.
 ### Neutral
 
 1. Last folder is saved after each load, not on shutdown.
-2. Shutdown stops events and the spin timer.
+2. Shutdown stops events, the spin timer and the auto-roll tick.

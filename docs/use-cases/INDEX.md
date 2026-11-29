@@ -18,3 +18,5 @@
 | UC-14 | Open a covered cell | `frontend/src/components/RouletteStrip.svelte` | Implemented | [uc-14-toggle-cover.md](desktop-ui/uc-14-toggle-cover.md) |
 | UC-15 | Switch the UI language | `frontend/src/components/CustomizationWindow.svelte` | Implemented | [uc-15-switch-language.md](desktop-ui/uc-15-switch-language.md) |
 | UC-16 | Show a tooltip | `frontend/src/components/Tooltip.svelte` | Implemented | [uc-16-show-tooltip.md](desktop-ui/uc-16-show-tooltip.md) |
+| UC-17 | Roll on a timer | `internal/autoroll` | Implemented | [uc-17-auto-roll.md](desktop-ui/uc-17-auto-roll.md) |
+| UC-18 | Count down to a roll | `internal/autoroll` | Implemented | [uc-18-count-down.md](desktop-ui/uc-18-count-down.md) |

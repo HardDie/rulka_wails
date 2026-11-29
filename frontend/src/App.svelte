@@ -5,11 +5,12 @@
   import ContentPanel from './components/ContentPanel.svelte'
   import CustomizationWindow from './components/CustomizationWindow.svelte'
   import Tooltip from './components/Tooltip.svelte'
-  import {content, language, roulette, watchState, type State} from './lib/backend'
+  import {content, language, roulette, timer, watchState, type State} from './lib/backend'
   import {language as currentLanguage} from './lib/i18n'
   import {Animator, type Frame} from './lib/animator'
   import {Preview, Sound, spinSounds, webAudio, type SoundId} from './lib/sound'
   import {spriteColors} from './lib/strip'
+  import {TimerSounds} from './lib/timer'
   import {DEFAULT_THEME} from './lib/theme'
 
   // Raw: each state replaces the last; lib functions clone the config.
@@ -30,12 +31,15 @@
     sound = new Sound(webAudio)
     preview = new Preview(sound, (ids) => (playing = ids))
     const anim = new Animator(spinSounds(sound, (f) => (frame = f)))
+    const timerSounds = new TimerSounds()
     sound.startMusic()
     language.load()
     const off = watchState((next) => {
       st = next
       sound?.setConfig(next.config)
       anim.update(next)
+      const clip = timerSounds.next(next.autoRoll)
+      if (clip) sound?.common(clip)
     })
     const unlock = () => sound?.unlock()
     window.addEventListener('pointerdown', unlock)
@@ -83,6 +87,12 @@
           onDeleteWinner={roulette.deleteWinner}
           onConfig={roulette.updateConfig}
           onCellCount={roulette.setCellCount}
+          timer={st?.autoRoll}
+          onTimerToggle={timer.toggle}
+          onTimerStop={timer.stop}
+          onTimerDirection={timer.switchDirection}
+          onTimerClock={timer.setClock}
+          onTimerPeriod={timer.setPeriod}
         />
       </div>
       <div class="tab-window" hidden={t.window !== 'content'}>

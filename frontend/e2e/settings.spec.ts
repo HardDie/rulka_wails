@@ -236,7 +236,7 @@ test.describe('settings at 1920x1080', () => {
     await check(custom(page).locator('[data-el="BACKGROUND_MUSIC"]'), SOUND_ROW)
   })
 
-  test('fields show the module defaults and the timer is inert', async ({page}) => {
+  test('fields show the module defaults and the timer reads zero', async ({page}) => {
     await page.goto('/')
     const values = await main(page).locator('[data-el="NumericalBlock"] input').evaluateAll(
       (els) => els.map((e) => (e as HTMLInputElement).value))
@@ -247,8 +247,9 @@ test.describe('settings at 1920x1080', () => {
     await expect(main(page).locator('[data-el="RollSpeed/FieldName"]')).toHaveText('Скорость')
     for (const t of ['TriggerTimer', 'Period']) {
       const timer = main(page).locator(`[data-el="${t}"]`)
-      await expect(timer).toHaveAttribute('data-inert', '')
-      await expect(timer.locator('.digits')).toHaveText('00:00:00:00')
+      await expect(timer).not.toHaveAttribute('data-inert')
+      const digits = await timer.locator('input').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))
+      expect(digits.join(':')).toBe('00:00:00:00')
     }
     await expect(main(page).locator('[data-el="DeleteCurrentElementButton"]')).not.toHaveAttribute('data-inert')
   })

@@ -38,6 +38,14 @@ export function SetCellCount(arg1) {
   return window['go']['bindings']['Roulette']['SetCellCount'](arg1);
 }
 
+export function SetTimerClock(arg1, arg2, arg3, arg4) {
+  return window['go']['bindings']['Roulette']['SetTimerClock'](arg1, arg2, arg3, arg4);
+}
+
+export function SetTimerPeriod(arg1, arg2, arg3, arg4) {
+  return window['go']['bindings']['Roulette']['SetTimerPeriod'](arg1, arg2, arg3, arg4);
+}
+
 export function Spin() {
   return window['go']['bindings']['Roulette']['Spin']();
 }
@@ -48,6 +56,18 @@ export function State() {
 
 export function Stop() {
   return window['go']['bindings']['Roulette']['Stop']();
+}
+
+export function TimerStop() {
+  return window['go']['bindings']['Roulette']['TimerStop']();
+}
+
+export function TimerSwitchDirection() {
+  return window['go']['bindings']['Roulette']['TimerSwitchDirection']();
+}
+
+export function TimerToggle() {
+  return window['go']['bindings']['Roulette']['TimerToggle']();
 }
 
 export function ToggleCover(arg1) {

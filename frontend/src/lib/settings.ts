@@ -226,10 +226,6 @@ export const MAIN_BUTTONS = {
   stop: {el: 'StopButton', icon: pause, tooltip: 'TOOLTIP_STOP', col: 5, row: 1},
 } satisfies Record<string, GridButton>
 
-// Auto-roll timer fields at rest: days, hours, minutes, seconds.
-// The timer has no backend yet; it is drawn inert (Mechanics §9).
-export const TIMER_IDLE = ['00', '00', '00', '00']
-
 // ---- Customization tab ----
 
 // arrowsPresence index of each arrow toggle.

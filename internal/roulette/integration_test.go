@@ -8,10 +8,12 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"rulka_wails/internal/autoroll"
 	"rulka_wails/internal/config"
 	"rulka_wails/internal/content"
 	"rulka_wails/internal/random"
@@ -215,4 +217,47 @@ func TestIntegrationSystemClock(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("spin did not end")
 	}
+}
+
+// Auto-roll on a loaded folder: a count-down with a period rolls at
+// each period and at zero; each roll ends with a winner; the timer then
+// stops. Timer values are not saved with the config.
+func TestIntegrationAutoRoll(t *testing.T) {
+	home := t.TempDir()
+	cfgPath := filepath.Join(home, config.AppDir, config.FileName)
+	clk := newClock()
+	s := New(Options{
+		Config:     config.Default(),
+		Clock:      clk,
+		RNG:        random.NewRNG(7),
+		SaveConfig: func(c config.Config) error { return config.Save(cfgPath, c) },
+	})
+	defer s.Close()
+	if _, err := s.LoadFolder(imageFolder(t)); err != nil {
+		t.Fatal(err)
+	}
+	rec := &recorder{}
+	s.Subscribe(rec)
+
+	s.TimerSwitchDirection()
+	s.SetTimerClock(autoroll.Fields{0, 0, 0, 60})
+	s.SetTimerPeriod(autoroll.Fields{0, 0, 0, 20})
+	s.TimerToggle()
+	clk.Advance(60 * time.Second)
+	// Rolls at 40, 20 and 0 s left; let the last one end.
+	clk.AdvanceSec(30)
+	if n := spins(rec); n != 3 {
+		t.Errorf("%d spins, want 3", n)
+	}
+	st := s.State()
+	if st.AutoRoll.Running || st.AutoRoll.Event != autoroll.Ended || st.Winner == nil || st.Spinning {
+		t.Errorf("after the count-down: %+v, winner %+v", st.AutoRoll, st.Winner)
+	}
+	if err := s.SaveConfig(); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(cfgPath); err == nil && strings.Contains(string(b), "autoRoll") {
+		t.Error("timer values saved with the config")
+	}
+	checkInvariants(t, st)
 }
