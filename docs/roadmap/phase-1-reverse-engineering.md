@@ -10,7 +10,7 @@ Findings go to `docs/wiki/`.
 | P1.1 | Decompile code | Done |
 | P1.2 | Extract assets | Done |
 | P1.3 | Layout and style spec | Done |
-| P1.4 | Config model and storage | Todo |
+| P1.4 | Config model and storage | Done |
 | P1.5 | Reference captures | Todo |
 | P1.6 | Mechanics notes | Todo |
 | P1.7 | Strings | Todo |
