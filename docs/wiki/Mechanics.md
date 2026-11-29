@@ -94,6 +94,16 @@ Each new cell asks `ContentFiller.GetContent(mode)`. `availableOptions` is a cop
 * `ContentRandomizer.Reset(n)` makes a new permutation; `ContentFiller.Reset()` calls it.
 * Changing the mode (`ToggleDuplicates`) runs `Reset()` and `FillPresent()`: every cell on screen gets new content.
 * The **Regenerate** button calls the same `ToggleDuplicates`.
+* An empty list gives an empty cell in every mode (`GetContent` catches the error and returns `null`).
+* RandomList and CycledRandomList index the pool with the permutation made at the last `Reset()`. If the pool has shrunk since (picks in RandomOnScreen, then a mode switch without reset), an index past the end gives an empty cell.
+* Quirk: `Reset()` refills the pool from the whole list while cells on screen keep their images. In RandomOnScreen those images come back again when their cells leave the strip, so they sit in the pool twice. `FillPresent()` avoids this by refilling every cell; Delete winner does not.
+
+Port (`internal/random`):
+
+* `Filler` is `ContentFiller` plus `ContentRandomizer`. Methods: `SetOptions`, `Clear`, `Reset`, `Next(mode)`, `Return`, `Delete`.
+* The RNG is injected (`Intn`, `Perm`; `*rand.Rand` fits), so tests run from a seed. A permutation is `Perm(n)` instead of `OrderBy(random.Next())`.
+* `Next` returns `ok = false` where Rulka returns `null`.
+* The quirks above are kept.
 
 ## 4. Content list
 
@@ -124,6 +134,9 @@ Each new cell asks `ContentFiller.GetContent(mode)`. `availableOptions` is a cop
 5. Clear that cell: it shows empty until it scrolls away.
 
 Other cells keep their content.
+
+* `DeleteElement` matches by `FullName`, which for an image is its file name without extension. Two images with the same name in different subfolders: the first one in the list is removed. The port (`Filler.Delete`) matches by `Item.Name` the same way.
+* Step 3 is redundant: `DeleteElement` always ends with `Reset()`.
 
 ## 5. Cell modes (`RouletteCellMode`)
 
