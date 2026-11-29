@@ -1,0 +1,199 @@
+<!--
+  The roulette strip: cells, images, covers and arrows of the work window.
+  It fills the WorkWindow box; the frame (View) is drawn by the parent.
+  Data comes from props only (no Wails, no timers), so the OBS page can mount it.
+  Geometry lives in lib/strip.ts.
+-->
+<script lang="ts">
+  import Sliced from './Sliced.svelte'
+  import {imageUrl, type State} from '../lib/model'
+  import {COMMON_BORDER} from '../lib/sprites'
+  import {
+    arrows,
+    cellSize,
+    contentBox,
+    fieldRect,
+    placeImage,
+    rotation,
+    stripCells,
+    stripColors,
+    viewSize,
+    workSize,
+    CELL_INSET,
+  } from '../lib/strip'
+  import {isWhite, tintMatrix} from '../lib/tint'
+  import arrowLeft from '../assets/sprites/arrowLeft.png'
+  import arrowRight from '../assets/sprites/arrowNew.png'
+
+  interface Props {
+    state: State
+    // Strip offset in reference px (up positive); the animator drives it.
+    offset: number
+  }
+
+  let {state: st, offset}: Props = $props()
+  const id = $props.id()
+
+  let cfg = $derived(st.config)
+  let rot = $derived(rotation(cfg.startRotation))
+  let work = $derived(workSize(st.field, cfg.fieldSize))
+  let field = $derived(fieldRect(st.field, cfg.fieldSize))
+  let view = $derived(viewSize(cellSize(cfg), rot))
+  let box = $derived(contentBox(view, cfg.imageParameters.padding))
+  let cells = $derived(stripCells(st, offset))
+  let colors = $derived(stripColors(cfg))
+  let arrowList = $derived(arrows(cfg, field))
+  let smooth = $derived(cfg.imageParameters.filtation)
+  const SRC = {left: arrowLeft, right: arrowRight}
+  const EL = {left: 'ArrowLeft', right: 'ArrowRight'}
+  let tint = $derived({left: colors.arrowLeft, right: colors.arrowRight})
+</script>
+
+<div
+  class="local"
+  data-el="RouletteStrip"
+  style:width="{work.w}px"
+  style:height="{work.h}px"
+  style:margin-left="{-work.w / 2}px"
+  style:margin-top="{-work.h / 2}px"
+  style:transform={rot ? `rotate(${-rot}deg)` : null}
+>
+  <div
+    class="field"
+    data-el="CellsContainer"
+    style:left="{field.x}px"
+    style:top="{field.y}px"
+    style:width="{field.w}px"
+    style:height="{field.h}px"
+  >
+    {#each cells as c (c.index)}
+      {@const look = c.odd ? colors.cellOdd : colors.cellEven}
+      {@const place = c.entry ? placeImage(box, {w: c.entry.width, h: c.entry.height}, cfg.imageParameters.imageFill) : null}
+      <div
+        class="cell"
+        data-el="ImageCell"
+        data-cell={c.index}
+        data-item={c.entry?.id ?? 0}
+        data-odd={c.odd}
+        style:left="{c.rect.x}px"
+        style:top="{c.rect.y}px"
+        style:width="{c.rect.w}px"
+        style:height="{c.rect.h}px"
+      >
+        <!-- View counter-rotates, so the cell and its image stay upright. -->
+        <div
+          class="view"
+          style:width="{view.w}px"
+          style:height="{view.h}px"
+          style:margin-left="{-view.w / 2}px"
+          style:margin-top="{-view.h / 2}px"
+          style:transform={rot ? `rotate(${rot}deg)` : null}
+        >
+          <div class="inset" data-el="CellBackground" style:background={look.inner}
+            style:inset="{CELL_INSET.y}px {CELL_INSET.x}px"></div>
+          <Sliced sprite={COMMON_BORDER} tint={look.outer} el="CellBorder" />
+          {#if c.entry && place}
+            <img
+              class="image"
+              data-el="ImageContent"
+              src={imageUrl(c.entry.id)}
+              alt={c.entry.name}
+              draggable="false"
+              style:left="{place.rect.x}px"
+              style:top="{place.rect.y}px"
+              style:width="{place.rect.w}px"
+              style:height="{place.rect.h}px"
+              style:object-fit={place.fit}
+              style:image-rendering={smooth ? 'auto' : 'pixelated'}
+            />
+          {/if}
+        </div>
+        {#if c.covered}
+          <div class="cover-mask" data-el="CoverMask">
+            <div class="inset" data-el="CellCover" style:background={colors.cellOdd.inner}
+              style:inset="{CELL_INSET.y}px {CELL_INSET.x}px"></div>
+            <Sliced sprite={COMMON_BORDER} tint={colors.cellOdd.outer} el="CellCoverBorder" />
+          </div>
+        {/if}
+      </div>
+    {/each}
+  </div>
+
+  {#each arrowList as a (a.side)}
+    <img
+      class="arrow"
+      data-el={EL[a.side]}
+      src={SRC[a.side]}
+      alt=""
+      draggable="false"
+      style:left="{a.rect.x}px"
+      style:top="{a.rect.y}px"
+      style:width="{a.rect.w}px"
+      style:height="{a.rect.h}px"
+      style:transform-origin="{a.pivot}px 50%"
+      style:transform={a.mirror ? 'scaleX(-1)' : null}
+      style:filter={isWhite(tint[a.side]) ? null : `url(#arrow-${a.side}-${id})`}
+    />
+    {#if !isWhite(tint[a.side])}
+      <svg class="defs" aria-hidden="true">
+        <filter id="arrow-{a.side}-{id}" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values={tintMatrix(tint[a.side])} />
+        </filter>
+      </svg>
+    {/if}
+  {/each}
+</div>
+
+<style>
+  /* The work window's own box, rotated by startRotation around its centre. */
+  .local {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+  }
+
+  /* CellsContainer: inset by fieldSize, masked. */
+  .field {
+    position: absolute;
+    overflow: hidden;
+  }
+
+  .cell {
+    position: absolute;
+  }
+
+  .view {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+  }
+
+  .inset {
+    position: absolute;
+  }
+
+  .image,
+  .arrow {
+    position: absolute;
+    display: block;
+    user-select: none;
+  }
+
+  .arrow {
+    object-fit: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+
+  .cover-mask {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+</style>

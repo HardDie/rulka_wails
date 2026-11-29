@@ -1,7 +1,7 @@
 <!--
   The Image Roulette screen frame: work window, save button, control panel and tabs.
   Laid out in reference px (Layout-Spec.md), then scaled like Unity's Canvas Scaler.
-  Later sub-steps fill the `cells` and `window` snippets.
+  `cells` renders inside WorkWindow (RouletteStrip); `window` inside Windows.
 -->
 <script lang="ts">
   import type {Snippet} from 'svelte'
@@ -41,7 +41,8 @@
         <div class="work-inner" data-el="RouletterBackground" style:background={theme.background.inner}></div>
         <Sliced sprite={COMMON_BORDER} tint={theme.background.outer} el="Border" />
       </div>
-      <div class="cells" data-el="CellsContainer">{@render cells?.()}</div>
+      <!-- RouletteStrip (P3.2) draws CellsContainer and the arrows here. -->
+      {@render cells?.()}
     </div>
 
     <!-- P3.5 wires SaveSettings and the highlight. -->
@@ -125,16 +126,6 @@
   .work-inner {
     position: absolute;
     inset: var(--work-inner-inset);
-  }
-
-  /* CellsContainer: inset by the field size, masked. */
-  .cells {
-    position: absolute;
-    left: var(--field-left);
-    right: var(--field-right);
-    top: var(--field-top);
-    bottom: var(--field-bottom);
-    overflow: hidden;
   }
 
   /* SaveButton: top-right anchor and pivot, pos -12,-12. */

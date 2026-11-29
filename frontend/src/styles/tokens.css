@@ -33,10 +33,7 @@
   --work-height: 1040px;
   --work-shift-x: -247px;
   --work-inner-inset: 10px; /* RouletterBackground size -20,-20 */
-  --field-left: 10px; /* default fieldSize */
-  --field-right: 10px;
-  --field-top: 10px;
-  --field-bottom: 10px;
+  /* The cell area (fieldSize) comes from the state: see lib/strip.ts. */
 
   /* Save button (top-right corner). */
   --save-size: 54px;

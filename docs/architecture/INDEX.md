@@ -10,3 +10,4 @@
 | [006](006-roulette-service.md) | Roulette service state | Accepted |
 | [007](007-wails-bindings.md) | Wails bindings | Accepted |
 | [008](008-canvas-scaling.md) | Unity canvas in CSS: reference px and one scale | Accepted |
+| [009](009-roulette-strip.md) | Roulette strip component | Accepted |

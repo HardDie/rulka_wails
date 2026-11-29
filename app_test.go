@@ -149,18 +149,18 @@ func TestAppFlow(t *testing.T) {
 	}
 }
 
-// frontend/src/lib/backend.ts repeats the Go names.
+// frontend/src/lib/backend.ts and model.ts repeat the Go names.
 func TestFrontendNames(t *testing.T) {
-	src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", "backend.ts"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, want := range []string{
-		"STATE_EVENT = '" + bindings.StateEvent + "'",
-		"IMAGE_PREFIX = '" + media.Prefix + "'",
+	for file, want := range map[string]string{
+		"backend.ts": "STATE_EVENT = '" + bindings.StateEvent + "'",
+		"model.ts":   "IMAGE_PREFIX = '" + media.Prefix + "'",
 	} {
+		src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", file))
+		if err != nil {
+			t.Fatal(err)
+		}
 		if !strings.Contains(string(src), want) {
-			t.Errorf("backend.ts lacks %q", want)
+			t.Errorf("%s lacks %q", file, want)
 		}
 	}
 }

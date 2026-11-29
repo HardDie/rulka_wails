@@ -1,5 +1,6 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {IMAGE_PREFIX, STATE_EVENT, imageUrl, onState} from './backend'
+import {IMAGE_PREFIX, STATE_EVENT, imageUrl, newer, onState, watchState} from './backend'
+import {makeState} from '../../test/states'
 
 describe('backend names', () => {
   it('match the Go constants', () => {
@@ -28,5 +29,47 @@ describe('onState', () => {
     expect(on).toHaveBeenCalledWith(STATE_EVENT, cb, -1)
     cancel()
     expect(off).toHaveBeenCalled()
+  })
+})
+
+describe('newer', () => {
+  const v = (version: number) => Object.assign(makeState(), {version})
+
+  it('takes the first state and never an older one', () => {
+    expect(newer(null, v(1))).toBe(true)
+    expect(newer(null, null)).toBe(false)
+    expect(newer(v(2), v(1))).toBe(false)
+    expect(newer(v(2), v(2))).toBe(true)
+    expect(newer(v(2), v(3))).toBe(true)
+  })
+})
+
+describe('watchState', () => {
+  afterEach(() => {
+    delete (window as any).runtime
+    delete (window as any).go
+  })
+
+  it('drops a snapshot older than an event', async () => {
+    let push: (s: unknown) => void = () => {}
+    let resolve: (s: unknown) => void = () => {}
+    ;(window as any).runtime = {EventsOnMultiple: (_n: string, cb: any) => ((push = cb), () => {})}
+    ;(window as any).go = {bindings: {Roulette: {State: () => new Promise((r) => (resolve = r))}}}
+    const cb = vi.fn()
+    watchState(cb)
+    push({...makeState(), version: 5})
+    resolve({...makeState(), version: 4})
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(cb.mock.calls.map(([s]) => s.version)).toEqual([5])
+  })
+
+  it('survives a failing snapshot', async () => {
+    ;(window as any).runtime = {EventsOnMultiple: () => () => {}}
+    ;(window as any).go = {bindings: {Roulette: {State: () => Promise.reject(new Error('x'))}}}
+    const cb = vi.fn()
+    watchState(cb)()
+    await Promise.resolve()
+    expect(cb).not.toHaveBeenCalled()
   })
 })

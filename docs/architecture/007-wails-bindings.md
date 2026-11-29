@@ -68,7 +68,7 @@ Use options 1 and 5.
    3. `Service.Entry(id)` is the lookup.
    4. Unknown IDs, other paths and non-files give 404.
 6. Frontend names.
-   1. `frontend/src/lib/backend.ts` repeats the event name and prefix.
+   1. `frontend/src/lib/backend.ts` repeats the event name; `model.ts` the prefix.
    2. A Go test checks they match.
 7. Generated `frontend/wailsjs/go/` is committed.
    1. The type check imports it.

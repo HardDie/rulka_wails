@@ -6,7 +6,7 @@ The empty module screen in Svelte (P3.1): work window, save button, control pane
 
 | File | Role |
 |------|------|
-| `frontend/src/styles/tokens.css` | Fonts (`@font-face` for Wine Tahoma), page colors, frame sizes in reference px |
+| `frontend/src/styles/tokens.css` | Fonts (`@font-face` for Wine Tahoma), page colors, frame sizes in reference px (the cell field comes from the state) |
 | `frontend/src/lib/scaler.ts` | Unity Canvas Scaler rule: window size → scale and canvas size |
 | `frontend/src/lib/sprites.ts` | 9-slice sprites and their borders (Unity l b r t → CSS t r b l) |
 | `frontend/src/lib/tint.ts` | `Image.color` multiply as an `feColorMatrix` |
@@ -21,8 +21,8 @@ The empty module screen in Svelte (P3.1): work window, save button, control pane
 * Elements carry `data-el` with Rulka's GameObject name; the Playwright test (`frontend/e2e/screen.spec.ts`) finds them by it and compares boxes with [Layout spec](Layout-Spec).
 * Tooltips are only marked: `data-tooltip` holds the i18n key. Rulka shows them while ALT is held; that comes later.
 * Closed tabs are clipped 10 px at the bottom (`TabMask`); the open tab is not, so it covers the panel's top edge.
-* Snippet props leave room for later steps: `cells` renders inside `CellsContainer` (P3.2), `window` renders the open tab's window inside `Windows` (P3.4, P3.5).
+* Snippet props leave room for later steps: `cells` renders inside `WorkWindow`, over the frame; `App.svelte` puts [Roulette strip](Roulette-Strip) there, which draws `CellsContainer` and the arrows. `window` renders the open tab's window inside `Windows` (P3.4, P3.5).
 
 ## Versus the reference
 
-At 1344×756 the frame lines up with `ref-idle-empty.png` within about one screen pixel (borders, tabs, save button). Not drawn yet: cells, arrow, the tab windows. Not ported at all: Rulka's main-menu icon column right of the panel and its language/theme buttons.
+At 1344×756 the frame lines up with `ref-idle-empty.png` within about one screen pixel (borders, tabs, save button). Cells and the arrow: see [Roulette strip](Roulette-Strip). Not drawn yet: the tab windows. Not ported at all: Rulka's main-menu icon column right of the panel and its language/theme buttons.

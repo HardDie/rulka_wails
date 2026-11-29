@@ -49,11 +49,11 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
 | `DeleteWinner()` | same | the entry, or `null` |
 | `UpdateConfig(c)`, `Rotate()`, `SetCellCount(n)`, `SaveConfig()` | same | |
 
-* Event `roulette:state` (`bindings.StateEvent`) carries every new `State`. In TS: `onState(cb)` from `frontend/src/lib/backend.ts`; generated types in `frontend/wailsjs/go/`.
+* Event `roulette:state` (`bindings.StateEvent`) carries every new `State`. In TS: `onState(cb)` and `watchState(cb)` from `frontend/src/lib/backend.ts`; generated types in `frontend/wailsjs/go/`.
 * Pickers open in the last folder if it still exists. Titles "Select Folder" / "Select Image", filter `*.png;*.jpg`.
 * Cancel → `Clear()`: the list and the cells empty, as in Rulka.
 * While a load runs, no picker opens and the result has `busy: true`. A picker that returns during a load is ignored the same way.
-* Images: `<img src="/img/{id}">` (`imageUrl(id)` in TS). `internal/media` serves the file of a known entry ID through the Wails AssetServer `Handler`; anything else is 404. The OBS server (P4) can mount the same handler.
+* Images: `<img src="/img/{id}">` (`imageUrl(id)` in `frontend/src/lib/model.ts`). `internal/media` serves the file of a known entry ID through the Wails AssetServer `Handler`; anything else is 404. The OBS server (P4) can mount the same handler.
 * The Wails runtime is behind the `bindings.Runtime` interface; tests use a fake.
 
 ## State JSON

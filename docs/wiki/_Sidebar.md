@@ -8,3 +8,4 @@
 * [Reference captures](Reference-Captures)
 * [Roulette service](Roulette-Service)
 * [Screen frame](Screen-Frame)
+* [Roulette strip](Roulette-Strip)

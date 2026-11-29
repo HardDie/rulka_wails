@@ -7,7 +7,7 @@ const el = (c: HTMLElement, name: string) => c.querySelector(`[data-el="${name}"
 describe('Screen', () => {
   it('renders the frame parts', () => {
     const {container} = render(Screen)
-    for (const name of ['Canvas', 'WorkWindow', 'RouletterBackground', 'CellsContainer', 'SaveButton', 'ControlPanel', 'Windows', 'TabController', 'TabMask']) {
+    for (const name of ['Canvas', 'WorkWindow', 'RouletterBackground', 'SaveButton', 'ControlPanel', 'Windows', 'TabController', 'TabMask']) {
       expect(el(container, name), name).not.toBeNull()
     }
     expect(container.querySelectorAll('.tab')).toHaveLength(6)
