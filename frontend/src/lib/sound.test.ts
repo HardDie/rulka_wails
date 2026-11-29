@@ -1,0 +1,214 @@
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {DEFAULT_CLIPS, Sound, SoundId, spinSounds, webAudio, type AudioBackend, type Voice} from './sound'
+import {Animator} from './animator'
+import {initialTouched, touched, type Plan} from './spin'
+import {planMax, refState, spinState} from '../../test/states'
+import {FakeTime} from '../../test/time'
+
+interface Call {
+  src: string
+  volume: number
+  loop: boolean
+  at: number
+  voice: FakeVoice
+}
+
+class FakeVoice implements Voice {
+  state: 'playing' | 'paused' | 'stopped' = 'playing'
+  started: Promise<boolean>
+  private ends: (() => void)[] = []
+  constructor(ok = true) {
+    this.started = Promise.resolve(ok)
+  }
+  stop = () => {
+    this.state = 'stopped'
+    this.end()
+  }
+  pause = () => {
+    this.state = 'paused'
+  }
+  resume = () => {
+    this.state = 'playing'
+  }
+  onEnd = (cb: () => void) => void this.ends.push(cb)
+  end() {
+    for (const f of this.ends.splice(0)) f()
+  }
+}
+
+// Records every play; `blocked` makes the next plays fail to start.
+function recorder(time?: FakeTime) {
+  const calls: Call[] = []
+  const r = {
+    calls,
+    blocked: false,
+    backend: {
+      play(src, volume, loop) {
+        const voice = new FakeVoice(!r.blocked)
+        calls.push({src, volume, loop, at: time?.t ?? 0, voice})
+        return voice
+      },
+    } as AudioBackend,
+    of: (id: SoundId) => calls.filter((c) => c.src === DEFAULT_CLIPS[id]),
+  }
+  return r
+}
+
+const CLIPS = {...DEFAULT_CLIPS, [SoundId.Roll]: 'roll.mp3'}
+
+describe('Sound', () => {
+  it('maps the IDs to the default clips', () => {
+    expect(DEFAULT_CLIPS[SoundId.Arrow]).toMatch(/arrowImpact/)
+    expect(DEFAULT_CLIPS[SoundId.Winner]).toMatch(/rouletteStop/)
+    expect(DEFAULT_CLIPS[SoundId.Music]).toMatch(/rollMusic/)
+    expect(DEFAULT_CLIPS[SoundId.StopClick]).toMatch(/wrongGuess/)
+    expect(DEFAULT_CLIPS[SoundId.Roll]).toBeNull()
+  })
+
+  it('plays one tick per active arrow at the configured volume', () => {
+    const r = recorder()
+    const s = new Sound(r.backend)
+    const c = refState().config
+    s.setConfig(c)
+    s.tick()
+    expect(r.calls).toHaveLength(1) // default: right arrow only
+    c.arrowsPresence = [true, true]
+    c.customSounds = c.customSounds.map((x) => (x.elementID === SoundId.Arrow ? {...x, volume: 0.25} : x))
+    s.setConfig(c)
+    s.tick()
+    expect(r.calls.slice(1).map((x) => x.volume)).toEqual([0.25, 0.25])
+    c.arrowsPresence = [false, false]
+    s.setConfig(c)
+    s.tick()
+    expect(r.calls).toHaveLength(3)
+  })
+
+  it('loops the music once and leaves it alone without a roll sound', async () => {
+    const r = recorder()
+    const s = new Sound(r.backend)
+    s.startMusic()
+    s.startMusic()
+    expect(r.of(SoundId.Music)).toHaveLength(1)
+    expect(r.calls[0].loop).toBe(true)
+    s.rollStart() // ROLL_MUSIC_IMG is silent by default
+    expect(r.calls).toHaveLength(1)
+    expect(r.calls[0].voice.state).toBe('playing')
+  })
+
+  it('pauses the music for a roll sound and resumes after the winner sound', () => {
+    const r = recorder()
+    const s = new Sound(r.backend, CLIPS)
+    s.startMusic()
+    s.rollStart()
+    s.rollStart() // already playing
+    const [music, roll] = r.calls.map((c) => c.voice)
+    expect(r.calls.map((c) => c.src)).toEqual([DEFAULT_CLIPS[SoundId.Music], 'roll.mp3'])
+    expect(music.state).toBe('paused')
+    s.winner()
+    expect(roll.state).toBe('stopped')
+    const win = r.of(SoundId.Winner)[0].voice
+    expect(music.state).toBe('paused')
+    win.end()
+    expect(music.state).toBe('playing')
+    // A roll sound that ended by itself does not block the next one.
+    s.rollStart()
+    r.calls[r.calls.length - 1].voice.end()
+    s.rollStart()
+    expect(r.calls.filter((c) => c.src === 'roll.mp3')).toHaveLength(3)
+  })
+
+  it('retries blocked music on unlock', async () => {
+    const r = recorder()
+    r.blocked = true
+    const s = new Sound(r.backend)
+    s.unlock() // nothing pending
+    s.startMusic()
+    await Promise.resolve()
+    await Promise.resolve()
+    r.blocked = false
+    s.unlock()
+    s.unlock()
+    expect(r.of(SoundId.Music)).toHaveLength(2)
+  })
+
+  it('plays the stop click and goes quiet after dispose', () => {
+    const r = recorder()
+    const s = new Sound(r.backend, CLIPS)
+    s.stopClick()
+    expect(r.of(SoundId.StopClick)).toHaveLength(1)
+    s.startMusic()
+    s.rollStart()
+    s.dispose()
+    expect(r.calls.slice(1).map((c) => c.voice.state)).toEqual(['stopped', 'stopped'])
+    s.tick()
+    s.winner()
+    expect(r.calls).toHaveLength(3)
+  })
+})
+
+describe('spin sounds', () => {
+  it('plays a tick per crossed cell and the winner sound at the end', () => {
+    const time = new FakeTime()
+    const r = recorder(time)
+    const s = new Sound(r.backend, CLIPS)
+    const st = spinState({startedAt: time.t})
+    st.config.arrowsPresence = [true, true]
+    s.setConfig(st.config)
+    const frames: number[] = []
+    const anim = new Animator(spinSounds(s, (f) => frames.push(f.offset)), time, time)
+    anim.update(st)
+    // A stop plan does not start the roll sound again.
+    anim.update({...st, spin: {...st.spin!, stop: true, startedAt: time.t}} as typeof st)
+    time.runAll(60)
+
+    const plan = st.spin!.plan as unknown as Plan
+    const crossed = touched(st.layout, planMax(plan)) - initialTouched(st.layout)
+    expect(r.of(SoundId.Arrow)).toHaveLength(2 * crossed)
+    expect(r.calls.filter((c) => c.src === 'roll.mp3')).toHaveLength(1)
+    const win = r.of(SoundId.Winner)
+    expect(win).toHaveLength(1)
+    const end = st.spin!.startedAt + plan.duration * 1000
+    expect(win[0].at).toBeGreaterThanOrEqual(end)
+    expect(win[0].at).toBeLessThan(end + 1000 / 60)
+    expect(frames[frames.length - 1]).toBe(plan.final)
+  })
+})
+
+describe('webAudio', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('plays an audio element and reports its end once', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    const v = webAudio.play('/a.mp3', 0.5, true)
+    expect(await v.started).toBe(true)
+    expect(play).toHaveBeenCalledTimes(1)
+    const el = play.mock.contexts[0] as HTMLAudioElement
+    expect(el.volume).toBe(0.5)
+    expect(el.loop).toBe(true)
+    v.pause()
+    v.resume()
+    await Promise.resolve()
+    expect(play).toHaveBeenCalledTimes(2)
+    const ended = vi.fn()
+    v.onEnd(ended)
+    el.dispatchEvent(new Event('ended'))
+    v.stop()
+    expect(ended).toHaveBeenCalledTimes(1)
+    expect(pause).toHaveBeenCalledTimes(2)
+    const late = vi.fn()
+    v.onEnd(late)
+    expect(late).toHaveBeenCalledTimes(1)
+  })
+
+  it('ends a clip the browser refuses to play', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('NotAllowedError'))
+    const v = webAudio.play('/a.mp3', 1, false)
+    const ended = vi.fn()
+    v.onEnd(ended)
+    expect(await v.started).toBe(false)
+    expect(ended).toHaveBeenCalledTimes(1)
+    v.resume()
+    await Promise.resolve()
+  })
+})

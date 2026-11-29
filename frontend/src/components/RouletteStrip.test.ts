@@ -75,6 +75,21 @@ describe('RouletteStrip', () => {
     expect(one(container, 'ArrowLeft').style.transform).toBe('scaleX(-1)')
   })
 
+  it('swings the arrows and slides covers from the animator props', async () => {
+    const st = refState()
+    st.config.cellMode = 2
+    st.config.arrowsPresence = [true, true]
+    const {container, rerender} = render(RouletteStrip, {state: st, offset: 0, swing: 1, covers: new Map([[1, 0.5]])})
+    expect(one(container, 'ArrowRight').style.transform).toBe('rotate(25deg)')
+    expect(one(container, 'ArrowLeft').style.transform).toBe('rotate(-25deg) scaleX(-1)')
+    const shifted = (k: number) => (all(container, 'CellCover')[k].parentElement as HTMLElement).style.transform
+    expect(shifted(0)).toBe('')
+    expect(shifted(1)).toBe('translate(-1000px)')
+    await rerender({state: st, offset: 0, swing: 0, covers: new Map([[1, 1]])})
+    expect(one(container, 'ArrowRight').style.transform).toBe('')
+    expect(all(container, 'CellCover')).toHaveLength(4)
+  })
+
   it('uses smooth filtering, native size and tinted arrows from the config', () => {
     const st = makeState({images: 1, cells: [1]})
     st.items[0].width = 100

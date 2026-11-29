@@ -2,7 +2,7 @@
   The roulette strip: cells, images, covers and arrows of the work window.
   It fills the WorkWindow box; the frame (View) is drawn by the parent.
   Data comes from props only (no Wails, no timers), so the OBS page can mount it.
-  Geometry lives in lib/strip.ts.
+  Geometry lives in lib/strip.ts; motion comes from lib/animator.ts.
 -->
 <script lang="ts">
   import Sliced from './Sliced.svelte'
@@ -10,7 +10,9 @@
   import {COMMON_BORDER} from '../lib/sprites'
   import {
     arrows,
+    arrowTransform,
     cellSize,
+    coverShift,
     contentBox,
     fieldRect,
     placeImage,
@@ -29,9 +31,13 @@
     state: State
     // Strip offset in reference px (up positive); the animator drives it.
     offset: number
+    // Arrow swing 0..1 (animator); 0 is at rest.
+    swing?: number
+    // Closed-mode cover slides by cell index (animator); missing: at rest.
+    covers?: Map<number, number>
   }
 
-  let {state: st, offset}: Props = $props()
+  let {state: st, offset, swing = 0, covers}: Props = $props()
   const id = $props.id()
 
   let cfg = $derived(st.config)
@@ -40,7 +46,7 @@
   let field = $derived(fieldRect(st.field, cfg.fieldSize))
   let view = $derived(viewSize(cellSize(cfg), rot))
   let box = $derived(contentBox(view, cfg.imageParameters.padding))
-  let cells = $derived(stripCells(st, offset))
+  let cells = $derived(stripCells(st, offset, covers))
   let colors = $derived(stripColors(cfg))
   let arrowList = $derived(arrows(cfg, field))
   let smooth = $derived(cfg.imageParameters.filtation)
@@ -109,10 +115,14 @@
           {/if}
         </div>
         {#if c.covered}
+          {@const shift = coverShift(view, rot, c.cover)}
           <div class="cover-mask" data-el="CoverMask">
-            <div class="inset" data-el="CellCover" style:background={colors.cellOdd.inner}
-              style:inset="{CELL_INSET.y}px {CELL_INSET.x}px"></div>
-            <Sliced sprite={COMMON_BORDER} tint={colors.cellOdd.outer} el="CellCoverBorder" />
+            <div class="cover" data-cover={c.cover}
+              style:transform={c.cover ? `translate(${shift.x}px, ${shift.y}px)` : null}>
+              <div class="inset" data-el="CellCover" style:background={colors.cellOdd.inner}
+                style:inset="{CELL_INSET.y}px {CELL_INSET.x}px"></div>
+              <Sliced sprite={COMMON_BORDER} tint={colors.cellOdd.outer} el="CellCoverBorder" />
+            </div>
           </div>
         {/if}
       </div>
@@ -131,7 +141,7 @@
       style:width="{a.rect.w}px"
       style:height="{a.rect.h}px"
       style:transform-origin="{a.pivot}px 50%"
-      style:transform={a.mirror ? 'scaleX(-1)' : null}
+      style:transform={arrowTransform(a, swing)}
       style:filter={isWhite(tint[a.side]) ? null : `url(#arrow-${a.side}-${id})`}
     />
     {#if !isWhite(tint[a.side])}
@@ -185,9 +195,13 @@
     pointer-events: none;
   }
 
-  .cover-mask {
+  .cover-mask,
+  .cover {
     position: absolute;
     inset: 0;
+  }
+
+  .cover-mask {
     overflow: hidden;
   }
 

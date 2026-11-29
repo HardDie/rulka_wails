@@ -111,8 +111,10 @@ export interface CellView {
   entry: Entry | null
   // Uses SPRITE_CELL_ODD_IMG (Alternate mode).
   odd: boolean
-  // Closed mode and not uncovered.
+  // Closed mode and the cover is not fully slid away.
   covered: boolean
+  // Cover slide, 0 = covering, 1 = slid away (CellCover.Uncover).
+  cover: number
 }
 
 // Entry lookup by ID over `items` and `retained`.
@@ -124,7 +126,9 @@ export function entries(st: State): Map<number, Entry> {
 }
 
 // The cells inside the field at `offset` (others are under the mask).
-export function stripCells(st: State, offset: number): CellView[] {
+// `covers` holds cover slides by cell index (the animator's); a missing
+// cell's cover is at rest: slid away when the cell is open.
+export function stripCells(st: State, offset: number, covers?: Map<number, number>): CellView[] {
   const l = st.layout
   const cell = cellSize(st.config)
   const lookup = entries(st)
@@ -134,13 +138,15 @@ export function stripCells(st: State, offset: number): CellView[] {
     const index = st.strip.first + k
     const y = cellY(l, index, offset)
     if (Math.abs(y) >= st.field.h / 2 + cell.h / 2) return
+    const cover = mode === CellMode.Closed ? (covers?.get(index) ?? (c.open ? 1 : 0)) : 1
     out.push({
       index,
       y,
       rect: {x: st.field.w / 2 - cell.w / 2, y: st.field.h / 2 - y - cell.h / 2, w: cell.w, h: cell.h},
       entry: (c.item && lookup.get(c.item)) || null,
       odd: mode === CellMode.Alternate && c.odd,
-      covered: mode === CellMode.Closed && !c.open,
+      covered: cover < 1,
+      cover,
     })
   })
   return out
@@ -173,6 +179,30 @@ export function arrows(c: Config, field: Rect): ArrowView[] {
   if (c.arrowsPresence?.[1]) add('right', cx + reach)
   return out
 }
+
+// RouletteArrow.maxAngle in Unity degrees (counter-clockwise).
+export const ARROW_MAX_ANGLE = {left: 25, right: -25}
+
+// CSS transform of an arrow at swing 0..1 (the animator's).
+// Unity turns counter-clockwise, CSS clockwise; the turn applies after the
+// mirror, like localRotation over a −1 x scale.
+export function arrowTransform(a: ArrowView, swing: number): string | null {
+  const deg = -ARROW_MAX_ANGLE[a.side] * swing
+  const parts = [deg ? `rotate(${deg}deg)` : '', a.mirror ? 'scaleX(-1)' : ''].filter(Boolean)
+  return parts.length ? parts.join(' ') : null
+}
+
+// CSS shift of a cover at slide k (CellCover.UncoverRoutine), in the local frame.
+// It moves 2 × the view width along Unity's `cover.transform.right`, turned
+// twice by Translate(Space.Self): left at 0°, down at 90°, right at 180°, up at 270°.
+export function coverShift(view: Size, deg: number, k: number): {x: number; y: number} {
+  const r = (rotation(deg) * Math.PI) / 180
+  const d = 2 * view.w * k
+  // Unity direction R(deg)·(−1, 0), y up; CSS y is down.
+  return {x: round(-Math.cos(r) * d), y: round(Math.sin(r) * d)}
+}
+
+const round = (v: number) => Math.round(v * 1000) / 1000 + 0
 
 // "#rrggbb" (or "#rrggbbaa") from a config color in 0..1.
 export function colorHex(c: {r: number; g: number; b: number; a: number}): string {

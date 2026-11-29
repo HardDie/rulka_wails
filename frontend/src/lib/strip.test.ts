@@ -1,7 +1,9 @@
 import {describe, expect, it} from 'vitest'
 import {
   arrows,
+  arrowTransform,
   cellSize,
+  coverShift,
   colorHex,
   contentBox,
   entries,
@@ -127,6 +129,49 @@ describe('stripCells', () => {
       [false, true],
       [false, true],
     ])
+  })
+
+  it('takes cover slides from the animator in Closed mode', () => {
+    const st = refState()
+    st.strip.cells[1].open = true
+    const covers = new Map([
+      [0, 0.5],
+      [1, 1],
+    ])
+    st.config.cellMode = CellMode.Closed
+    const cells = stripCells(st, 0, covers)
+    expect(cells.map((c) => [c.cover, c.covered])).toEqual([
+      [0.5, true],
+      [1, false],
+      [0, true],
+      [0, true],
+      [0, true],
+    ])
+    st.config.cellMode = CellMode.Default
+    expect(stripCells(st, 0, covers).every((c) => c.cover === 1 && !c.covered)).toBe(true)
+  })
+})
+
+describe('arrow swing and cover slide', () => {
+  const right = {side: 'right' as const, rect: {x: 0, y: 0, w: 1, h: 1}, pivot: 0, mirror: false}
+  const left = {...right, side: 'left' as const, mirror: true}
+
+  it('turns the arrows by ±25° like RouletteArrow', () => {
+    expect(arrowTransform(right, 0)).toBeNull()
+    expect(arrowTransform(left, 0)).toBe('scaleX(-1)')
+    // Unity −25° (clockwise) is CSS +25°; the tip goes up.
+    expect(arrowTransform(right, 1)).toBe('rotate(25deg)')
+    expect(arrowTransform(left, 0.5)).toBe('rotate(-12.5deg) scaleX(-1)')
+  })
+
+  it('slides the cover by twice the view width, turned twice by the rotation', () => {
+    const view = {w: 1000, h: 196}
+    expect(coverShift(view, 0, 0)).toEqual({x: 0, y: 0})
+    expect(coverShift(view, 0, 1)).toEqual({x: -2000, y: 0})
+    expect(coverShift(view, 0, 0.25)).toEqual({x: -500, y: 0})
+    expect(coverShift({w: 187, h: 1000}, 90, 1)).toEqual({x: 0, y: 374})
+    expect(coverShift(view, 180, 1)).toEqual({x: 2000, y: 0})
+    expect(coverShift({w: 187, h: 1000}, -90, 1)).toEqual({x: 0, y: -374})
   })
 })
 

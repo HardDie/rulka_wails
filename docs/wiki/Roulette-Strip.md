@@ -15,11 +15,13 @@
 ## Props
 
 ```svelte
-<RouletteStrip state={st} offset={st.strip.offset} />
+<RouletteStrip state={st} offset={frame.offset} swing={frame.swing} covers={frame.covers} />
 ```
 
 * `state`: the roulette `State` from Go.
-* `offset`: strip offset in reference px, up positive. At rest it is `strip.offset`; P3.3's animator will pass `offset(plan, t)`.
+* `offset`: strip offset in reference px, up positive. At rest it is `strip.offset`; while spinning the animator passes `offset(plan, t)` (see [Spin animation](Spin-Animation)).
+* `swing`: arrow swing 0..1 (default 0). Each arrow turns by its `maxAngle` (left +25°, right −25°, Unity counter-clockwise) times `swing`, after the left arrow's mirror (`arrowTransform`).
+* `covers`: Closed-mode cover slide per cell index, 0 = covering, 1 = slid away. A missing cell uses its `open` flag. The cover moves by `coverShift`: 2 × the view width, left at 0°, down at 90°, right at 180°, up at 270° (Rulka's `Translate` in `Space.Self` turns `transform.right` twice).
 * No timers, no Wails calls. The parent places it over the `WorkWindow` box (Screen's `cells` snippet).
 
 ## How it works
@@ -55,7 +57,6 @@ Known differences:
 
 ## Not done yet
 
-* Arrow swing on ticks and the cover slide: P3.3 (animation).
 * Click on a cell to toggle its cover (`ToggleCover`); cell tooltip with the image name.
 * User sprite files in `customSprites` (`filePath`): only the default sprites are drawn.
 * Rulka keeps the filter an image had when it was loaded; the port applies `filtation` at once.

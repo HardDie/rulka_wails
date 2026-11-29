@@ -9,3 +9,4 @@
 * [Roulette service](Roulette-Service)
 * [Screen frame](Screen-Frame)
 * [Roulette strip](Roulette-Strip)
+* [Spin animation](Spin-Animation)

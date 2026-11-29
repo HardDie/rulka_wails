@@ -1,6 +1,7 @@
 // Roulette states for tests, shaped like internal/roulette.State.
 // default-config.json is config.Default() as Go sends it.
 import type {State} from '../src/lib/model'
+import {initialTouched, range, roll, type Plan} from '../src/lib/spin'
 import defaultConfig from './default-config.json' with {type: 'json'}
 
 // The ten test images of the reference captures (scripts/re/ref-images.py).
@@ -73,4 +74,34 @@ export function refImageSvg(id: number): string {
     `<rect x="12" y="12" width="${w - 24}" height="${h - 24}" fill="none" stroke="#000" stroke-width="8"/>` +
     `<text x="${w / 2}" y="${h / 2}" font-family="sans-serif" font-size="${font}" text-anchor="middle" dominant-baseline="central">${String(id).padStart(2, '0')}</text>` +
     `</svg>`
+}
+
+// Highest offset a plan reaches (Go's planMax).
+export function planMax(p: Plan): number {
+  let m = Math.max(p.start.offset, p.final)
+  for (const g of p.segments) m = Math.max(m, g.offset, g.offset + g.speed * g.duration + (g.accel * g.duration * g.duration) / 2)
+  return m
+}
+
+// A reference state with a Roll from rest started at `startedAt` (ms),
+// like Go sends it: every cell the plan reaches is in `strip.cells`.
+export function spinState(opts: {rotation?: number; startedAt?: number; cellMode?: number} = {}): State {
+  const rot = opts.rotation ?? 0
+  const st = refState(rot)
+  const c = st.config
+  if (opts.cellMode !== undefined) c.cellMode = opts.cellMode
+  const l = st.layout
+  const motion = {moveSpeed: c.moveSpeed, acceleration: c.acceleration, evenMoveTimer: c.evenMoveTimer, deceleration: c.decceleration}
+  const plan = roll(motion, l, {offset: 0, speed: 0})
+  const [, last] = range(l, planMax(plan))
+  const order = REF_ORDER[rot]
+  const cells = Array.from({length: last + 1}, (_, i) => ({item: order[i] ?? ((i * 7) % 10) + 1, odd: i % 2 === 0, open: false}))
+  return {
+    ...st,
+    version: 2,
+    strip: {...st.strip, touched: initialTouched(l), cells},
+    spinning: true,
+    rolling: true,
+    spin: {plan, startedAt: opts.startedAt ?? 0, stop: false},
+  } as unknown as State
 }

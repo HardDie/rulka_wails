@@ -37,7 +37,7 @@
 
 Use option 1.
 
-1. `RouletteStrip.svelte` takes `state` and `offset` only.
+1. `RouletteStrip.svelte` takes `state`, `offset`, and the animator's `swing` and `covers`.
    1. No timers, no Wails imports.
    2. Types and `imageUrl` come from `lib/model.ts`.
 2. Geometry is in `lib/strip.ts`, pure and tested.
@@ -63,4 +63,4 @@ Use option 1.
 
 ### Neutral
 
-1. P3.3 adds the arrow swing on top of these boxes.
+1. P3.3 adds the arrow swing on top of these boxes (ADR 010).
