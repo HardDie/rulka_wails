@@ -36,3 +36,7 @@ re-assets:
 re-layout:
 	re/.venv/bin/python -I scripts/re/layout.py "$(RULKA_DIR)" re/layout/image-roulette.json \
 		ImageRouletteModule ImageCell 'ContentElementView#1733' TextFileButton
+
+.PHONY: re-strings
+re-strings:
+	python3 -I scripts/re/strings.py "$(RULKA_DIR)" re/layout/image-roulette.json frontend/src/i18n

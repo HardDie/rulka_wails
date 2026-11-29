@@ -13,7 +13,7 @@ Findings go to `docs/wiki/`.
 | P1.4 | Config model and storage | Done |
 | P1.5 | Reference captures | Blocked |
 | P1.6 | Mechanics notes | Done |
-| P1.7 | Strings | Todo |
+| P1.7 | Strings | Done |
 
 ## P1.1. REA setup and decompile code
 

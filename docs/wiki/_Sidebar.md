@@ -4,3 +4,4 @@
 * [Layout spec](Layout-Spec)
 * [Config](Config)
 * [Mechanics](Mechanics)
+* [Strings](Strings)

@@ -12,3 +12,4 @@ These pages do not replace the ADRs in `docs/architecture/`.
 * [Layout spec](Layout-Spec) — geometry, colors, fonts of the module screen.
 * [Config](Config) — settings model, defaults, limits, storage.
 * [Mechanics](Mechanics) — spin, winner, random modes, content list, sounds.
+* [Strings](Strings) — RU and EN UI strings.
