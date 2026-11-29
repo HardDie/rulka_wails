@@ -203,6 +203,17 @@ At 90°/270° the cell's width and height are swapped first.
 * `filtation = false`: textures use point filtering (pixelated). `true`: trilinear (smooth).
 * Rulka sets the filter **when the image is loaded**. Toggling it later only re-runs the fit; images already loaded keep their old filter until reloaded.
 
+### Port (`internal/fit`)
+
+* Coordinates are CSS-like: px, origin at the top-left of the cell's upright view, y down. So the padding offset reads `X = left`, `Y = top` for the box.
+* `View(cell, rotation)` swaps width and height when `rotation % 180 ≠ 0` (Rulka's test on `rct.rotation.eulerAngles.z`). The view counter-rotates, so padding stays on the upright image's sides at every angle.
+* `Box(view, padding)` is `SetContentSize`; `Place(box, img, mode)` is `ResizeImage`; `Cell` chains them, `ForItem(config, item)` takes the cell size (`CellWidth` × `CellHeight`, with their floors), `startRotation` and `imageParameters` from the config.
+* Image size is `Item.Width`/`Height` (after the 1600 px cap): Rulka's sprites use 100 pixels per unit, so `bounds.size · 100` and `SetNativeSize` are the pixel size.
+* PreserveAspect uses Unity's `Image.PreserveSpriteAspectRatio` branches (wider than the box → full width, else full height), centred (pivot 0.5).
+* NativeSize is the same rect as CSS `object-fit: scale-down`, PreserveAspect as `contain`, Full as `fill`, on an element placed at `Box`. No TS port of the math is needed for P2.5.
+* Filtration is not part of the fit; the renderer maps it to `image-rendering` (pixelated vs smooth).
+* Deviation: when the padding is larger than the cell, Rulka's box gets a negative size and Unity draws the image mirrored. The port clamps the box to 0 and draws nothing. Only reachable with extreme padding (up to 500/250) on small cells.
+
 ## 7. Image loading
 
 `AssetsLoader.LoadSpriteFolder` / `LoadSingleSprite` + `SpriteLoader.LoadImage`:
