@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {IMAGE_PREFIX, STATE_EVENT, content, imageUrl, newer, onState, watchState} from './backend'
+import {IMAGE_PREFIX, STATE_EVENT, content, imageUrl, newer, onState, roulette, watchState} from './backend'
 import {makeState} from '../../test/states'
 
 describe('backend names', () => {
@@ -93,5 +93,30 @@ describe('content actions', () => {
     await expect(content.remove(3)).resolves.toBeUndefined()
     await expect(content.clear()).resolves.toBeUndefined()
     expect(calls).toEqual([['OpenFile'], ['OpenFolder'], ['Remove', 3], ['Clear']])
+  })
+})
+
+describe('roulette actions', () => {
+  afterEach(() => {
+    delete (window as any).go
+  })
+
+  it('call the bindings and swallow results and errors', async () => {
+    const calls: unknown[][] = []
+    const names = ['Spin', 'Stop', 'Rotate', 'Regenerate', 'UpdateConfig', 'SetCellCount', 'SaveConfig']
+    const Roulette = Object.fromEntries(names.map((n, i) => [n, (...a: unknown[]) => {
+      calls.push([n, ...a])
+      return i % 2 ? Promise.reject(new Error(n)) : Promise.resolve(true)
+    }]))
+    ;(window as any).go = {bindings: {Roulette}}
+    const cfg = makeState().config
+    await roulette.spin()
+    await roulette.stop()
+    await roulette.rotate()
+    await roulette.regenerate()
+    await roulette.updateConfig(cfg)
+    await roulette.setCellCount(4)
+    await expect(roulette.saveConfig()).resolves.toBeUndefined()
+    expect(calls).toEqual([['Spin'], ['Stop'], ['Rotate'], ['Regenerate'], ['UpdateConfig', cfg], ['SetCellCount', 4], ['SaveConfig']])
   })
 })

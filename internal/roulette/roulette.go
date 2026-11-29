@@ -12,6 +12,7 @@ package roulette
 
 import (
 	"errors"
+	"reflect"
 	"slices"
 	"sync"
 	"time"
@@ -87,6 +88,8 @@ type Service struct {
 	token             int
 	winner            *Winner
 	version           uint64
+	// unsaved: the config changed since the last SaveConfig (ADR 012).
+	unsaved bool
 
 	subMu   sync.Mutex
 	subs    map[int]Subscriber
@@ -613,13 +616,24 @@ func (s *Service) SetCellCount(n int) {
 
 // SaveConfig is the Save button: it stores the current config through
 // Options.SaveConfig. Without one it does nothing.
+// A successful save clears State.Unsaved.
 func (s *Service) SaveConfig() error {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if s.saveConfig == nil {
+		s.mu.Unlock()
 		return nil
 	}
-	return s.saveConfig(s.cfg.Clone())
+	if err := s.saveConfig(s.cfg.Clone()); err != nil {
+		s.mu.Unlock()
+		return err
+	}
+	if !s.unsaved {
+		s.mu.Unlock()
+		return nil
+	}
+	s.unsaved = false
+	s.commit()
+	return nil
 }
 
 // update applies c with s.mu held, then commits.
@@ -627,6 +641,9 @@ func (s *Service) update(c config.Config) {
 	old := s.cfg
 	if c.StartRotation != old.StartRotation || c.FieldSize != old.FieldSize {
 		c = recount(c)
+	}
+	if !reflect.DeepEqual(c, old) {
+		s.unsaved = true
 	}
 	s.cfg = c
 	switch {

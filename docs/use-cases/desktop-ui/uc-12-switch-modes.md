@@ -1,0 +1,28 @@
+# UC-12: Switch cell, random and fill modes
+
+**Module:** `frontend/src/components/MainWindow.svelte`
+**Status:** Implemented
+**Actors:** Streamer
+**Goal:** The roulette uses another mode
+**Preconditions:** Tab 0 is open
+
+## Main scenario (happy path)
+
+1. The user clicks a switcher button.
+   1. `CellsModeSwitcher`: Default, Alternate, Closed.
+   2. `RandomMode`: Full random, Random on screen, Random list, Cycled list.
+   3. `ImageFillSwitcher`: Native, Preserve aspect, Full.
+2. The switcher moves to the next option, wrapping around.
+3. The icon and tooltip key change to the new option.
+4. Go applies the mode and sends the state.
+5. The Save button turns red.
+
+## Alternative scenarios and errors
+
+* **1a. `ToggleFiltration`:** Images switch between pixelated and smooth.
+* **1b. `RegenerateButton`:** The cells refill; the mode and the Save button stay.
+* **4a. Cell mode during a spin:** Go cancels the spin and rebuilds.
+
+## Postconditions
+
+* The new mode is in the config, not saved yet.

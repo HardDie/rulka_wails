@@ -424,6 +424,7 @@ export namespace roulette {
 	    lastFolder: string;
 	    loading: boolean;
 	    config: config.Config;
+	    unsaved: boolean;
 	    field: fit.Size;
 	    layout: spin.Layout;
 	    strip: Strip;
@@ -444,6 +445,7 @@ export namespace roulette {
 	        this.lastFolder = source["lastFolder"];
 	        this.loading = source["loading"];
 	        this.config = this.convertValues(source["config"], config.Config);
+	        this.unsaved = source["unsaved"];
 	        this.field = this.convertValues(source["field"], fit.Size);
 	        this.layout = this.convertValues(source["layout"], spin.Layout);
 	        this.strip = this.convertValues(source["strip"], Strip);

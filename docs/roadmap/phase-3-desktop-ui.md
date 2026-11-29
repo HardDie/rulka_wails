@@ -10,7 +10,7 @@ Components render state; logic stays in `frontend/src/lib/` or Go.
 | P3.2 | Roulette strip | Done |
 | P3.3 | Spin animation and sounds | Done |
 | P3.4 | Content panel | Done |
-| P3.5 | Settings panel | Todo |
+| P3.5 | Settings panel | Done |
 | P3.6 | Winner flow | Todo |
 | P3.7 | Localization | Todo |
 
@@ -71,6 +71,7 @@ Components render state; logic stays in `frontend/src/lib/` or Go.
    3. Random mode, cell mode.
    4. Image fill, filtering, padding.
    5. Arrows.
+   6. Built as Rulka's windows: `MainWindow.svelte`, `CustomizationWindow.svelte`.
 4. Tests: Playwright: change a value, state updates, value persists.
 5. Done when: ranges and defaults match `Config.md`.
 

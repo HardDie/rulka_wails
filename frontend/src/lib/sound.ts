@@ -3,6 +3,7 @@
 import type {Config} from './model'
 import type {Events, Frame} from './animator'
 import arrowImpact from '../assets/sounds/arrowImpact.mp3'
+import buttonClick from '../assets/sounds/buttonClick.mp3'
 import rollMusic from '../assets/sounds/rollMusic.mp3'
 import rouletteStop from '../assets/sounds/rouletteStop.mp3'
 import wrongGuess from '../assets/sounds/wrongGuess.mp3'
@@ -14,6 +15,8 @@ export const SoundId = {
   Winner: 'ROLL_WINNER_IMG',
   Music: 'BACKGROUND_MUSIC_IMG',
   StopClick: 'SOUND_BUTTON_STOP_CLICK_IMG',
+  // Manual timer stop (BUTTON_CLICK editor); the timer is not ported yet.
+  TimerStopClick: 'SOUND_TIMER_STOP_IMG',
 } as const
 export type SoundId = (typeof SoundId)[keyof typeof SoundId]
 
@@ -24,6 +27,7 @@ export const DEFAULT_CLIPS: Record<SoundId, string | null> = {
   [SoundId.Winner]: rouletteStop,
   [SoundId.Music]: rollMusic,
   [SoundId.StopClick]: wrongGuess,
+  [SoundId.TimerStopClick]: buttonClick,
 }
 
 // One playing clip.
@@ -159,6 +163,49 @@ export class Sound {
     this.music?.stop()
     this.roll = this.music = null
     this.disposed = true
+  }
+}
+
+/**
+ * Preview is the play button of each Customization sound row
+ * (CustomAudioEditor.TestSound): a click plays the clip, a second click
+ * stops it. Rows play independently. `changed` gets the playing IDs.
+ */
+export class Preview {
+  private voices = new Map<string, Voice>()
+
+  constructor(
+    private sound: Sound,
+    private changed: (playing: Set<string>) => void = () => {},
+  ) {}
+
+  playing(id: string): boolean {
+    return this.voices.has(id)
+  }
+
+  toggle(id: SoundId): void {
+    const cur = this.voices.get(id)
+    if (cur) {
+      cur.stop()
+      return
+    }
+    const v = this.sound.play(id)
+    if (!v) return
+    this.voices.set(id, v)
+    v.onEnd(() => {
+      if (this.voices.get(id) !== v) return
+      this.voices.delete(id)
+      this.emit()
+    })
+    this.emit()
+  }
+
+  dispose(): void {
+    for (const v of [...this.voices.values()]) v.stop()
+  }
+
+  private emit(): void {
+    this.changed(new Set(this.voices.keys()))
   }
 }
 

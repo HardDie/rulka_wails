@@ -869,3 +869,67 @@ func TestEntry(t *testing.T) {
 		t.Error("Entry(2) kept after Clear")
 	}
 }
+
+func TestUnsavedFlag(t *testing.T) {
+	s, _ := newTest(t, config.Default(), 3)
+	var saved []config.Config
+	s.saveConfig = func(c config.Config) error { saved = append(saved, c); return nil }
+	rec := &recorder{}
+	defer s.Subscribe(rec)()
+	if s.State().Unsaved {
+		t.Fatal("unsaved at start")
+	}
+
+	// Same config, Regenerate and SetCellCount to the current count: no change.
+	st := s.State()
+	s.UpdateConfig(st.Config)
+	s.Regenerate()
+	s.SetCellCount(st.Layout.Count)
+	if s.State().Unsaved {
+		t.Fatal("unsaved without a config change")
+	}
+
+	// Saving with nothing to save sends no event.
+	n := rec.len()
+	if err := s.SaveConfig(); err != nil || rec.len() != n {
+		t.Fatalf("idle save: err %v events %d → %d", err, n, rec.len())
+	}
+
+	c := st.Config
+	c.MoveSpeed = 1234
+	s.UpdateConfig(c)
+	if !s.State().Unsaved || !rec.last().Unsaved {
+		t.Fatal("speed change not unsaved")
+	}
+	// Back to the old value: still unsaved, as in Rulka.
+	s.UpdateConfig(st.Config)
+	if !s.State().Unsaved {
+		t.Fatal("reverting cleared unsaved")
+	}
+
+	n = rec.len()
+	if err := s.SaveConfig(); err != nil {
+		t.Fatal(err)
+	}
+	if s.State().Unsaved || rec.len() != n+1 || rec.last().Unsaved {
+		t.Fatalf("after save: unsaved %v events %d → %d", s.State().Unsaved, n, rec.len())
+	}
+	if saved[len(saved)-1].MoveSpeed != st.Config.MoveSpeed {
+		t.Errorf("saved speed %v", saved[len(saved)-1].MoveSpeed)
+	}
+
+	s.Rotate()
+	if !s.State().Unsaved {
+		t.Fatal("rotate not unsaved")
+	}
+	s.saveConfig = func(config.Config) error { return errors.New("disk full") }
+	if err := s.SaveConfig(); err == nil || !s.State().Unsaved {
+		t.Fatalf("failed save: err %v unsaved %v", err, s.State().Unsaved)
+	}
+	s.saveConfig = func(config.Config) error { return nil }
+	_ = s.SaveConfig()
+	s.SetCellCount(3)
+	if !s.State().Unsaved {
+		t.Fatal("cell count change not unsaved")
+	}
+}

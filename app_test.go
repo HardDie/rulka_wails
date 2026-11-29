@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"image"
 	"image/png"
 	"net/http"
@@ -161,6 +162,38 @@ func TestFrontendNames(t *testing.T) {
 		}
 		if !strings.Contains(string(src), want) {
 			t.Errorf("%s lacks %q", file, want)
+		}
+	}
+}
+
+// frontend/src/lib/settings.ts repeats the input limits of internal/config.
+// Arrow limits are in percent there.
+func TestFrontendLimits(t *testing.T) {
+	src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", "settings.ts"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pct := func(v float64) float64 { return v * 100 }
+	for name, lim := range map[string][2]float64{
+		"cellWidth":     {config.CellWidthMin, config.CellWidthMax},
+		"cellHeight":    {config.CellHeightMin, config.CellHeightMax},
+		"cellGap":       {config.CellGapMin, config.CellGapMax},
+		"moveSpeed":     {config.MoveSpeedMin, config.MoveSpeedMax},
+		"acceleration":  {config.AccelerationMin, config.AccelerationMax},
+		"evenMoveTimer": {config.EvenMoveTimerMin, config.EvenMoveTimerMax},
+		"decceleration": {config.DecelerationMin, config.DecelerationMax},
+		"cellCount":     {config.CellCountMin, config.CellCountMax},
+		"arrowSize":     {pct(config.ArrowCoverageMin), pct(config.ArrowCoverageMax)},
+		"arrowPivot":    {pct(config.ArrowPivotMin), pct(config.ArrowPivotMax)},
+		"arrowAttach":   {pct(config.ArrowAttachMin), pct(config.ArrowAttachMax)},
+		"fieldSide":     {0, config.FieldSideMax},
+		"fieldTop":      {0, config.FieldTopMax},
+		"paddingSide":   {0, config.PaddingSideMax},
+		"paddingTop":    {0, config.PaddingTopMax},
+	} {
+		want := fmt.Sprintf("%s: [%g, %g],", name, lim[0], lim[1])
+		if !strings.Contains(string(src), want) {
+			t.Errorf("settings.ts lacks %q", want)
 		}
 	}
 }

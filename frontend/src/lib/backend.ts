@@ -46,3 +46,15 @@ export const content = {
   remove: (i: number) => drop(Roulette.Remove(i)),
   clear: () => drop(Roulette.Clear()),
 }
+
+// Roulette and settings actions (bindings.Roulette). Go clamps the config,
+// applies it and pushes the new state; nothing here keeps a copy.
+export const roulette = {
+  spin: () => drop(Roulette.Spin()),
+  stop: () => drop(Roulette.Stop()),
+  rotate: () => drop(Roulette.Rotate()),
+  regenerate: () => drop(Roulette.Regenerate()),
+  updateConfig: (c: State['config']) => drop(Roulette.UpdateConfig(c)),
+  setCellCount: (n: number) => drop(Roulette.SetCellCount(n)),
+  saveConfig: () => drop(Roulette.SaveConfig()),
+}

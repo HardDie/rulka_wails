@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {DEFAULT_CLIPS, Sound, SoundId, spinSounds, webAudio, type AudioBackend, type Voice} from './sound'
+import {DEFAULT_CLIPS, Preview, Sound, SoundId, spinSounds, webAudio, type AudioBackend, type Voice} from './sound'
 import {Animator} from './animator'
 import {initialTouched, touched, type Plan} from './spin'
 import {planMax, refState, spinState} from '../../test/states'
@@ -210,5 +210,47 @@ describe('webAudio', () => {
     expect(ended).toHaveBeenCalledTimes(1)
     v.resume()
     await Promise.resolve()
+  })
+})
+
+describe('Preview', () => {
+  it('plays a row, stops it on the second click and reports changes', () => {
+    const r = recorder()
+    const seen: string[][] = []
+    const p = new Preview(new Sound(r.backend), (ids) => seen.push([...ids]))
+
+    p.toggle(SoundId.Winner)
+    expect(r.of(SoundId.Winner)).toHaveLength(1)
+    expect(p.playing(SoundId.Winner)).toBe(true)
+
+    p.toggle(SoundId.Arrow)
+    expect(seen.at(-1)).toEqual([SoundId.Winner, SoundId.Arrow])
+
+    p.toggle(SoundId.Winner)
+    expect(r.of(SoundId.Winner)[0].voice.state).toBe('stopped')
+    expect(p.playing(SoundId.Winner)).toBe(false)
+    expect(seen.at(-1)).toEqual([SoundId.Arrow])
+
+    // A clip that ends by itself frees its row.
+    r.of(SoundId.Arrow)[0].voice.end()
+    expect(seen.at(-1)).toEqual([])
+
+    p.toggle(SoundId.Music)
+    p.dispose()
+    expect(r.of(SoundId.Music)[0].voice.state).toBe('stopped')
+  })
+
+  it('does nothing for a sound without a clip', () => {
+    const r = recorder()
+    const changed = vi.fn()
+    const p = new Preview(new Sound(r.backend), changed)
+    p.toggle(SoundId.Roll)
+    expect(r.calls).toHaveLength(0)
+    expect(changed).not.toHaveBeenCalled()
+    expect(new Preview(new Sound(r.backend)).playing(SoundId.Roll)).toBe(false)
+  })
+
+  it('plays the manual timer stop clip', () => {
+    expect(DEFAULT_CLIPS[SoundId.TimerStopClick]).toMatch(/buttonClick/)
   })
 })

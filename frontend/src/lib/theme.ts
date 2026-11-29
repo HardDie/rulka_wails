@@ -1,5 +1,5 @@
 // Sprite tints of the default theme (Layout-Spec "Runtime colors").
-// The customization tab will override the themed ones later.
+// The config's customSprites override the themed ones (strip.spriteColors).
 
 export interface BorderColors {
   // Sprite tint (Image.color of the border).
@@ -30,3 +30,8 @@ export const VIEWER_BORDER = '#25b632' // Viewer/Border
 export const VIEWER_FILL = '#121212' // Viewer/RouletterBackground
 export const ROW_BORDER = '#133b17' // ContentElementView
 export const LIST_NAME_BORDER = '#a9af47' // FileName input
+
+// Save button frame: red while the config has unsaved changes (HighlightedButton).
+export function saveBorder(unsaved: boolean): string {
+  return unsaved ? SAVE_BORDER_HOT : SAVE_BORDER
+}

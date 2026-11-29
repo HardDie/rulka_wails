@@ -11,3 +11,4 @@
 * [Roulette strip](Roulette-Strip)
 * [Spin animation](Spin-Animation)
 * [Content panel](Content-Panel)
+* [Settings panel](Settings-Panel)

@@ -9,21 +9,27 @@
   import {scaleCanvas} from '../lib/scaler'
   import {COMMON_BORDER, BOOKMARK} from '../lib/sprites'
   import {clickTab, START_TAB, TABS, type Tab} from '../lib/tabs'
-  import {DEFAULT_THEME, PANEL_BORDER, SAVE_BORDER, SAVE_FILL} from '../lib/theme'
+  import {DEFAULT_THEME, PANEL_BORDER, SAVE_FILL, saveBorder, type BorderColors} from '../lib/theme'
   import saveSettingsIcon from '../assets/icons/saveSettingsIcon.png'
 
   interface Props {
     tab?: number
     cells?: Snippet
     window?: Snippet<[Tab]>
+    // Work window colors (SPRITE_BACKGROUND_IMG); default theme if missing.
+    background?: BorderColors
+    // Config changed since the last save: the Save button frame turns red.
+    unsaved?: boolean
+    onSave?: () => void
   }
 
-  let {tab = $bindable(START_TAB), cells, window: win}: Props = $props()
+  let {
+    tab = $bindable(START_TAB), cells, window: win, background = DEFAULT_THEME.background, unsaved = false, onSave,
+  }: Props = $props()
 
   let innerWidth = $state(0)
   let innerHeight = $state(0)
   let canvas = $derived(scaleCanvas(innerWidth, innerHeight))
-  const theme = DEFAULT_THEME
 </script>
 
 <svelte:window bind:innerWidth bind:innerHeight />
@@ -38,17 +44,17 @@
   >
     <div class="work" data-el="WorkWindow">
       <div class="fill" data-el="View">
-        <div class="work-inner" data-el="RouletterBackground" style:background={theme.background.inner}></div>
-        <Sliced sprite={COMMON_BORDER} tint={theme.background.outer} el="Border" />
+        <div class="work-inner" data-el="RouletterBackground" style:background={background.inner}></div>
+        <Sliced sprite={COMMON_BORDER} tint={background.outer} el="Border" />
       </div>
       <!-- RouletteStrip (P3.2) draws CellsContainer and the arrows here. -->
       {@render cells?.()}
     </div>
 
-    <!-- P3.5 wires SaveSettings and the highlight. -->
+    <!-- SaveSettings; HighlightedButton: red frame while unsaved. -->
     <button class="save" type="button" data-el="SaveButton" data-tooltip="TOOLTIP_SAVE_SETTINGS"
-      style:background={SAVE_FILL}>
-      <Sliced sprite={COMMON_BORDER} tint={SAVE_BORDER} inset="calc(-1 * var(--save-border-out))" el="SaveBorder" />
+      data-unsaved={unsaved ? '' : null} style:background={SAVE_FILL} onclick={() => onSave?.()}>
+      <Sliced sprite={COMMON_BORDER} tint={saveBorder(unsaved)} inset="calc(-1 * var(--save-border-out))" el="SaveBorder" />
       <img class="fill" src={saveSettingsIcon} alt="" />
     </button>
 

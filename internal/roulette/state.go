@@ -83,6 +83,10 @@ type State struct {
 	Loading    bool    `json:"loading"`
 
 	Config config.Config `json:"config"`
+	// Unsaved is true after a config change that SaveConfig has not
+	// stored yet (Rulka's red Save button). Changing a value back
+	// does not clear it, as in Rulka.
+	Unsaved bool `json:"unsaved"`
 	// Field is the cell area (CellsContainer) in the rotated work window.
 	Field  fit.Size    `json:"field"`
 	Layout spin.Layout `json:"layout"`
@@ -115,6 +119,7 @@ func (s *Service) snapshotLocked() State {
 		LastFolder: s.lastFolder,
 		Loading:    s.loading,
 		Config:     s.cfg.Clone(),
+		Unsaved:    s.unsaved,
 		Field:      s.field,
 		Layout:     s.layout,
 		Strip: Strip{

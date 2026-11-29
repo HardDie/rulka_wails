@@ -13,3 +13,4 @@
 | [009](009-roulette-strip.md) | Roulette strip component | Accepted |
 | [010](010-spin-animator.md) | Spin animator and sounds | Accepted |
 | [011](011-content-list-scroll.md) | Content list scroll and tab windows | Accepted |
+| [012](012-settings-panel.md) | Settings panel: Go-owned unsaved flag, per-keystroke edits | Accepted |

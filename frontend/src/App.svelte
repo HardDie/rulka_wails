@@ -3,36 +3,57 @@
   import RouletteStrip from './components/RouletteStrip.svelte'
   import MainWindow from './components/MainWindow.svelte'
   import ContentPanel from './components/ContentPanel.svelte'
-  import {content, watchState, type State} from './lib/backend'
+  import CustomizationWindow from './components/CustomizationWindow.svelte'
+  import {content, roulette, watchState, type State} from './lib/backend'
   import {Animator, type Frame} from './lib/animator'
-  import {Sound, spinSounds, webAudio} from './lib/sound'
+  import {Preview, Sound, spinSounds, webAudio, type SoundId} from './lib/sound'
+  import {spriteColors} from './lib/strip'
+  import {DEFAULT_THEME} from './lib/theme'
 
-  let st = $state<State | null>(null)
+  // Raw: each state replaces the last; lib functions clone the config.
+  let st = $state.raw<State | null>(null)
   let frame = $state<Frame | null>(null)
+  let playing = $state<Set<string>>(new Set())
+  // Created with the window; buttons use them for click sounds and previews.
+  let sound: Sound | null = null
+  let preview: Preview | null = null
+
+  // Stop button: Rulka's ClickSound plays on every click.
+  function stop() {
+    sound?.stopClick()
+    roulette.stop()
+  }
 
   $effect(() => {
-    const sound = new Sound(webAudio)
+    sound = new Sound(webAudio)
+    preview = new Preview(sound, (ids) => (playing = ids))
     const anim = new Animator(spinSounds(sound, (f) => (frame = f)))
     sound.startMusic()
     const off = watchState((next) => {
       st = next
-      sound.setConfig(next.config)
+      sound?.setConfig(next.config)
       anim.update(next)
     })
-    const unlock = () => sound.unlock()
+    const unlock = () => sound?.unlock()
     window.addEventListener('pointerdown', unlock)
     return () => {
       off()
       window.removeEventListener('pointerdown', unlock)
       anim.dispose()
-      sound.dispose()
+      preview?.dispose()
+      sound?.dispose()
+      sound = preview = null
     }
   })
 </script>
 
 <!-- Rulka shows a loading cursor while images load (AssetsLoader.LoadingStart). -->
 <main id="root" style:cursor={st?.loading ? 'progress' : null}>
-  <Screen>
+  <Screen
+    background={st ? spriteColors(st.config, 'SPRITE_BACKGROUND_IMG', DEFAULT_THEME.background) : undefined}
+    unsaved={st?.unsaved ?? false}
+    onSave={roulette.saveConfig}
+  >
     {#snippet cells()}
       {#if st}
         <RouletteStrip
@@ -46,7 +67,18 @@
     {#snippet window(t)}
       <!-- Windows stay mounted and are hidden, like Unity's SetActive(false). -->
       <div class="tab-window" hidden={t.window !== 'main'}>
-        <MainWindow onOpenFile={content.openFile} onOpenFolder={content.openFolder} />
+        <MainWindow
+          config={st?.config}
+          cellCount={st?.layout.count ?? 0}
+          onOpenFile={content.openFile}
+          onOpenFolder={content.openFolder}
+          onRoll={roulette.spin}
+          onStop={stop}
+          onRotate={roulette.rotate}
+          onRegenerate={roulette.regenerate}
+          onConfig={roulette.updateConfig}
+          onCellCount={roulette.setCellCount}
+        />
       </div>
       <div class="tab-window" hidden={t.window !== 'content'}>
         <ContentPanel
@@ -56,6 +88,14 @@
           onOpenFolder={content.openFolder}
           onClear={content.clear}
           onRemove={content.remove}
+        />
+      </div>
+      <div class="tab-window" hidden={t.window !== 'customization'}>
+        <CustomizationWindow
+          config={st?.config}
+          {playing}
+          onConfig={roulette.updateConfig}
+          onTestSound={(id: SoundId) => preview?.toggle(id)}
         />
       </div>
     {/snippet}

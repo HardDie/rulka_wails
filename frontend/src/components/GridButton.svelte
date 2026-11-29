@@ -5,10 +5,12 @@
 
   interface Props {
     button: GridButton
+    // Toggle state (ToggleFiltration); undefined for plain buttons.
+    pressed?: boolean
     onclick?: () => void
   }
 
-  let {button, onclick}: Props = $props()
+  let {button, pressed, onclick}: Props = $props()
   let box = $derived(gridBox(button))
 </script>
 
@@ -18,6 +20,7 @@
   data-el={button.el}
   data-tooltip={button.tooltip}
   data-inert={onclick ? null : ''}
+  aria-pressed={pressed}
   style:left="{box.left}px"
   style:top="{box.top}px"
   onclick={() => onclick?.()}

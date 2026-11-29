@@ -8,3 +8,9 @@
 | UC-04 | Load a single image | `frontend/src/components/ContentPanel.svelte` | Implemented | [uc-04-load-image.md](desktop-ui/uc-04-load-image.md) |
 | UC-05 | Remove an image from the list | `frontend/src/components/ContentPanel.svelte` | Implemented | [uc-05-remove-image.md](desktop-ui/uc-05-remove-image.md) |
 | UC-06 | Cancel an image picker | `internal/bindings` | Implemented | [uc-06-cancel-picker.md](desktop-ui/uc-06-cancel-picker.md) |
+| UC-07 | Roll the roulette | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-07-roll.md](desktop-ui/uc-07-roll.md) |
+| UC-08 | Stop the roulette early | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-08-stop.md](desktop-ui/uc-08-stop.md) |
+| UC-09 | Rotate the roulette | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-09-rotate.md](desktop-ui/uc-09-rotate.md) |
+| UC-10 | Change a setting | `frontend/src/lib/settings.ts` | Implemented | [uc-10-change-setting.md](desktop-ui/uc-10-change-setting.md) |
+| UC-11 | Save settings | `frontend/src/components/Screen.svelte` | Implemented | [uc-11-save-settings.md](desktop-ui/uc-11-save-settings.md) |
+| UC-12 | Switch cell, random and fill modes | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-12-switch-modes.md](desktop-ui/uc-12-switch-modes.md) |

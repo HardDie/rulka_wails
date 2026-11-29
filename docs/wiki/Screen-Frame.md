@@ -10,7 +10,7 @@ The empty module screen in Svelte (P3.1): work window, save button, control pane
 | `frontend/src/lib/scaler.ts` | Unity Canvas Scaler rule: window size → scale and canvas size |
 | `frontend/src/lib/sprites.ts` | 9-slice sprites and their borders (Unity l b r t → CSS t r b l) |
 | `frontend/src/lib/tint.ts` | `Image.color` multiply as an `feColorMatrix` |
-| `frontend/src/lib/theme.ts` | Default theme tints and the fixed colors (panel, save button) |
+| `frontend/src/lib/theme.ts` | Default theme tints and the fixed colors (panel, save button; `saveBorder(unsaved)`) |
 | `frontend/src/lib/tabs.ts` | The six tabs, their icons and windows, click rule |
 | `frontend/src/components/Sliced.svelte` | A sliced Unity Image filling its parent |
 | `frontend/src/components/Screen.svelte` | The frame; mounted by `App.svelte` |
@@ -25,4 +25,4 @@ The empty module screen in Svelte (P3.1): work window, save button, control pane
 
 ## Versus the reference
 
-At 1344×756 the frame lines up with `ref-idle-empty.png` within about one screen pixel (borders, tabs, save button). Cells and the arrow: see [Roulette strip](Roulette-Strip). Tab 1 and the tab 0 load buttons: see [Content panel](Content-Panel). Not drawn yet: the rest of tab 0 and tab 5. Not ported at all: Rulka's main-menu icon column right of the panel and its language/theme buttons.
+At 1344×756 the frame lines up with `ref-idle-empty.png` within about one screen pixel (borders, tabs, save button). Cells and the arrow: see [Roulette strip](Roulette-Strip). Tab 1 and the tab 0 load buttons: see [Content panel](Content-Panel). The rest of tab 0, tab 5 and the Save button: see [Settings panel](Settings-Panel). Not ported at all: Rulka's main-menu icon column right of the panel and its language/theme buttons.

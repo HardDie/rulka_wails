@@ -29,7 +29,7 @@ cancel := s.Subscribe(roulette.Func(func(st roulette.State) { /* push */ }))
 | `UpdateConfig(c)` | settings fields | Clamped; see below. Not saved. |
 | `Rotate()` | `RotateModuleButton(90)` | Recounts the cell height. |
 | `SetCellCount(n)` | "Cell count" field | Rewrites the cell height. |
-| `SaveConfig()` | Save button | ADR 003: only on explicit save. |
+| `SaveConfig()` | Save button | ADR 003: only on explicit save. Clears `unsaved`. |
 | `Close()` | | Stops the spin timer. |
 | `Entry(id)` | | Entry by ID while the list, a cell or the pool refers to it. Image lookup. |
 
@@ -64,6 +64,7 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
   "items": [{"id": 1, "name": "cat", "path": "/abs/cat.png", "width": 800, "height": 600}],
   "lastFolder": "/abs", "loading": false,
   "config": { "cellWidth": 1000, "...": "config.Config" },
+  "unsaved": false,
   "field": {"w": 1366, "h": 1020},
   "layout": {"cellHeight": 196, "rawCellHeight": 196, "gap": 10, "field": 1020, "count": 5},
   "strip": {
@@ -88,6 +89,7 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
 * Arrow ticks: start each spin from `prev = strip.touched`, then `ticks(layout, prev, offset)` per frame.
 * At the end of a plan, play the winner sound (also when `plan.winner` is −1, as `AnnounceWinner(null)` does). The next state has `winner`.
 * `at` lets a remote view estimate its clock skew against `startedAt`.
+* `unsaved`: the config changed since the last successful `SaveConfig` (ADR 012). It drives the red Save button; changing a value back keeps it set, as in Rulka.
 * Image fit is not sent: CSS `object-fit` on the padded box gives the rect of `internal/fit` (see [Mechanics](Mechanics) §6).
 
 ## Cell stream

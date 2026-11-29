@@ -1,0 +1,104 @@
+# Settings panel
+
+Tab 0 (`MainWindow`), tab 5 (`CustomizationWindowPrefab`) and the top-right Save button (P3.5). Decision record: ADR 012 (`docs/architecture/012-settings-panel.md`). Geometry: [Layout spec](Layout-Spec); fields, defaults and ranges: [Config](Config).
+
+## Files
+
+| File | What |
+|------|------|
+| `frontend/src/components/MainWindow.svelte` | Tab 0: buttons, switchers, timer (inert), the eight number fields |
+| `frontend/src/components/CustomizationWindow.svelte` | Tab 5: sprite rows, arrow geometry, field and cell padding, sound rows |
+| `frontend/src/components/NumberField.svelte` | One `TMP_InputField` (integer, `contorlWindow` sliced) |
+| `frontend/src/components/TintedImage.svelte` | A Unity "simple" image multiplied by a color |
+| `frontend/src/lib/settings.ts` | Field specs, input parsing and clamping, switchers, toggles, colors, volumes, slider geometry |
+| `frontend/src/lib/customization.ts` | Tab 5 rows, block tops, list sizes and scroll start |
+| `frontend/src/lib/text.ts` | Visible text by i18n key (Russian until P3.7) |
+| `frontend/src/lib/backend.ts` | `roulette.*` actions: `Spin`, `Stop`, `Rotate`, `Regenerate`, `UpdateConfig`, `SetCellCount`, `SaveConfig` |
+| `frontend/src/lib/sound.ts` | `stopClick()` and `Preview` (row play buttons) |
+
+## Data flow
+
+Go owns the config. A control never keeps its own copy:
+
+1. The control builds a new config from `state.config` with one pure function from `lib/settings.ts` (`withValue`, `switched`, `withArrow`, `withColor`, `withVolume`, …).
+2. `UpdateConfig` sends it. Go clamps it (`config.Clamp`), applies it (see [Roulette service](Roulette-Service) "Config changes") and pushes the new state.
+3. The control redraws from the state.
+
+`App.svelte` keeps the state in `$state.raw`, so the lib functions can `structuredClone` the config (a Svelte proxy cannot be cloned).
+
+## Number fields
+
+Rulka's `UIDataReader.ConfigValueChanged`, applied on every keystroke:
+
+* Only digits and a leading minus are kept, up to the character limit (`maxlength`).
+* Empty text changes nothing. On blur the field shows the value again (Rulka leaves it empty).
+* A bad number counts as 0; the result is clamped; the field shows the clamped text.
+* Arrow fields show percent; the config stores value / 100.
+* "Cell count" is not stored: it shows `state.layout.count` and calls `SetCellCount`, which rewrites the cell height.
+* `LIMITS` in `settings.ts` mirrors `internal/config/clamp.go`; `TestFrontendLimits` in `app_test.go` checks the numbers.
+
+| Field | Chars | Range | Config |
+|-------|-------|-------|--------|
+| Speed | 4 | 1–9999 | `moveSpeed` |
+| Acceleration | 4 | 0–9999 | `acceleration` |
+| Deceleration | 4 | 1–9999 | `decceleration` |
+| Roll time | 3 | 0–999 | `evenMoveTimer` |
+| Cell width | 4 | 1–1600 | `cellWidth` |
+| Cell height | 4 | 1–900 | `cellHeight` |
+| Cell gap | 4 | 0–1600 | `cellGap` |
+| Cell count | 2 | 1–99 | `SetCellCount(n)` |
+| Arrow size | 3 | 1–100 % | `arrowConfig.cellCoverage` |
+| Arrow pivot | 3 | 0–100 % | `arrowConfig.pivot` |
+| Arrow attach | 4 | 0–1000 % | `arrowConfig.cellAttachPoint` |
+| Field padding (→ ← ↓ ↑) | 4 | 0–800 / 0–500 | `fieldSize` |
+| Cell padding (→ ← ↓ ↑) | 4 | 0–500 / 0–250 | `imageParameters.padding` |
+
+## Tab 0 buttons
+
+| Button | Action | Sound |
+|--------|--------|-------|
+| `RollButton` | `Spin` | |
+| `StopButton` | `Stop` | `SOUND_BUTTON_STOP_CLICK_IMG` on every click (`ClickSound`) |
+| `SwitchDireciton` (Rulka's spelling) | `Rotate` | |
+| `RegenerateButton` | `Regenerate` (does not light Save) | |
+| `CellsModeSwitcher`, `RandomMode`, `ImageFillSwitcher` | next option, wrapping (`EnumSwitcher.Switch`) | |
+| `ToggleFiltration` | `imageParameters.filtation` | |
+| `DeleteCurrentElementButton` | inert; the winner flow (P3.6) wires it | |
+
+Switcher icons and tooltip keys follow the option; out-of-range values show option 0.
+
+## Auto-roll timer (inert)
+
+`TriggerTimer` and `Period` are drawn at their spec places: time fields showing `00:00:00:00`, the play, stop and direction buttons, and the "Period" label (`TOOLTIP_TRIGGER_PERIOD`). They carry `data-inert` and do nothing: the timer has no Go backend yet (see [Mechanics](Mechanics) §9). A later sub-step adds it.
+
+## Tab 5
+
+* Sprite rows (background, even cell, odd cell, left arrow, right arrow):
+  * Inner and outer color buttons open the native color picker (`<input type="color">`); the swatch shows the color as a tint. Rulka's own `ColorPickerWindow` is not ported; the native picker has no alpha (kept from the config).
+  * Arrow rows: the outer color button and the arrow on/off toggle (`arrowsPresence`).
+  * `ClearButton` resets `filePath` to the built-in sprite.
+  * `LoadButton` is inert: custom sprite files are not loaded yet.
+  * `PreferedSize` shows Rulka's texts: `1386x1040` for the background, `32x32` for the arrows.
+* Arrow geometry and the two padding blocks: number fields above.
+* Sound rows (background music, arrow, roll, winner, stop click, manual timer stop):
+  * `PlayButton` plays the row's clip at its volume; a second click stops it (`Preview`). The icon turns to `stop` while it plays. `ROLL_MUSIC_IMG` has no clip and plays nothing.
+  * The volume slider sets `customSounds[].volume` (0–1); a missing entry is added.
+  * `ClearButton` resets `filePath`; `LoadButton` is inert.
+* Theme buttons (`SaveTheme`, `LoadTheme`, `DefaultTheme`) are inert: theme files (`.rcf`) are not ported.
+* Both lists scroll like the content list (centre-pivot model of `lib/contentList.ts`, starting at the top).
+
+## Save button
+
+* `state.unsaved` (Go, ADR 012) turns the frame `#c71f29`; otherwise `#397ccd`.
+* A click calls `SaveConfig`; Go writes the file and clears `unsaved`.
+* Rotate and every config change light it; Regenerate and loads do not.
+
+## Fidelity
+
+Checked by `frontend/e2e/settings.spec.ts` at 1344×756 against `ref-idle-10-images.png` and `ref-settings-customization.png`: the drawn yellow frames and white texts of each control have centres within 3 px and sizes within 4 px. At 1920×1080 the element boxes match the spec within 1 px.
+
+Known differences:
+
+* The timer digits render about 2 px larger than Rulka's.
+* Long sprite names ("Ячейка нечетная") are cut by the sample; TMP shrinks them to fit (auto-size 10–16), the port does not.
+* Rulka's main-menu buttons at the bottom of the panel are outside the module and not ported.

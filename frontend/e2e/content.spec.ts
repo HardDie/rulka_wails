@@ -111,7 +111,8 @@ test.describe('content panel at 1920x1080', () => {
   test('spec boxes', async ({page}) => {
     await openList(page)
     for (const [name, ...want] of BOXES) {
-      const got = await box(page.locator(`[data-el="${name}"]`))
+      const win = '[data-el="ContentViewerWindow"]'
+      const got = await box(page.locator(`${win}[data-el="${name}"], ${win} [data-el="${name}"]`))
       want.forEach((v, i) => expect(Math.abs(got[i] - v), `${name} [${i}] got ${got}`).toBeLessThanOrEqual(1))
     }
   })
@@ -130,7 +131,7 @@ test.describe('content panel at 1920x1080', () => {
     expect(await names(page)).toEqual(['img01', 'img02', 'img04', 'img05', 'img06', 'img07', 'img08', 'img09', 'img10'])
     expect(await nums(page)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9'])
 
-    await page.locator('[data-el="ClearButton"]').click()
+    await page.locator('[data-el="ContentViewerWindow"] [data-el="ClearButton"]').click()
     await expect(rows(page)).toHaveCount(0)
     expect(await calls(page)).toEqual(expect.arrayContaining(['OpenFolder', 'Remove', 'Clear']))
     const remove = await page.evaluate(() => (window as any).__wailsCalls.find((c: unknown[]) => c[0] === 'Remove'))
