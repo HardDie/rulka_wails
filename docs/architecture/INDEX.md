@@ -14,3 +14,4 @@
 | [010](010-spin-animator.md) | Spin animator and sounds | Accepted |
 | [011](011-content-list-scroll.md) | Content list scroll and tab windows | Accepted |
 | [012](012-settings-panel.md) | Settings panel: Go-owned unsaved flag, per-keystroke edits | Accepted |
+| [013](013-language-switch.md) | Language switch and its storage | Accepted |

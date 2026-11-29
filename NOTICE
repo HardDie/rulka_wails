@@ -85,6 +85,8 @@ Paths are under frontend/src/assets/. Sounds were re-encoded to mono MP3.
 
 File in this repository                   Rulka asset name
 --------------------------------------------------------------
+icons/ENOn.png                            Sprite ENOn
+icons/RUOn.png                            Sprite RUOn
 icons/allowDuplicatesNew.png              Sprite allowDuplicatesNew
 icons/buttonRegenerate.png                Sprite buttonRegenerate
 icons/buttonRemoveElement.png             Sprite buttonRemoveElement
@@ -139,6 +141,7 @@ sounds/rouletteStop.mp3                   AudioClip rouletteStop
 sounds/timerStart.mp3                     AudioClip timerStart
 sounds/timerStop.mp3                      AudioClip timerStop
 sounds/wrongGuess.mp3                     AudioClip wrongGuess
+sprites/InputFieldBackground.png          Sprite InputFieldBackground
 sprites/arrowLeft.png                     Sprite arrowLeft
 sprites/arrowNew.png                      Sprite arrowNew
 sprites/cellBorder.png                    Sprite cellBorder
@@ -147,11 +150,10 @@ sprites/commonBorderBookmark.png          Sprite commonBorderBookmark
 sprites/contorlWindow.png                 Sprite contorlWindow
 sprites/digitsOff.png                     Sprite digitsOff
 sprites/handle.png                        Sprite handle
-sprites/InputFieldBackground.png          Sprite InputFieldBackground
 sprites/sliderFill.png                    Sprite sliderFill
-sprites/sliderfillGreen.png               Sprite sliderfillGreen
 sprites/sliderShell.png                   Sprite sliderShell
 sprites/sliderShellGreen.png              Sprite sliderShellGreen
+sprites/sliderfillGreen.png               Sprite sliderfillGreen
 
 Test fixture outside frontend/src/assets/:
 

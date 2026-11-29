@@ -9,12 +9,23 @@ import commonBorder from '../assets/sprites/commonBorder.png'
 import loadButton from '../assets/icons/loadButton.png'
 import removeSound from '../assets/icons/removeSound.png'
 import saveButton from '../assets/icons/saveButton.png'
+import enOn from '../assets/icons/ENOn.png'
+import ruOn from '../assets/icons/RUOn.png'
 
 // Theme buttons. Theme files (.rcf) are not ported yet: drawn inert.
 export const THEME_BUTTONS = {
   save: {el: 'SaveTheme', icon: saveButton, tooltip: 'TOOLTIP_SAVE_THEME', col: 0, row: 0},
   load: {el: 'LoadTheme', icon: loadButton, tooltip: 'TOOLTIP_LOAD_THEME', col: 1, row: 0},
   reset: {el: 'DefaultTheme', icon: removeSound, tooltip: 'TOOLTIP_LOAD_DEFAULT', col: 2, row: 0},
+} satisfies Record<string, GridButton>
+
+// Language buttons: Rulka's ENToggle and RUToggle of its main-menu
+// settings window (EN at x 0, RU at x 68). The port has no main menu,
+// so they sit on the right of this window's top row (ADR 013).
+// Both always show the "On" sprite, as in Rulka (OnImage = OffImage).
+export const LANGUAGE_BUTTONS = {
+  en: {el: 'ENToggle', icon: enOn, tooltip: 'TOOLTIP_EN', col: 4, row: 0},
+  ru: {el: 'RUToggle', icon: ruOn, tooltip: 'TOOLTIP_RU', col: 5, row: 0},
 } satisfies Record<string, GridButton>
 
 // Rows of both lists are 60 tall, 10 apart (VerticalLayoutGroup spacing 10).

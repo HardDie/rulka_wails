@@ -12,7 +12,7 @@ Components render state; logic stays in `frontend/src/lib/` or Go.
 | P3.4 | Content panel | Done |
 | P3.5 | Settings panel | Done |
 | P3.6 | Winner flow | Done |
-| P3.7 | Localization | Todo |
+| P3.7 | Localization | Done |
 
 ## P3.1. Design tokens and screen frame
 

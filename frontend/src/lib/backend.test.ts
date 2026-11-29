@@ -1,5 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {IMAGE_PREFIX, STATE_EVENT, content, imageUrl, newer, onState, roulette, watchState} from './backend'
+import {IMAGE_PREFIX, STATE_EVENT, content, imageUrl, language, newer, onState, roulette, watchState} from './backend'
+import {get} from 'svelte/store'
+import {language as current} from './i18n'
 import {makeState} from '../../test/states'
 
 describe('backend names', () => {
@@ -123,5 +125,37 @@ describe('roulette actions', () => {
       ['Spin'], ['Stop'], ['Rotate'], ['Regenerate'], ['UpdateConfig', cfg], ['SetCellCount', 4], ['SaveConfig'],
       ['DeleteWinner'], ['ToggleCover', 3],
     ])
+  })
+})
+
+describe('language actions', () => {
+  afterEach(() => {
+    delete (window as any).go
+    current.set('ru')
+  })
+
+  it('loads the stored language', async () => {
+    ;(window as any).go = {bindings: {Global: {Language: () => Promise.resolve('en')}}}
+    await language.load()
+    expect(get(current)).toBe('en')
+  })
+
+  it('keeps Russian when Go fails or answers nonsense', async () => {
+    ;(window as any).go = {bindings: {Global: {Language: () => Promise.reject(new Error('x'))}}}
+    await language.load()
+    expect(get(current)).toBe('ru')
+    ;(window as any).go = {bindings: {Global: {Language: () => Promise.resolve('xx')}}}
+    await language.load()
+    expect(get(current)).toBe('ru')
+  })
+
+  it('switches at once and asks Go to save', async () => {
+    const SetLanguage = vi.fn(() => Promise.resolve())
+    ;(window as any).go = {bindings: {Global: {SetLanguage}}}
+    await language.set('en')
+    expect(get(current)).toBe('en')
+    expect(SetLanguage).toHaveBeenCalledWith('en')
+    await language.set('de' as any)
+    expect(SetLanguage).toHaveBeenCalledTimes(1)
   })
 })

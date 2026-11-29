@@ -20,3 +20,4 @@ These pages do not replace the ADRs in `docs/architecture/`.
 * [Spin animation](Spin-Animation) — frame loop, arrow swing, cover slide and sounds (`animator.ts`, `sound.ts`).
 * [Content panel](Content-Panel) — tab 1 image list, load buttons, list scrolling (`ContentPanel.svelte`).
 * [Settings panel](Settings-Panel) — tab 0 controls, tab 5 customization, Save button (`MainWindow.svelte`, `CustomizationWindow.svelte`).
+* [Localization](Localization) — `lib/i18n.ts`, the language buttons, `global.json`, ALT tooltips (`Tooltip.svelte`).

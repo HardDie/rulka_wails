@@ -11,7 +11,7 @@
     type Switcher,
   } from '../lib/settings'
   import {CONTROL_WINDOW} from '../lib/sprites'
-  import {text} from '../lib/text'
+  import {t} from '../lib/i18n'
   import type {Config} from '../lib/model'
   import rollButton from '../assets/icons/rollButton.png'
   import pause from '../assets/icons/pause.png'
@@ -68,15 +68,15 @@
   <GridButton button={MAIN_BUTTONS.stop} onclick={onStop} />
 
   <!-- Auto-roll timer (Mechanics §9): no backend yet, drawn inert. -->
-  {#each [{el: 'TriggerTimer', left: 0, h: 132}, {el: 'Period', left: 204, h: 137}] as t (t.el)}
-    <div class="timer" data-el={t.el} data-inert="" style:left="{t.left}px" style:height="{t.h}px">
-      <div class="timer-border" data-el="{t.el}/Border">
+  {#each [{el: 'TriggerTimer', left: 0, h: 132}, {el: 'Period', left: 204, h: 137}] as tm (tm.el)}
+    <div class="timer" data-el={tm.el} data-inert="" style:left="{tm.left}px" style:height="{tm.h}px">
+      <div class="timer-border" data-el="{tm.el}/Border">
         <Sliced sprite={CONTROL_WINDOW} />
         <div class="digits">
           {#each TIMER_IDLE as d, i (i)}{#if i > 0}<span class="divider">:</span>{/if}<span class="digit">{d}</span>{/each}
         </div>
       </div>
-      {#if t.el === 'TriggerTimer'}
+      {#if tm.el === 'TriggerTimer'}
         <button type="button" class="timer-button" data-el="StartTimerForward" data-tooltip="TOOLTIP_TIMER_PLAY_PAUSE" style:left="0">
           <img src={rollButton} alt="" />
         </button>
@@ -87,7 +87,7 @@
           <img src={revertedDirection} alt="" />
         </button>
       {:else}
-        <div class="timer-name" data-el="TimerName" data-i18n="TOOLTIP_TRIGGER_PERIOD">{text('TOOLTIP_TRIGGER_PERIOD')}</div>
+        <div class="timer-name" data-el="TimerName" data-i18n="TOOLTIP_TRIGGER_PERIOD">{$t('TOOLTIP_TRIGGER_PERIOD')}</div>
       {/if}
     </div>
   {/each}
@@ -104,7 +104,7 @@
             onvalue={onConfig && ((v) => edit((c) => withValue(c, f, v)))}
           />
         {/if}
-        <div class="field-name" data-el="{f.el}/FieldName" data-i18n={f.label}>{text(f.label!)}</div>
+        <div class="field-name" data-el="{f.el}/FieldName" data-i18n={f.label}>{$t(f.label!)}</div>
       </div>
     {/each}
   </div>

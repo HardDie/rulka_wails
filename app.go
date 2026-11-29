@@ -8,14 +8,16 @@ import (
 	"rulka_wails/bindings"
 	"rulka_wails/internal/config"
 	"rulka_wails/internal/content"
+	"rulka_wails/internal/global"
 	"rulka_wails/internal/media"
 	"rulka_wails/internal/roulette"
 )
 
-// Paths are the files the app keeps between runs (ADR 003, ADR 004).
+// Paths are the files the app keeps between runs (ADR 003, 004, 013).
 type Paths struct {
 	Config  string
 	Content string
+	Global  string
 }
 
 // DefaultPaths are the files under os.UserConfigDir.
@@ -28,7 +30,11 @@ func DefaultPaths() (Paths, error) {
 	if err != nil {
 		return Paths{}, err
 	}
-	return Paths{Config: c, Content: s}, nil
+	g, err := global.DefaultPath()
+	if err != nil {
+		return Paths{}, err
+	}
+	return Paths{Config: c, Content: s, Global: g}, nil
 }
 
 // App is the Wails application root: the service and its bindings.
@@ -38,11 +44,13 @@ type App struct {
 	wails    *bindings.WailsRuntime
 	cancel   func()
 	Roulette *bindings.Roulette
+	Global   *bindings.Global
 	// Images serves media.Prefix{id} through the Wails AssetServer.
 	Images http.Handler
 }
 
-// NewApp loads the config and the last folder and builds the service.
+// NewApp loads the config, the last folder and the global settings
+// and builds the service.
 // Broken files fall back to defaults and are logged.
 func NewApp(p Paths) *App {
 	w := &bindings.WailsRuntime{}
@@ -60,6 +68,10 @@ func newApp(p Paths, rt bindings.Runtime) *App {
 	if err != nil {
 		log.Printf("content state: %v", err)
 	}
+	gs, err := global.Open(p.Global)
+	if err != nil {
+		log.Printf("global config: %v", err)
+	}
 	svc := roulette.New(roulette.Options{
 		Config:      cfg,
 		LastFolder:  st.LastFolder,
@@ -70,6 +82,7 @@ func newApp(p Paths, rt bindings.Runtime) *App {
 		svc:      svc,
 		rt:       rt,
 		Roulette: bindings.NewRoulette(svc, rt),
+		Global:   bindings.NewGlobal(gs),
 		Images: media.Handler(func(id int) (string, bool) {
 			e, ok := svc.Entry(id)
 			return e.Path, ok

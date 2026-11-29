@@ -72,6 +72,7 @@ Use options 1 and 5.
    2. A Go test checks they match.
 7. Generated `frontend/wailsjs/go/` is committed.
    1. The type check imports it.
+8. Struct `Global` binds `internal/global`: the UI language (ADR 013).
 
 ## Consequences
 

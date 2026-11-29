@@ -6,7 +6,7 @@ import {
 import {contentTop, handle} from './contentList'
 import {DEFAULT_CLIPS} from './sound'
 import {config} from '../../test/states'
-import {text} from './text'
+import {text} from './i18n'
 
 describe('customization rows', () => {
   it('list the five themed sprites in Rulka order', () => {

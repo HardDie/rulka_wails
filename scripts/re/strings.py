@@ -15,8 +15,10 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 
-# Keys the module's code asks for (theme loading, theme list).
-CODE_KEYS = ["ERROR_WRONG_FILE", "ERROR_WRONG_MODULE", "NAME_DEFAULT_THEME_NAME"]
+# Keys the module's code asks for (theme loading, theme list), and the
+# tooltips of the language buttons (SettingsWindow ENToggle, RUToggle),
+# which the port shows in the customization tab (ADR 013).
+CODE_KEYS = ["ERROR_WRONG_FILE", "ERROR_WRONG_MODULE", "NAME_DEFAULT_THEME_NAME", "TOOLTIP_EN", "TOOLTIP_RU"]
 
 LANGS = {"ru": "LocalizationRU.xml", "en": "LocalizationEN.xml"}
 

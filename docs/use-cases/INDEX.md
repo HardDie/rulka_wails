@@ -16,3 +16,5 @@
 | UC-12 | Switch cell, random and fill modes | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-12-switch-modes.md](desktop-ui/uc-12-switch-modes.md) |
 | UC-13 | Delete the winner | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-13-delete-winner.md](desktop-ui/uc-13-delete-winner.md) |
 | UC-14 | Open a covered cell | `frontend/src/components/RouletteStrip.svelte` | Implemented | [uc-14-toggle-cover.md](desktop-ui/uc-14-toggle-cover.md) |
+| UC-15 | Switch the UI language | `frontend/src/components/CustomizationWindow.svelte` | Implemented | [uc-15-switch-language.md](desktop-ui/uc-15-switch-language.md) |
+| UC-16 | Show a tooltip | `frontend/src/components/Tooltip.svelte` | Implemented | [uc-16-show-tooltip.md](desktop-ui/uc-16-show-tooltip.md) |

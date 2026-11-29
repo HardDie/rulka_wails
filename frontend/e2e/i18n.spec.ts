@@ -1,0 +1,95 @@
+import {expect, test} from './fixtures'
+import {refState} from '../test/states'
+import type {Page} from '@playwright/test'
+
+const el = (page: Page, name: string) => page.locator(`[data-el="${name}"]`)
+const speed = (page: Page) => page.locator('[data-i18n="SPEED"]')
+
+async function openCustomization(page: Page) {
+  await el(page, 'CustomizationTab').click()
+  await expect(el(page, 'ENToggle')).toBeVisible()
+}
+
+test.describe('language switch', () => {
+  test.use({viewport: {width: 1920, height: 1080}})
+
+  test('starts in Russian, switches to English and back', async ({page}) => {
+    await page.goto('/')
+    await expect(speed(page)).toHaveText('Скорость')
+    await openCustomization(page)
+    await expect(page.locator('[data-i18n="HEADER_CUSTOMIZATION_CUSTOM_AUDIO"]')).toHaveText('Музыка и звуки')
+    await el(page, 'ENToggle').click()
+    await expect(page.locator('[data-i18n="HEADER_CUSTOMIZATION_CUSTOM_AUDIO"]')).toHaveText('Music and sounds')
+    await expect(speed(page)).toHaveText('Speed')
+    await expect(el(page, 'ENToggle')).toHaveAttribute('aria-pressed', 'true')
+    await el(page, 'RUToggle').click()
+    await expect(speed(page)).toHaveText('Скорость')
+  })
+
+  test('the language persists after reload', async ({page}) => {
+    await page.goto('/')
+    await openCustomization(page)
+    await el(page, 'ENToggle').click()
+    const calls = await page.evaluate(() => (window as any).__wailsCalls as unknown[][])
+    expect(calls).toContainEqual(['Global.SetLanguage', 'en'])
+    await page.reload()
+    await expect(speed(page)).toHaveText('Speed')
+  })
+
+  test('buttons sit right of the theme buttons, 64 px on the grid', async ({page}) => {
+    await page.goto('/')
+    await openCustomization(page)
+    for (const [name, x] of [['ENToggle', 1707], ['RUToggle', 1775]] as const) {
+      const b = (await el(page, name).boundingBox())!
+      expect(Math.abs(b.x - x)).toBeLessThanOrEqual(1)
+      expect(Math.abs(b.y - 85)).toBeLessThanOrEqual(1)
+      expect(Math.round(b.width)).toBe(64)
+    }
+  })
+})
+
+test.describe('tooltips', () => {
+  test.use({viewport: {width: 1920, height: 1080}})
+
+  test('ALT + hover shows the tooltip in the current language', async ({page}) => {
+    await page.goto('/')
+    const body = el(page, 'TooltipBody')
+    const roll = el(page, 'RollButton')
+    await roll.hover()
+    await expect(body).toHaveAttribute('data-shown', 'false')
+    await page.keyboard.down('Alt')
+    await expect(body).toHaveAttribute('data-shown', 'true')
+    await expect(el(page, 'TooltipText')).toHaveText('Запуск рулетки')
+    await expect(body).toHaveCSS('opacity', '1')
+    // Bottom-right corner at the pointer (scale 1 at 1920 wide).
+    const r = (await roll.boundingBox())!
+    const b = (await body.boundingBox())!
+    expect(Math.abs(b.x + b.width - (r.x + r.width / 2))).toBeLessThanOrEqual(1)
+    expect(Math.abs(b.y + b.height - (r.y + r.height / 2))).toBeLessThanOrEqual(1)
+    await page.keyboard.up('Alt')
+    await expect(body).toHaveAttribute('data-shown', 'false')
+
+    await openCustomization(page)
+    await el(page, 'ENToggle').click()
+    await el(page, 'MainTab').click()
+    await roll.hover()
+    await page.keyboard.down('Alt')
+    await expect(el(page, 'TooltipText')).toHaveText('Roll')
+    await page.keyboard.up('Alt')
+  })
+
+  test.describe('image cells', () => {
+    test.use({wailsState: refState()})
+
+    test('show the file name', async ({page}) => {
+      await page.goto('/')
+      const cell = page.locator('[data-el="ImageCell"][data-tooltip-text]').first()
+      const name = await cell.getAttribute('data-tooltip-text')
+      expect(name).toBeTruthy()
+      await cell.hover()
+      await page.keyboard.down('Alt')
+      await expect(el(page, 'TooltipText')).toHaveText(name!)
+      await page.keyboard.up('Alt')
+    })
+  })
+})

@@ -17,6 +17,7 @@ import (
 	"rulka_wails/bindings"
 	"rulka_wails/internal/config"
 	"rulka_wails/internal/content"
+	"rulka_wails/internal/global"
 	"rulka_wails/internal/media"
 )
 
@@ -31,7 +32,8 @@ func TestDefaultPaths(t *testing.T) {
 	if err != nil {
 		t.Skip("no user config dir:", err)
 	}
-	if filepath.Base(p.Config) != config.FileName || filepath.Base(p.Content) != content.StateFile {
+	if filepath.Base(p.Config) != config.FileName || filepath.Base(p.Content) != content.StateFile ||
+		filepath.Base(p.Global) != global.FileName {
 		t.Errorf("paths %+v", p)
 	}
 }
@@ -61,6 +63,7 @@ func tempPaths(t *testing.T) Paths {
 	return Paths{
 		Config:  filepath.Join(home, config.AppDir, config.FileName),
 		Content: filepath.Join(home, content.AppDir, content.StateFile),
+		Global:  filepath.Join(home, global.AppDir, global.FileName),
 	}
 }
 
@@ -75,17 +78,23 @@ func TestAppLoadsSavedFiles(t *testing.T) {
 	if err := content.SaveState(p.Content, content.State{LastFolder: last}); err != nil {
 		t.Fatal(err)
 	}
+	if err := global.Save(p.Global, global.Config{CurrentLanguage: global.EN}); err != nil {
+		t.Fatal(err)
+	}
 	a := NewApp(p)
 	st := a.Roulette.State()
 	if st.Config.CellGap != 25 || st.LastFolder != last {
 		t.Errorf("gap %v, folder %q", st.Config.CellGap, st.LastFolder)
+	}
+	if a.Global.Language() != "en" {
+		t.Errorf("language %q", a.Global.Language())
 	}
 	a.shutdown(context.Background())
 }
 
 func TestAppBrokenFiles(t *testing.T) {
 	p := tempPaths(t)
-	for _, f := range []string{p.Config, p.Content} {
+	for _, f := range []string{p.Config, p.Content, p.Global} {
 		if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -95,8 +104,8 @@ func TestAppBrokenFiles(t *testing.T) {
 	}
 	a := newApp(p, &appRuntime{})
 	st := a.Roulette.State()
-	if st.Config.CellGap != config.Default().CellGap || st.LastFolder != "" {
-		t.Errorf("not defaults: gap %v, folder %q", st.Config.CellGap, st.LastFolder)
+	if st.Config.CellGap != config.Default().CellGap || st.LastFolder != "" || a.Global.Language() != "ru" {
+		t.Errorf("not defaults: gap %v, folder %q, language %q", st.Config.CellGap, st.LastFolder, a.Global.Language())
 	}
 }
 

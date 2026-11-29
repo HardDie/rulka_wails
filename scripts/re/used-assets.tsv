@@ -1,5 +1,7 @@
 # Rulka assets the Image Roulette port uses.
 # dest (under frontend/src/assets/)	type	Rulka name	path ID
+icons/ENOn.png	Sprite	ENOn	295
+icons/RUOn.png	Sprite	RUOn	416
 icons/allowDuplicatesNew.png	Sprite	allowDuplicatesNew	466
 icons/buttonRegenerate.png	Sprite	buttonRegenerate	518
 icons/buttonRemoveElement.png	Sprite	buttonRemoveElement	390
@@ -54,6 +56,7 @@ sounds/rouletteStop.mp3	AudioClip	rouletteStop	278
 sounds/timerStart.mp3	AudioClip	timerStart	263
 sounds/timerStop.mp3	AudioClip	timerStop	264
 sounds/wrongGuess.mp3	AudioClip	wrongGuess	268
+sprites/InputFieldBackground.png	Sprite	InputFieldBackground	284
 sprites/arrowLeft.png	Sprite	arrowLeft	350
 sprites/arrowNew.png	Sprite	arrowNew	410
 sprites/cellBorder.png	Sprite	cellBorder	326
@@ -62,8 +65,7 @@ sprites/commonBorderBookmark.png	Sprite	commonBorderBookmark	353
 sprites/contorlWindow.png	Sprite	contorlWindow	411
 sprites/digitsOff.png	Sprite	digitsOff	406
 sprites/handle.png	Sprite	handle	322
-sprites/InputFieldBackground.png	Sprite	InputFieldBackground	284
 sprites/sliderFill.png	Sprite	sliderFill	359
-sprites/sliderfillGreen.png	Sprite	sliderfillGreen	339
 sprites/sliderShell.png	Sprite	sliderShell	378
 sprites/sliderShellGreen.png	Sprite	sliderShellGreen	385
+sprites/sliderfillGreen.png	Sprite	sliderfillGreen	339

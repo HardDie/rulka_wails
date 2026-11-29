@@ -7,12 +7,12 @@ Tab 0 (`MainWindow`), tab 5 (`CustomizationWindowPrefab`) and the top-right Save
 | File | What |
 |------|------|
 | `frontend/src/components/MainWindow.svelte` | Tab 0: buttons, switchers, timer (inert), the eight number fields |
-| `frontend/src/components/CustomizationWindow.svelte` | Tab 5: sprite rows, arrow geometry, field and cell padding, sound rows |
+| `frontend/src/components/CustomizationWindow.svelte` | Tab 5: sprite rows, arrow geometry, field and cell padding, sound rows, language buttons |
 | `frontend/src/components/NumberField.svelte` | One `TMP_InputField` (integer, `contorlWindow` sliced) |
 | `frontend/src/components/TintedImage.svelte` | A Unity "simple" image multiplied by a color |
 | `frontend/src/lib/settings.ts` | Field specs, input parsing and clamping, switchers, toggles, colors, volumes, slider geometry |
 | `frontend/src/lib/customization.ts` | Tab 5 rows, block tops, list sizes and scroll start |
-| `frontend/src/lib/text.ts` | Visible text by i18n key (Russian until P3.7) |
+| `frontend/src/lib/i18n.ts` | Visible text by i18n key, current language (see [Localization](Localization)) |
 | `frontend/src/lib/backend.ts` | `roulette.*` actions: `Spin`, `Stop`, `Rotate`, `Regenerate`, `UpdateConfig`, `SetCellCount`, `SaveConfig`, `DeleteWinner`, `ToggleCover` |
 | `frontend/src/lib/sound.ts` | `stopClick()` and `Preview` (row play buttons) |
 
@@ -85,6 +85,7 @@ Switcher icons and tooltip keys follow the option; out-of-range values show opti
   * The volume slider sets `customSounds[].volume` (0–1); a missing entry is added.
   * `ClearButton` resets `filePath`; `LoadButton` is inert.
 * Theme buttons (`SaveTheme`, `LoadTheme`, `DefaultTheme`) are inert: theme files (`.rcf`) are not ported.
+* Language buttons `ENToggle`, `RUToggle` (columns 4 and 5 of the top row) come from Rulka's main-menu settings window: see [Localization](Localization), ADR 013.
 * Both lists scroll like the content list (centre-pivot model of `lib/contentList.ts`, starting at the top).
 
 ## Save button

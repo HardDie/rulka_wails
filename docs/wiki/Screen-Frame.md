@@ -19,10 +19,10 @@ The empty module screen in Svelte (P3.1): work window, save button, control pane
 
 * `Screen` renders a `Canvas` div sized in reference px (1920 wide; height follows the window aspect) and scales it with `transform: scale(s)`. Inside, CSS mirrors each RectTransform's anchors: `WorkWindow` is centred with a −247 px shift, `ControlPanel` hangs from the right edge and stretches vertically, `SaveButton` sits in the top-right corner.
 * Elements carry `data-el` with Rulka's GameObject name; the Playwright test (`frontend/e2e/screen.spec.ts`) finds them by it and compares boxes with [Layout spec](Layout-Spec).
-* Tooltips are only marked: `data-tooltip` holds the i18n key. Rulka shows them while ALT is held; that comes later.
+* Tooltips: `data-tooltip` holds the i18n key; `Tooltip.svelte` shows it while left ALT is held (see [Localization](Localization)).
 * Closed tabs are clipped 10 px at the bottom (`TabMask`); the open tab is not, so it covers the panel's top edge.
 * Snippet props leave room for later steps: `cells` renders inside `WorkWindow`, over the frame; `App.svelte` puts [Roulette strip](Roulette-Strip) there, which draws `CellsContainer` and the arrows. `window` renders the open tab's window inside `Windows` (P3.4, P3.5).
 
 ## Versus the reference
 
-At 1344×756 the frame lines up with `ref-idle-empty.png` within about one screen pixel (borders, tabs, save button). Cells and the arrow: see [Roulette strip](Roulette-Strip). Tab 1 and the tab 0 load buttons: see [Content panel](Content-Panel). The rest of tab 0, tab 5 and the Save button: see [Settings panel](Settings-Panel). Not ported at all: Rulka's main-menu icon column right of the panel and its language/theme buttons.
+At 1344×756 the frame lines up with `ref-idle-empty.png` within about one screen pixel (borders, tabs, save button). Cells and the arrow: see [Roulette strip](Roulette-Strip). Tab 1 and the tab 0 load buttons: see [Content panel](Content-Panel). The rest of tab 0, tab 5 and the Save button: see [Settings panel](Settings-Panel). Not ported at all: Rulka's main-menu icon column right of the panel and its theme switch. Its language buttons moved to tab 5 (ADR 013).

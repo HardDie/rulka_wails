@@ -17,8 +17,11 @@ Needs `re/layout/image-roulette.json` from `make re-layout`.
 
 Key names are Rulka's, unchanged. A Vitest test checks both files have the same keys and no empty strings.
 
+The tooltips of the language buttons, `TOOLTIP_EN` and `TOOLTIP_RU`, are added to the code keys too: the buttons live in Rulka's main-menu settings window, which the module scene does not include. How the tables are used at run time: [Localization](Localization).
+
 ## Notes
 
 * `TOOLTIP_FILL` is set on two switchers in the scene but exists in neither XML. The switchers replace it with their own tooltips (`TOOLTIP_CELL_MODE_*`, `TOOLTIP_FILL_*`) when they start, so it is left out.
-* Some texts are not localized in Rulka: the customization rows show `Default Sprite` / `Default Sound` (hard-coded English) when no user file is set. The content list row shows the type name `Image`.
+* Some texts are not localized in Rulka: the customization rows show `Default Sprite` / `Default Sound` (hard-coded English) when no user file is set. The port keeps them in English in both languages (`DEFAULT_SPRITE`, `DEFAULT_SOUND` in `lib/i18n.ts`). The content list row shows the type name `Image`.
+* Rulka's picker titles `Select Folder` / `Select Image` (`AssetsLoader`) are English in both languages too; the port sets them in Go (`bindings.FolderTitle`, `FileTitle`).
 * Russian is Rulka's default language (`currentLanguage: 1` in its `GlobalConfig`).

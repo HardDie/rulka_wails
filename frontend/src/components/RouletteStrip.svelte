@@ -5,6 +5,7 @@
   `onCellClick` is optional: the app window passes ToggleCover, the OBS page
   omits it and its cells take no clicks.
   Geometry lives in lib/strip.ts; motion comes from lib/animator.ts.
+  Cells carry their file name as `data-tooltip-text` (ImageCell's Tooltip).
 -->
 <script lang="ts">
   import Sliced from './Sliced.svelte'
@@ -88,6 +89,7 @@
         data-cell={c.index}
         data-item={c.entry?.id ?? 0}
         data-odd={c.odd}
+        data-tooltip-text={c.entry?.name}
         style:left="{c.rect.x}px"
         style:top="{c.rect.y}px"
         style:width="{c.rect.w}px"

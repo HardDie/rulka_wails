@@ -3,6 +3,7 @@
   field and cell padding, sound volumes and previews.
   Rows and sizes: lib/customization.ts; value changes: lib/settings.ts.
   Theme files and custom sprite/sound files are not ported yet: those buttons are inert.
+  The language buttons come from Rulka's main-menu settings window (ADR 013).
 -->
 <script lang="ts">
   import GridButton from './GridButton.svelte'
@@ -12,14 +13,14 @@
   import {contentTop, drag, handle, wheel} from '../lib/contentList'
   import {
     ARROWS_TOP, AUDIO_H, AUDIO_VIEW, FIELD_TOP, IMAGES_H, IMAGES_VIEW, PADDING_TOP, ROW_STEP, SOUND_ROWS, SPRITE_ROWS,
-    THEME_BUTTONS, fileName, topScroll,
+    LANGUAGE_BUTTONS, THEME_BUTTONS, fileName, topScroll,
   } from '../lib/customization'
   import {
     ARROW_FIELDS, FIELD_SIZE_FIELDS, PADDING_FIELDS, colorInput, sliderBoxes, sliderValue, soundVolume, spriteColor,
     withArrow, withColor, withDefaultFile, withValue, withVolume, type ColorPart, type NumField,
   } from '../lib/settings'
   import {SLIDER_FILL, SLIDER_SHELL} from '../lib/sprites'
-  import {DEFAULT_SOUND, DEFAULT_SPRITE, text} from '../lib/text'
+  import {DEFAULT_SOUND, DEFAULT_SPRITE, t, type Language} from '../lib/i18n'
   import type {Config} from '../lib/model'
   import type {SoundId} from '../lib/sound'
   import Sliced from './Sliced.svelte'
@@ -41,9 +42,12 @@
     playing?: Set<string>
     onConfig?: (c: Config) => void
     onTestSound?: (id: SoundId) => void
+    // UI language and the language buttons (ADR 013).
+    language?: Language
+    onLanguage?: (lang: Language) => void
   }
 
-  let {config = null, playing = new Set(), onConfig, onTestSound}: Props = $props()
+  let {config = null, playing = new Set(), onConfig, onTestSound, language, onLanguage}: Props = $props()
 
   const edit = (fn: (c: Config) => Config) => config && onConfig?.(fn(config))
   const hex = (id: string, part: ColorPart) => (config ? colorInput(spriteColor(config, id, part)) : '#ffffff')
@@ -83,10 +87,13 @@
   <GridButton button={THEME_BUTTONS.save} />
   <GridButton button={THEME_BUTTONS.load} />
   <GridButton button={THEME_BUTTONS.reset} />
+  {#each ['en', 'ru'] as const as lang (lang)}
+    <GridButton button={LANGUAGE_BUTTONS[lang]} pressed={language === lang} onclick={() => onLanguage?.(lang)} />
+  {/each}
 
   <div class="part images" data-el="ImageCustomizationPart">
     <div class="header" data-el="ImageHeader" data-i18n="HEADER_CUSTOMIZATION_CUSTOM_IMAGES">
-      {text('HEADER_CUSTOMIZATION_CUSTOM_IMAGES')}
+      {$t('HEADER_CUSTOMIZATION_CUSTOM_IMAGES')}
     </div>
     <div
       class="viewport"
@@ -98,7 +105,7 @@
         {#each SPRITE_ROWS as row, i (row.id)}
           {@const sprite = config?.customSprites?.find((s) => s.elementID === row.id)}
           <div class="row" data-el={row.el} data-id={row.id} style:top="{i * ROW_STEP}px">
-            <div class="name" data-el="SpriteName" data-i18n={row.label}>{text(row.label)}</div>
+            <div class="name" data-el="SpriteName" data-i18n={row.label}>{$t(row.label)}</div>
             <div class="path" data-el="SpritePath">{fileName(sprite?.filePath) || DEFAULT_SPRITE}</div>
             <div class="sample" data-el="SpriteSample"><TintedImage src={row.sample} contain /></div>
             <button type="button" class="small" data-el="LoadButton" data-tooltip="TOOLTIP_OPEN" data-inert=""
@@ -150,14 +157,14 @@
             {@const b = ARROW_BOXES[i]}
             <NumberField field={f} value={value(f)} left={b.left} top={b.top} width={64} size={16} onvalue={setValue(f)} />
             <div class="arrow-label" data-el="{f.el}/FieldName" data-i18n={f.label} data-tooltip="{f.label}_DESC"
-              style:left="{b.left + 64}px" style:top="{b.top - 1}px" style:width="{b.label}px">{text(f.label!)}</div>
+              style:left="{b.left + 64}px" style:top="{b.top - 1}px" style:width="{b.label}px">{$t(f.label!)}</div>
           {/each}
         </div>
 
         {#each [{el: 'FieldParameters', top: FIELD_TOP, label: 'TOOLTIP_FIELD_PADDING', fields: FIELD_SIZE_FIELDS},
                 {el: 'FieldParameters (1)', top: PADDING_TOP, label: 'TOOLTIP_CELL_PADDING', fields: PADDING_FIELDS}] as blk (blk.el)}
           <div class="block" data-el={blk.el} style:top="{blk.top}px" style:height="82.2px">
-            <div class="block-name" data-i18n={blk.label}>{text(blk.label)}</div>
+            <div class="block-name" data-i18n={blk.label}>{$t(blk.label)}</div>
             {#each blk.fields as f, i (f.el)}
               <NumberField field={f} value={value(f)} left={i * 95} top={23.8} width={64} size={16} onvalue={setValue(f)} />
               <div class="mark" style:left="{i * 95 + 64}px">{f.mark}</div>
@@ -177,7 +184,7 @@
 
   <div class="part audio" data-el="AudioCustomizationPart">
     <div class="header" data-el="AudioHeader" data-i18n="HEADER_CUSTOMIZATION_CUSTOM_AUDIO">
-      {text('HEADER_CUSTOMIZATION_CUSTOM_AUDIO')}
+      {$t('HEADER_CUSTOMIZATION_CUSTOM_AUDIO')}
     </div>
     <div
       class="viewport"
@@ -190,7 +197,7 @@
           {@const snd = config?.customSounds?.find((s) => s.elementID === row.id)}
           {@const vol = sliderBoxes(config ? soundVolume(config, row.id) : 1)}
           <div class="row" data-el={row.el} data-id={row.id} style:top="{i * ROW_STEP}px">
-            <div class="sound-name" data-el="SoundName" data-i18n={row.label}>{text(row.label)}</div>
+            <div class="sound-name" data-el="SoundName" data-i18n={row.label}>{$t(row.label)}</div>
             <div class="path" data-el="SoundPath">{fileName(snd?.filePath) || DEFAULT_SOUND}</div>
             <button type="button" class="small" data-el="LoadButton" data-tooltip="TOOLTIP_OPEN" data-inert=""
               style:left="201px"><img src={openSound} alt="" /></button>

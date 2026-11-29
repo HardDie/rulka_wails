@@ -58,6 +58,8 @@ Wine Tahoma has Tahoma's metrics, so text keeps its size and line breaks. CSS sh
 
 | File | Rulka name | Source | Size | 9-slice (l b r t) | Used by |
 |------|------------|--------|------|-------------------|---------|
+| `icons/ENOn.png` | Sprite `ENOn` | `sharedassets0.assets` #295 | 64×64 |  | SettingsWindow/ENToggle (main menu, outside the module; port: CustomizationWindowPrefab, ADR 013) |
+| `icons/RUOn.png` | Sprite `RUOn` | `sharedassets0.assets` #416 | 64×64 |  | SettingsWindow/RUToggle (main menu, outside the module; port: CustomizationWindowPrefab, ADR 013) |
 | `icons/allowDuplicatesNew.png` | Sprite `allowDuplicatesNew` | `sharedassets0.assets` #466 | 64×64 |  | CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor/SpriteSample; CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor (3)/SpriteSample (+3) |
 | `icons/buttonRegenerate.png` | Sprite `buttonRegenerate` | `sharedassets0.assets` #518 | 64×64 |  | MainWindow/RegenerateButton |
 | `icons/buttonRemoveElement.png` | Sprite `buttonRemoveElement` | `sharedassets0.assets` #390 | 63×64 |  | ContentViewerWindow/ClearButton |

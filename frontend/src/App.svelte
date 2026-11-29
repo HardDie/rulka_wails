@@ -4,7 +4,9 @@
   import MainWindow from './components/MainWindow.svelte'
   import ContentPanel from './components/ContentPanel.svelte'
   import CustomizationWindow from './components/CustomizationWindow.svelte'
-  import {content, roulette, watchState, type State} from './lib/backend'
+  import Tooltip from './components/Tooltip.svelte'
+  import {content, language, roulette, watchState, type State} from './lib/backend'
+  import {language as currentLanguage} from './lib/i18n'
   import {Animator, type Frame} from './lib/animator'
   import {Preview, Sound, spinSounds, webAudio, type SoundId} from './lib/sound'
   import {spriteColors} from './lib/strip'
@@ -29,6 +31,7 @@
     preview = new Preview(sound, (ids) => (playing = ids))
     const anim = new Animator(spinSounds(sound, (f) => (frame = f)))
     sound.startMusic()
+    language.load()
     const off = watchState((next) => {
       st = next
       sound?.setConfig(next.config)
@@ -98,10 +101,13 @@
           {playing}
           onConfig={roulette.updateConfig}
           onTestSound={(id: SoundId) => preview?.toggle(id)}
+          language={$currentLanguage}
+          onLanguage={language.set}
         />
       </div>
     {/snippet}
   </Screen>
+  <Tooltip />
 </main>
 
 <style>

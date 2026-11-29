@@ -1,6 +1,8 @@
 // Names shared with the Go side. app_test.go checks they match.
 import {EventsOn} from '../../wailsjs/runtime/runtime'
 import * as Roulette from '../../wailsjs/go/bindings/Roulette'
+import * as Global from '../../wailsjs/go/bindings/Global'
+import {isLanguage, setLanguage, type Language} from './i18n'
 import type {State} from './model'
 
 export type {State} from './model'
@@ -61,4 +63,19 @@ export const roulette = {
   deleteWinner: () => drop(Roulette.DeleteWinner()),
   // A click on a Closed-mode cell (CellCover.OnPointerClick).
   toggleCover: (cell: number) => drop(Roulette.ToggleCover(cell)),
+}
+
+// UI language (bindings.Global). Go stores it in global.json (ADR 013).
+export const language = {
+  // Applies the stored language; Russian stays when the call fails.
+  load: (): Promise<void> =>
+    Promise.resolve()
+      .then(() => Global.Language())
+      .then((l) => setLanguage(l), () => {}),
+  // A language button: switch at once, Go saves it.
+  set: (l: Language): Promise<void> => {
+    if (!isLanguage(l)) return Promise.resolve()
+    setLanguage(l)
+    return drop(Promise.resolve().then(() => Global.SetLanguage(l)))
+  },
 }

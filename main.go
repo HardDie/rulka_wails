@@ -35,6 +35,7 @@ func main() {
 		OnShutdown:       app.shutdown,
 		Bind: []interface{}{
 			app.Roulette,
+			app.Global,
 		},
 	})
 	if err != nil {

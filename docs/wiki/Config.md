@@ -192,3 +192,4 @@ On load, embedded files are unpacked to `StaticData.TempPath`, and the module pr
 2. Apply the same clamps on input; keep the getter floors (`CellWidth` ≥ 100, `CellHeight` ≥ 30).
 3. Storage: one JSON file under `os.UserConfigDir()`, see ADR 003 (`docs/architecture/003-config-storage.md`). Reading Rulka's `.rcf` is optional.
 4. Go code: `internal/config`. `Default()` is the module defaults, `Constructor()` the constructor values, `Clamp()` the input limits, `Load`/`Save` the file. Out-of-range enums fall back to the module defaults; `cellMode` 3 (RepeatEven) becomes Default.
+5. Of Rulka's `Config.json` only `currentLanguage` is ported, as `global.json` (`internal/global`, ADR 013). See [Localization](Localization).

@@ -6,7 +6,7 @@ import {
 } from './settings'
 import {config} from '../../test/states'
 import {saveBorder, SAVE_BORDER, SAVE_BORDER_HOT} from './theme'
-import {text} from './text'
+import {text} from './i18n'
 
 const byEl = (el: string) => [...MAIN_FIELDS, ...ARROW_FIELDS].find((f) => f.el === el)!
 
@@ -215,12 +215,5 @@ describe('save button', () => {
     expect(saveBorder(false)).toBe(SAVE_BORDER)
     expect(SAVE_BORDER_HOT).toBe('#c71f29')
     expect(SAVE_BORDER).toBe('#397ccd')
-  })
-})
-
-describe('text', () => {
-  it('falls back to the key', () => {
-    expect(text('NO_SUCH_KEY')).toBe('NO_SUCH_KEY')
-    expect(text('SPEED')).toBe('Скорость')
   })
 })

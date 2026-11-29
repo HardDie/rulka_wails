@@ -10,6 +10,7 @@
 // state ends on a timer at its duration, like Go's finish: offset =
 // plan.final, `winner` set, the winner uncovered in Closed mode.
 // A delete during a spin uses the rest offset: the mock does not evaluate plans.
+// bindings.Global keeps the UI language in localStorage, like global.json.
 export interface MockOptions {
   state: unknown
   folder?: unknown[]
@@ -148,9 +149,22 @@ export function installWailsMock({state, folder = []}: MockOptions): void {
     },
   }
 
+  // bindings.Global: the UI language, saved at once.
+  const LANGUAGE = 'wails-mock:language'
+  const globalCalls: Record<string, (...a: any[]) => unknown> = {
+    Language: () => localStorage.getItem(LANGUAGE) ?? 'ru',
+    SetLanguage: (l: string) => (localStorage.setItem(LANGUAGE, l), null),
+  }
+
   // bindings.Roulette: the methods above; every other one resolves to null.
   w.go = {
     bindings: {
+      Global: new Proxy({}, {
+        get: (_t, name: string) => (...args: unknown[]) => {
+          calls.push([`Global.${name}`, ...args])
+          return Promise.resolve(globalCalls[name] ? globalCalls[name](...args) : null)
+        },
+      }),
       Roulette: new Proxy({}, {
         get: (_t, name: string) => (...args: unknown[]) => {
           calls.push([name, ...args])

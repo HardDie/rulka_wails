@@ -87,7 +87,7 @@ Fixed colors set by code (not themed):
 | `SaveButton/Border` | `#397ccd` | `HighlightedButton._baseColor` (0.2235, 124/255, 205/255), set on `Start` |
 | `SaveButton/Border`, unsaved change | `#c71f29` | `HighlightedButton._highlightedColor` (0.78, 0.12, 0.16) |
 
-The blue frame around the control panel in the captures is not drawn by the module: `ControlPanel`'s own Image (`commonBorder` `#387ccd`) is disabled, and Rulka's main menu draws the same frame behind every module (see `ref-main-menu.png`). The port draws it on `ControlPanel`. The main menu's icon column right of the panel and its language and theme buttons at the bottom are outside the module and not ported.
+The blue frame around the control panel in the captures is not drawn by the module: `ControlPanel`'s own Image (`commonBorder` `#387ccd`) is disabled, and Rulka's main menu draws the same frame behind every module (see `ref-main-menu.png`). The port draws it on `ControlPanel`. The main menu's icon column right of the panel and its theme switch at the bottom are outside the module and not ported. The language buttons of Rulka's settings window are drawn in tab 5 instead (ADR 013, [Localization](Localization)).
 
 ## Screen overview
 
