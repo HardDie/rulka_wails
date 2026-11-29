@@ -7,7 +7,7 @@ Every package: no Wails import, injectable RNG and clock, 90% coverage.
 | ID | Sub-step | Status |
 |----|----------|--------|
 | P2.1 | Config package | Done |
-| P2.2 | Content library | Todo |
+| P2.2 | Content library | Done |
 | P2.3 | Random modes | Todo |
 | P2.4 | Spin planner | Todo |
 | P2.5 | Image fit | Todo |

@@ -5,3 +5,4 @@
 | [001](001-wails-svelte-stack.md) | Wails v2 + Svelte stack | Accepted |
 | [002](002-wine-tahoma-font.md) | Wine Tahoma instead of Microsoft Tahoma | Accepted |
 | [003](003-config-storage.md) | Config storage | Accepted |
+| [004](004-last-folder-storage.md) | Last folder storage | Accepted |

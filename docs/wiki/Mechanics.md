@@ -188,6 +188,13 @@ At 90°/270° the cell's width and height are swapped first.
 * While loading, the cursor shows "loading"; a second load request during that is ignored.
 * `LoadImagesCoroutine` clears the list before it opens the dialog, so **cancelling the dialog empties the list**.
 
+Port (`internal/content`):
+
+* Same filter, PNG-then-JPG order and recursion; extensions match case-insensitively (as on Windows). Inside each group the walk is lexical, so the order is the same on every OS instead of "as the OS returns them".
+* "Fails to decode" is checked by reading the image header (`image.DecodeConfig`, format sniffed from the bytes). Skipped files are returned to the caller for the log.
+* `Item.Width`/`Height` are the size after the 1600 px cap (same float math and floor as `TextureToTexture2D`). The pixels themselves are not resized in Go.
+* Unlike Rulka, the last loaded folder is remembered for the pickers, in `content.json` (ADR 004).
+
 ## 8. Rotation
 
 `RotateModuleButton(90)`:
