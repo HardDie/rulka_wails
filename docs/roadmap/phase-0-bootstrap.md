@@ -6,7 +6,7 @@ Goal: an empty Wails + Svelte app with all test runners wired.
 |----|----------|--------|
 | P0.1 | Wails scaffold | Done |
 | P0.2 | Test runners and `make test` | Done |
-| P0.3 | Docs skeleton and ADR 001 | Todo |
+| P0.3 | Docs skeleton and ADR 001 | Done |
 | P0.4 | License and NOTICE | Todo |
 | P0.5 | CI on three OSes | Todo |
 
