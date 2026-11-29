@@ -1,0 +1,197 @@
+{
+ "customSounds": [
+  {
+   "elementID": "ARROW_SOUND_IMG",
+   "filePath": "",
+   "volume": 1.0
+  },
+  {
+   "elementID": "ROLL_MUSIC_IMG",
+   "filePath": "",
+   "volume": 1.0
+  },
+  {
+   "elementID": "ROLL_WINNER_IMG",
+   "filePath": "",
+   "volume": 1.0
+  },
+  {
+   "elementID": "BACKGROUND_MUSIC_IMG",
+   "filePath": "",
+   "volume": 1.0
+  }
+ ],
+ "customSprites": [
+  {
+   "elementID": "SPRITE_BACKGROUND_IMG",
+   "filePath": "",
+   "innerColor": {
+    "r": 0.07058823853731155,
+    "g": 0.07058823853731155,
+    "b": 0.07058823853731155,
+    "a": 1.0
+   },
+   "outerColor": {
+    "r": 0.14901961386203766,
+    "g": 0.7137255072593689,
+    "b": 0.20000000298023224,
+    "a": 1.0
+   },
+   "textParameters": {
+    "textColor": {
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "a": 1.0
+    },
+    "fontPath": ""
+   }
+  },
+  {
+   "elementID": "SPRITE_CELL_EVEN_IMG",
+   "filePath": "",
+   "innerColor": {
+    "r": 0.07058823853731155,
+    "g": 0.07058823853731155,
+    "b": 0.07058823853731155,
+    "a": 1.0
+   },
+   "outerColor": {
+    "r": 0.20392157137393951,
+    "g": 0.529411792755127,
+    "b": 0.23137255012989044,
+    "a": 1.0
+   },
+   "textParameters": {
+    "textColor": {
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "a": 1.0
+    },
+    "fontPath": ""
+   }
+  },
+  {
+   "elementID": "SPRITE_CELL_ODD_IMG",
+   "filePath": "",
+   "innerColor": {
+    "r": 0.07058823853731155,
+    "g": 0.07058823853731155,
+    "b": 0.07058823853731155,
+    "a": 1.0
+   },
+   "outerColor": {
+    "r": 0.20392157137393951,
+    "g": 0.529411792755127,
+    "b": 0.23137255012989044,
+    "a": 1.0
+   },
+   "textParameters": {
+    "textColor": {
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "a": 1.0
+    },
+    "fontPath": ""
+   }
+  },
+  {
+   "elementID": "SPRITE_ARROW_LEFT_IMG",
+   "filePath": "",
+   "innerColor": {
+    "r": 0.5,
+    "g": 0.5,
+    "b": 0.5,
+    "a": 1.0
+   },
+   "outerColor": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "textParameters": {
+    "textColor": {
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "a": 1.0
+    },
+    "fontPath": ""
+   }
+  },
+  {
+   "elementID": "SPRITE_ARROW_RIGHT_IMG",
+   "filePath": "",
+   "innerColor": {
+    "r": 0.5,
+    "g": 0.5,
+    "b": 0.5,
+    "a": 1.0
+   },
+   "outerColor": {
+    "r": 1.0,
+    "g": 1.0,
+    "b": 1.0,
+    "a": 1.0
+   },
+   "textParameters": {
+    "textColor": {
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
+     "a": 1.0
+    },
+    "fontPath": ""
+   }
+  }
+ ],
+ "startRotation": 0.0,
+ "fieldSize": {
+  "left": 10.0,
+  "right": 10.0,
+  "top": 10.0,
+  "bottom": 10.0
+ },
+ "cellWidth": 1000.0,
+ "cellHeight": 196.0,
+ "cellGap": 10.0,
+ "moveSpeed": 2000.0,
+ "acceleration": 800.0,
+ "evenMoveTimer": 2.0,
+ "decceleration": 300.0,
+ "allowDuplicates": 1,
+ "arrowConfig": {
+  "cellCoverage": 0.5,
+  "pivot": 0.8500000238418579,
+  "cellAttachPoint": 0.6000000238418579,
+  "isOn": false
+ },
+ "arrowsPresence": [
+  false,
+  true
+ ],
+ "textParameters": {
+  "fontSize": 22.0,
+  "autoSize": false,
+  "padding": {
+   "left": 10.0,
+   "right": 10.0,
+   "top": 10.0,
+   "bottom": 10.0
+  }
+ },
+ "imageParameters": {
+  "preserveAspect": true,
+  "imageFill": 1,
+  "filtation": false,
+  "padding": {
+   "left": 15.0,
+   "right": 15.0,
+   "top": 15.0,
+   "bottom": 15.0
+  }
+ }
+}

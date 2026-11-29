@@ -153,6 +153,11 @@ sprites/sliderfillGreen.png               Sprite sliderfillGreen
 sprites/sliderShell.png                   Sprite sliderShell
 sprites/sliderShellGreen.png              Sprite sliderShellGreen
 
+Test fixture outside frontend/src/assets/:
+
+internal/config/testdata/rulka-module-default.json
+                                          ImageRouletteConfigurator.defaultConfig
+
 
 5. Fonts
 ========
