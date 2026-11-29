@@ -7,7 +7,7 @@ Findings go to `docs/wiki/`.
 
 | ID | Sub-step | Status |
 |----|----------|--------|
-| P1.1 | Decompile code | Todo |
+| P1.1 | Decompile code | Done |
 | P1.2 | Extract assets | Todo |
 | P1.3 | Layout and style spec | Todo |
 | P1.4 | Config model and storage | Todo |
@@ -34,6 +34,9 @@ Findings go to `docs/wiki/`.
    4. `docs/wiki/Reverse-Engineering.md`: REA setup, the fallback, how to rerun.
 4. Tests: script exits 0 and `ImageRoulette.cs` exists under `re/src/`.
 5. Done when: REA and the script give the same classes.
+6. Note: `rea setup` for Claude Code is left to the owner.
+   1. It edits `~/.claude.json`; see `Reverse-Engineering.md`.
+   2. REA's CLI did the cross-check: 383 types on both sides.
 
 ## P1.2. Extract assets
 

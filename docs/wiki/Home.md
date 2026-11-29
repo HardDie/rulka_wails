@@ -7,3 +7,4 @@ These pages do not replace the ADRs in `docs/architecture/`.
 ## Pages
 
 * [Home](Home) — this page.
+* [Reverse engineering](Reverse-Engineering) — tools and how to rerun them.

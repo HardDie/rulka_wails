@@ -20,3 +20,11 @@ cover:
 	go test -coverprofile=coverage.out ./...
 	go tool cover -func=coverage.out
 	cd frontend && npm run test:cover
+
+# Reverse engineering; needs a local Rulka install. Output in re/.
+RULKA_DIR ?= $(HOME)/Library/Containers/com.isaacmarovitz.Whisky/Bottles/3A0817B3-B52C-49B3-BEF2-659CBE97148A/drive_c/Rulka
+
+.PHONY: re-code
+re-code:
+	scripts/re/decompile.sh "$(RULKA_DIR)"
+	scripts/re/check-rea.sh "$(RULKA_DIR)"

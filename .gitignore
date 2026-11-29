@@ -1,5 +1,5 @@
 # Reverse-engineering dumps (decompiled code, ripped assets)
-re/
+/re/
 
 # Wails / frontend
 build/bin/
