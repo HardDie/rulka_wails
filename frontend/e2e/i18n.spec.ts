@@ -6,7 +6,7 @@ const el = (page: Page, name: string) => page.locator(`[data-el="${name}"]`)
 const speed = (page: Page) => page.locator('[data-i18n="SPEED"]')
 
 async function openCustomization(page: Page) {
-  await el(page, 'CustomizationTab').click()
+  await el(page, 'NavSettings').click()
   await expect(el(page, 'ENToggle')).toBeVisible()
 }
 
@@ -20,9 +20,15 @@ test.describe('language switch', () => {
     await expect(page.locator('[data-i18n="HEADER_CUSTOMIZATION_CUSTOM_AUDIO"]')).toHaveText('Музыка и звуки')
     await el(page, 'ENToggle').click()
     await expect(page.locator('[data-i18n="HEADER_CUSTOMIZATION_CUSTOM_AUDIO"]')).toHaveText('Music and sounds')
-    await expect(speed(page)).toHaveText('Speed')
+    // The nav row is always mounted; it follows the language.
+    await expect(el(page, 'PanelNav').locator('button')).toHaveText(['Home', 'Images', 'Settings', 'OBS'])
     await expect(el(page, 'ENToggle')).toHaveAttribute('aria-pressed', 'true')
+    await el(page, 'NavHome').click()
+    await expect(speed(page)).toHaveText('Speed')
+    await openCustomization(page)
     await el(page, 'RUToggle').click()
+    await expect(el(page, 'NavSettings')).toHaveText('Настройки')
+    await el(page, 'NavHome').click()
     await expect(speed(page)).toHaveText('Скорость')
   })
 
@@ -71,7 +77,7 @@ test.describe('tooltips', () => {
 
     await openCustomization(page)
     await el(page, 'ENToggle').click()
-    await el(page, 'MainTab').click()
+    await el(page, 'NavHome').click()
     await roll.hover()
     await page.keyboard.down('Alt')
     await expect(el(page, 'TooltipText')).toHaveText('Roll')

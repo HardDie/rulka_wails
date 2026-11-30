@@ -15,7 +15,7 @@ Tab 1 of the control panel (`ContentViewerWindow`) and the two load buttons of t
 
 ## How it works
 
-* `App.svelte` renders both windows in the `window` snippet of `Screen` and hides the inactive one (`hidden`), like Unity's `SetActive(false)`. The list keeps its scroll place while tab 0 is open.
+* Since P6.2 `App.svelte` hosts tab 0 on the Home page and tab 1 on the Images page ([Screen frame](Screen-Frame#p62-stop-gap)). Only the open page is mounted, so the list starts at the top after a page switch.
 * `Viewer` sits inside `ContentViewerWindow` but is placed over `WorkWindow` (centre anchors, pos −924.5,25), so it covers the roulette only while tab 1 is open.
 * Rows come from `state.items`: number (1-based), name, thumbnail (`imageUrl(id)`, `object-fit: contain` in 250×90), remove button → `Remove(i)`. Go owns the list; the panel only renders the next state event.
 * Thumbnails follow image filtering (`imageParameters.filtation`) like the cells.

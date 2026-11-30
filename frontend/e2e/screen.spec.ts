@@ -3,9 +3,9 @@ import {fileURLToPath} from 'node:url'
 import {expect, test} from './fixtures'
 import type {Page} from '@playwright/test'
 
-// Expected boxes from docs/wiki/Layout-Spec.md, column "Rect" (x, y, w, h),
-// at the reference resolution 1920x1080. CellsContainer uses the runtime field (10 each side).
-const tabs = ['MainTab', 'Tab1', 'Tab2', 'Tab3', 'Tab4', 'CustomizationTab']
+// Expected boxes (x, y, w, h) at the reference resolution 1920x1080.
+// Work window: docs/wiki/Layout-Spec.md, column "Rect"; CellsContainer uses the runtime field (10 each side).
+// Panel: ADR 017 §2 (right 20, width 480, top 20, bottom 20; 1 px border; nav 64 px).
 const BOXES: [string, number, number, number, number][] = [
   ['Canvas', 0, 0, 1920, 1080],
   ['WorkWindow', 20, 20, 1386, 1040],
@@ -13,15 +13,18 @@ const BOXES: [string, number, number, number, number][] = [
   ['RouletterBackground', 30, 30, 1366, 1020],
   ['Border', 20, 20, 1386, 1040],
   ['CellsContainer', 30, 30, 1366, 1020],
-  ['SaveButton', 1854, 12, 54, 54],
-  ['SaveBorder', 1848, 6, 66, 66],
-  ['ControlPanel', 1420, 70, 435, 990],
-  ['PanelBorder', 1420, 70, 435, 990],
+  ['Panel', 1420, 20, 480, 1040],
+  ['PanelNav', 1421, 21, 478, 64],
+  ['PanelPage', 1421, 85, 478, 974],
+  // P6.2 stop-gap: the old window keeps Rulka's Windows rect.
   ['Windows', 1435, 85, 404, 960],
-  ['TabController', 1432, 12, 411, 68],
-  ['TabMask', 1433, 12, 410, 58],
-  ...tabs.map((t, i): [string, number, number, number, number] => [t, 1433 + 66 * i, 12, 64, 68]),
-  ...[0, 1, 2, 5].map((i): [string, number, number, number, number] => [`${tabs[i]}/TabIcon`, 1433 + 66 * i, 14, 64, 64]),
+]
+
+const NAV: [string, string, string][] = [
+  ['NavHome', 'Главная', 'MainWindow'],
+  ['NavImages', 'Картинки', 'ContentViewerWindow'],
+  ['NavSettings', 'Настройки', 'CustomizationWindowPrefab'],
+  ['NavObs', 'OBS', 'ObsWindow'],
 ]
 
 async function box(page: Page, name: string) {
@@ -44,16 +47,48 @@ test.describe('screen frame at 1920x1080', () => {
     })
   }
 
-  test('tab 0 is open; clicks switch tabs', async ({page}) => {
+  test('nav: four text buttons in one row, Home open', async ({page}) => {
     await page.goto('/')
-    const open = page.locator('.tab.open')
-    await expect(open).toHaveAttribute('data-el', 'MainTab')
-    await page.locator('[data-el="Tab1"]').click()
-    await expect(open).toHaveAttribute('data-el', 'Tab1')
-    await page.locator('[data-el="Tab3"]').click()
-    await expect(open).toHaveAttribute('data-el', 'Tab1')
-    await page.locator('[data-el="Tab2"]').click()
-    await expect(open).toHaveAttribute('data-el', 'Tab2')
+    const buttons = page.locator('[data-el="PanelNav"] button')
+    await expect(buttons).toHaveText(NAV.map(([, label]) => label))
+    await expect(page.locator('[data-el="PanelNav"] img')).toHaveCount(0)
+    await expect(page.locator('[aria-current="page"]')).toHaveAttribute('data-el', 'NavHome')
+    const nav = await box(page, 'PanelNav')
+    for (const [name] of NAV) {
+      const b = await box(page, name)
+      expect(Math.abs(b.y - nav.y), name).toBeLessThanOrEqual(1)
+      expect(b.x + b.width, name).toBeLessThanOrEqual(nav.x + nav.width + 1)
+    }
+    // No Rulka panel parts are left.
+    for (const name of ['ControlPanel', 'SaveButton', 'TabController', 'PanelBorder']) {
+      await expect(page.locator(`[data-el="${name}"]`)).toHaveCount(0)
+    }
+  })
+
+  test('each page opens; only it is mounted; the work window stays put', async ({page}) => {
+    await page.goto('/')
+    const work = await box(page, 'WorkWindow')
+    for (const [name, , win] of NAV) {
+      await page.locator(`[data-el="${name}"]`).click()
+      await expect(page.locator('[aria-current="page"]')).toHaveAttribute('data-el', name)
+      await expect(page.locator(`[data-el="${win}"]`)).toBeVisible()
+      for (const [, , other] of NAV) {
+        if (other !== win) await expect(page.locator(`[data-el="${other}"]`)).toHaveCount(0)
+      }
+      expect(await box(page, 'WorkWindow')).toEqual(work)
+      const panel = await box(page, 'Panel')
+      expect([panel.x, panel.y, panel.width, panel.height]).toEqual([1420, 20, 480, 1040])
+    }
+  })
+
+  test('the new panel at 1920x1080 (screenshot, not asserted)', async ({page}, info) => {
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    for (const [name] of NAV) {
+      await page.locator(`[data-el="${name}"]`).click()
+      const shot = await page.screenshot({path: info.outputPath(`panel-1920-${name}.png`)})
+      await info.attach(name, {body: shot, contentType: 'image/png'})
+    }
   })
 })
 

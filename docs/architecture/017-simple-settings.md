@@ -97,6 +97,8 @@ Use options 1, 4, 6, 10 and 12.
    3. So x 1420–1900; at 16:9 its top and bottom match the work window.
    4. Removed: `ControlPanel` sprite, `TabController`, `SaveButton`.
    5. Removed: ALT tooltips; hints replace them.
+   6. A 1 px `--ui-line` border and `--ui-radius` corners.
+      1. Nav y 21–85; the page y 85–1059, 478 px wide.
 3. Navigation.
    1. `data-el="PanelNav"`: one row of four text buttons, 64 px high.
    2. Home, Images, Settings, OBS; start page Home.
@@ -104,6 +106,10 @@ Use options 1, 4, 6, 10 and 12.
    4. Below it, `data-el="PanelPage"`: the open page, `overflow-y: auto`.
    5. Only the open page is mounted.
    6. Pure rules in `lib/nav.ts` (replaces `lib/tabs.ts`).
+   7. Labels: `PORT_NAV_HOME`, `_IMAGES`, `_SETTINGS`, `_OBS` in `port.json`.
+      1. RU: Главная, Картинки, Настройки, OBS.
+   8. Nav buttons: `data-el` `NavHome`, `NavImages`, `NavSettings`, `NavObs`.
+   9. The page is `{#key}`-ed on the open page; switching unmounts the last one.
 4. Visual style.
    1. Tokens in `styles/tokens.css`, prefix `--ui-`.
    2. Font: `--font-ui` (Tahoma, then Wine Tahoma; ADR 002).
@@ -339,6 +345,20 @@ Use options 1, 4, 6, 10 and 12.
        5. P6.5: `MainWindow` settings, `NumberField`, `lib/settings.ts`.
        6. P6.5: the Go and binding removals of §7.7 and §7.9.
        7. P6.6: `ObsWindow.svelte`, `PortField.svelte`, sprite parts of `lib/obs.ts`.
+       8. P6.2 hosts each old window in `LegacyWindow.svelte`.
+          1. At Rulka's `Windows` rect: x 1435, y 85, 404 × 960.
+          2. Old windows and their box tests stay unchanged.
+          3. Placed against the panel, not the scrolling page.
+          4. So the list's `Viewer` still covers the work window.
+          5. Home: `MainWindow`; Images: `ContentPanel`.
+          6. Settings: `CustomizationWindow`; OBS: `ObsWindow`.
+       9. The plain Save is `PlainSave.svelte`, at the panel's bottom right.
+          1. On Home too: `MainWindow` still has number fields.
+          2. Text `PORT_SAVE_CHANGES`; `PORT_UNSAVED_CHANGES` while unsaved.
+       10. ALT tooltips stay while old windows are hosted; P6.7 sweeps them.
+       11. P6.2 also removed `saveBorder`, `SAVE_BORDER`, `SAVE_FILL`, `PANEL_BORDER`, `BOOKMARK`.
+           1. Their assets stay until P6.7 (§13.3).
+       12. `PORT_TOOLTIP_OBS_TAB` went with the tab.
     2. P6.7 sweeps the rest.
        1. `CustomizationWindow.svelte`, `lib/customization.ts`.
        2. `GridButton`, `TintedImage`, `Tooltip`, `lib/tooltip.ts` if unused.

@@ -40,7 +40,7 @@ async function drawn(l: Locator): Promise<Box> {
 
 async function openList(page: Page) {
   await page.goto('/')
-  await page.locator('[data-el="Tab1"]').click()
+  await page.locator('[data-el="NavImages"]').click()
   await expect(page.locator('[data-el="Viewer"]')).toBeVisible()
 }
 
@@ -138,14 +138,14 @@ test.describe('content panel at 1920x1080', () => {
     expect(remove).toEqual(['Remove', 2])
   })
 
-  test('the list covers the roulette only on tab 1', async ({page}) => {
+  test('the list covers the roulette only on the Images page', async ({page}) => {
     await page.goto('/')
     await expect(page.locator('[data-el="Viewer"]')).toBeHidden()
-    await page.locator('[data-el="Tab1"]').click()
+    await page.locator('[data-el="NavImages"]').click()
     const hit = await page.evaluate(() => document.elementFromPoint(700, 540)?.closest('[data-el="Viewer"]') !== null)
     expect(hit).toBe(true)
-    await page.locator('[data-el="MainTab"]').click()
-    await expect(page.locator('[data-el="Viewer"]')).toBeHidden()
+    await page.locator('[data-el="NavHome"]').click()
+    await expect(page.locator('[data-el="Viewer"]')).toHaveCount(0)
   })
 
   test('main window buttons load a file or a folder', async ({page}) => {
@@ -155,12 +155,12 @@ test.describe('content panel at 1920x1080', () => {
     near(await box(main.locator('[data-el="OpenFolderButton"]')), [1503, 85, 64, 64], 'open folder')
 
     await main.locator('[data-el="OpenFolderButton"]').click()
-    await page.locator('[data-el="Tab1"]').click()
+    await page.locator('[data-el="NavImages"]').click()
     await expect(rows(page)).toHaveCount(10)
 
-    await page.locator('[data-el="MainTab"]').click()
+    await page.locator('[data-el="NavHome"]').click()
     await main.locator('[data-el="OpenFileButton"]').click()
-    await page.locator('[data-el="Tab1"]').click()
+    await page.locator('[data-el="NavImages"]').click()
     await expect(rows(page)).toHaveCount(1)
     expect(await calls(page)).toEqual(expect.arrayContaining(['OpenFolder', 'OpenFile']))
   })

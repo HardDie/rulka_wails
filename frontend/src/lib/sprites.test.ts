@@ -1,10 +1,10 @@
 import {describe, expect, it} from 'vitest'
-import {BOOKMARK, borderWidthCss, COMMON_BORDER, sliceCss} from './sprites'
+import {borderWidthCss, CONTROL_WINDOW, COMMON_BORDER, sliceCss} from './sprites'
 
 describe('sprites', () => {
   it('turns Unity l b r t into CSS t r b l', () => {
-    expect(sliceCss(BOOKMARK.slice)).toBe('15 14 12 14')
-    expect(borderWidthCss(BOOKMARK.slice)).toBe('15px 14px 12px 14px')
+    expect(sliceCss(CONTROL_WINDOW.slice)).toBe('13 13 13 14')
+    expect(borderWidthCss(CONTROL_WINDOW.slice)).toBe('13px 13px 13px 14px')
   })
 
   it('points at the bundled png', () => {

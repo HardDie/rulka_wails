@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** A number setting takes a new value
-**Preconditions:** Tab 0 or tab 5 is open
+**Preconditions:** Home or Settings is open
 
 ## Main scenario (happy path)
 
@@ -13,7 +13,7 @@
 3. The value is clamped to Rulka's range; the field shows it.
 4. The frontend sends the new config with `UpdateConfig`.
 5. Go clamps it again, applies it and sends the state.
-6. The strip and the arrows follow; the Save button turns red.
+6. The strip and the arrows follow; "Unsaved changes" shows (UC-11).
 
 ## Alternative scenarios and errors
 
@@ -21,9 +21,9 @@
 * **2b. "Cell count":** The frontend calls `SetCellCount`; Go rewrites the cell height.
 * **2c. Arrow fields:** They show percent; the config holds value / 100.
 * **4a. Geometry changed during a spin:** Go cancels the spin.
-* **1a. Tab 5 color button:** A native color picker sets the sprite tint.
-* **1b. Tab 5 volume slider:** A drag sets the sound volume (0–1).
-* **1c. Tab 5 arrow toggle:** The left or right arrow shows or hides.
+* **1a. Settings color button:** A native color picker sets the sprite tint.
+* **1b. Settings volume slider:** A drag sets the sound volume (0–1).
+* **1c. Settings arrow toggle:** The left or right arrow shows or hides.
 
 ## Postconditions
 

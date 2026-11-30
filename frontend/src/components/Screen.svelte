@@ -1,36 +1,30 @@
 <!--
-  The Image Roulette screen frame: work window, save button, control panel and tabs.
-  Laid out in reference px (Layout-Spec.md), then scaled like Unity's Canvas Scaler.
-  The work window is WorkWindow.svelte, shared with the OBS page; `window` renders inside Windows.
+  The Image Roulette screen: Rulka's work window and the port's plain panel (ADR 017).
+  Laid out in reference px, then scaled like Unity's Canvas Scaler (ADR 008).
+  The work window is WorkWindow.svelte, shared with the OBS page.
+  The panel: a row of text buttons (lib/nav.ts), then the open page from the `panel` snippet.
 -->
 <script lang="ts">
   import type {Snippet} from 'svelte'
-  import Sliced from './Sliced.svelte'
   import WorkWindow from './WorkWindow.svelte'
   import {scaleCanvas} from '../lib/scaler'
-  import {COMMON_BORDER, BOOKMARK} from '../lib/sprites'
-  import {clickTab, START_TAB, TABS, type Tab} from '../lib/tabs'
-  import {PANEL_BORDER, SAVE_FILL, saveBorder} from '../lib/theme'
+  import {ariaCurrent, go, PAGES, START_PAGE, type PageId} from '../lib/nav'
+  import {t} from '../lib/i18n'
   import type {State} from '../lib/model'
   import type {Frame} from '../lib/animator'
-  import saveSettingsIcon from '../assets/icons/saveSettingsIcon.png'
 
   interface Props {
-    tab?: number
+    page?: PageId
     // Roulette state and animator frame for the work window.
     state?: State | null
     frame?: Frame | null
     // Click on a Closed-mode cell (ToggleCover).
     onCellClick?: (cell: number) => void
-    window?: Snippet<[Tab]>
-    // Config changed since the last save: the Save button frame turns red.
-    unsaved?: boolean
-    onSave?: () => void
+    // The open page; only it is mounted.
+    panel?: Snippet<[PageId]>
   }
 
-  let {
-    tab = $bindable(START_TAB), state: st = null, frame = null, onCellClick, window: win, unsaved = false, onSave,
-  }: Props = $props()
+  let {page = $bindable(START_PAGE), state: st = null, frame = null, onCellClick, panel}: Props = $props()
 
   let innerWidth = $state(0)
   let innerHeight = $state(0)
@@ -51,38 +45,22 @@
       <WorkWindow state={st} {frame} {onCellClick} />
     </div>
 
-    <!-- SaveSettings; HighlightedButton: red frame while unsaved. -->
-    <button class="save" type="button" data-el="SaveButton" data-tooltip="TOOLTIP_SAVE_SETTINGS"
-      data-unsaved={unsaved ? '' : null} style:background={SAVE_FILL} onclick={() => onSave?.()}>
-      <Sliced sprite={COMMON_BORDER} tint={saveBorder(unsaved)} inset="calc(-1 * var(--save-border-out))" el="SaveBorder" />
-      <img class="fill" src={saveSettingsIcon} alt="" />
-    </button>
-
-    <div class="panel" data-el="ControlPanel">
-      <Sliced sprite={COMMON_BORDER} tint={PANEL_BORDER} el="PanelBorder" />
-      <div class="windows" data-el="Windows">{@render win?.(TABS[tab])}</div>
-      <div class="tabs" data-el="TabController">
-        <div class="tab-mask" data-el="TabMask">
-          {#each TABS as t, i (t.name)}
-            <button
-              class="tab"
-              class:open={i === tab}
-              type="button"
-              data-el={t.name}
-              data-tooltip={t.tooltip}
-              aria-pressed={i === tab}
-              style:left="calc({i} * var(--tab-step))"
-              onclick={() => (tab = clickTab(tab, i))}
-            >
-              <Sliced sprite={BOOKMARK} />
-              {#if t.icon}
-                <img class="tab-icon" data-el="{t.name}/TabIcon" src={t.icon} alt="" />
-              {/if}
-            </button>
-          {/each}
-        </div>
-      </div>
-    </div>
+    <section class="panel" data-el="Panel">
+      <nav class="nav" data-el="PanelNav">
+        {#each PAGES as p (p.id)}
+          <button
+            type="button"
+            data-el={p.el}
+            data-i18n={p.label}
+            aria-current={ariaCurrent(page, p.id)}
+            onclick={() => (page = go(page, p.id))}
+          >{$t(p.label)}</button>
+        {/each}
+      </nav>
+      {#key page}
+        <div class="page" data-el="PanelPage" data-page={page}>{@render panel?.(page)}</div>
+      {/key}
+    </section>
   </div>
 </div>
 
@@ -107,19 +85,6 @@
     image-rendering: pixelated;
   }
 
-  button {
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    color: inherit;
-  }
-
-  .fill {
-    position: absolute;
-    inset: 0;
-  }
-
   /* WorkWindow: centre anchors, pos -247,0. */
   .work {
     position: absolute;
@@ -129,75 +94,63 @@
     height: var(--work-height);
   }
 
-  /* SaveButton: top-right anchor and pivot, pos -12,-12. */
-  .save {
-    position: absolute;
-    right: var(--save-margin);
-    top: var(--save-margin);
-    width: var(--save-size);
-    height: var(--save-size);
-  }
-
-  .save img {
-    width: 100%;
-    height: 100%;
-  }
-
-  /* ControlPanel: right anchors, stretched vertically. */
+  /* Panel: right column, stretched vertically (ADR 017 §2). */
   .panel {
     position: absolute;
     right: var(--panel-right);
     top: var(--panel-top);
     bottom: var(--panel-bottom);
     width: var(--panel-width);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius);
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    font-family: var(--font-ui);
+    font-size: var(--ui-font);
   }
 
-  .windows {
-    position: absolute;
-    left: var(--windows-left);
-    right: var(--windows-right);
-    top: var(--windows-y);
-    bottom: var(--windows-y);
+  .nav {
+    display: flex;
+    flex: none;
+    height: var(--nav-height);
+    border-bottom: 1px solid var(--ui-line);
+    box-sizing: border-box;
   }
 
-  /* TabController stands on the panel's top edge, 10 px into it. */
-  .tabs {
-    position: absolute;
-    left: var(--tabs-side);
-    right: var(--tabs-side);
-    top: calc(-1 * var(--tabs-rise));
-    height: var(--tabs-height);
-  }
-
-  .tab-mask {
-    position: absolute;
-    left: 1px;
-    right: 0;
-    top: 0;
-    bottom: var(--tab-clip);
-  }
-
-  .tab {
-    position: absolute;
-    top: 0;
-    width: var(--tab-width);
-    height: var(--tab-height);
+  .nav button {
+    flex: 1 1 auto;
+    padding: 0 4px;
+    border: 0;
+    border-bottom: 4px solid transparent;
+    background: none;
+    color: var(--ui-muted);
+    font: inherit;
+    font-size: var(--ui-font-title);
+    white-space: nowrap;
     cursor: pointer;
-    /* Closed tabs are clipped by TabMask. */
-    clip-path: inset(0 0 var(--tab-clip) 0);
   }
 
-  /* The open tab leaves the mask and covers the panel's top edge. */
-  .tab.open {
-    clip-path: none;
-    z-index: 1;
+  .nav button:hover {
+    color: var(--ui-text);
   }
 
-  .tab-icon {
-    position: absolute;
-    left: calc((var(--tab-width) - var(--tab-icon)) / 2);
-    top: calc((var(--tab-height) - var(--tab-icon)) / 2);
-    width: var(--tab-icon);
-    height: var(--tab-icon);
+  .nav button[aria-current='page'] {
+    color: var(--ui-text);
+    border-bottom-color: var(--ui-accent);
+  }
+
+  .nav button:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: -2px;
+  }
+
+  /* Not positioned: P6.2's legacy windows place themselves in the panel. */
+  .page {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
   }
 </style>

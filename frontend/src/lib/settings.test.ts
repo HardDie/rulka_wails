@@ -5,7 +5,6 @@ import {
   spriteColor, switched, withArrow, withColor, withDefaultFile, withFiltration, withValue, withVolume,
 } from './settings'
 import {config} from '../../test/states'
-import {saveBorder, SAVE_BORDER, SAVE_BORDER_HOT} from './theme'
 import {text} from './i18n'
 
 const byEl = (el: string) => [...MAIN_FIELDS, ...ARROW_FIELDS].find((f) => f.el === el)!
@@ -206,14 +205,5 @@ describe('customization', () => {
     expect(sliderValue(54)).toBe(1)
     expect(sliderValue(32)).toBe(0.5)
     expect(sliderValue(0)).toBe(0)
-  })
-})
-
-describe('save button', () => {
-  it('is red while unsaved', () => {
-    expect(saveBorder(true)).toBe(SAVE_BORDER_HOT)
-    expect(saveBorder(false)).toBe(SAVE_BORDER)
-    expect(SAVE_BORDER_HOT).toBe('#c71f29')
-    expect(SAVE_BORDER).toBe('#397ccd')
   })
 })

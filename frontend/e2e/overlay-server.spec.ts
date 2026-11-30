@@ -77,8 +77,8 @@ test.describe('overlay page on the Go server', () => {
     page.on('pageerror', (e) => errors.push(e.message))
     await ready(page)
     await expect(page).toHaveTitle(/OBS/)
-    // No panel, tabs or Save button; view only.
-    for (const name of ['ControlPanel', 'SaveButton', 'TabController', 'CellHit']) {
+    // No panel, nav or Save button; view only.
+    for (const name of ['Panel', 'PanelNav', 'PlainSave', 'CellHit']) {
       await expect(page.locator(`[data-el="${name}"]`)).toHaveCount(0)
     }
     // Images come from /img/{id} of the same server.
@@ -159,7 +159,7 @@ test.describe('in-app preview of the Go server page', () => {
     }, OVERLAY_PORT)
     await page.addInitScript(installWailsMock, {state: makeState(), folder: [], overlayBusy: []})
     await page.goto(`http://localhost:${APP_PORT}/`)
-    await page.locator('[data-el="Tab2"]').click()
+    await page.locator('[data-el="NavObs"]').click()
     await expect(page.locator('[data-el="ObsStatus"]')).toHaveAttribute('data-state', 'running')
     const frame = page.frameLocator('[data-el="ObsPreviewFrame"]')
     await expect(frame.locator('[data-el="ImageCell"] [data-el="ImageContent"]').first()).toBeVisible()
@@ -181,7 +181,7 @@ test.describe('in-app preview of the Go server page', () => {
     await expectBoxes(frame, pane.x, pane.y, s)
     expect(Math.abs(pane.height - 1040 * s)).toBeLessThanOrEqual(1)
     // The preview is view only and plays nothing.
-    for (const name of ['CellHit', 'ControlPanel']) await expect(frame.locator(`[data-el="${name}"]`)).toHaveCount(0)
+    for (const name of ['CellHit', 'Panel']) await expect(frame.locator(`[data-el="${name}"]`)).toHaveCount(0)
     const shot = await page.screenshot({path: info.outputPath('preview.png')})
     await info.attach('in-app preview', {body: shot, contentType: 'image/png'})
   })

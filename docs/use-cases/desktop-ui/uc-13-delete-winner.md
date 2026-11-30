@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The image in the centre cell leaves the list
-**Preconditions:** Tab 0 is open
+**Preconditions:** Home is open
 
 ## Main scenario (happy path)
 
@@ -16,7 +16,7 @@
 6. Go removes list items with that image's name.
    1. The first match, then the next one (Rulka removes twice).
 7. Go empties the central cell.
-8. The content list (tab 1) shows one row less.
+8. The content list (Images) shows one row less.
 
 ## Alternative scenarios and errors
 

@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** A running spin slows down now
-**Preconditions:** Tab 0 is open
+**Preconditions:** Home is open
 
 ## Main scenario (happy path)
 

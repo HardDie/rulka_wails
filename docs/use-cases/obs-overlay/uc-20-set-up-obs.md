@@ -8,7 +8,7 @@
 
 ## Main scenario (happy path)
 
-1. The streamer opens tab 2 (the viewers icon).
+1. The streamer opens the OBS page.
 2. The window shows the status "Off" and the URL.
    1. Default URL: `http://127.0.0.1:4747/`.
 3. The streamer clicks the toggle.

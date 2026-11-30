@@ -1,4 +1,4 @@
-// Tab 2, the OBS overlay window (ADR 016), against the Wails mock.
+// The OBS page (P6.2: hosts ADR 016's window), against the Wails mock.
 // The mock has no real listener: "the URL responds" is checked in Go
 // (bindings/overlay_test.go TestOverlayToggle, real server on a free port).
 import {expect, test} from './fixtures'
@@ -10,18 +10,18 @@ const input = (page: Page) => el(page, 'ObsPort').locator('input')
 
 async function openObs(page: Page) {
   await page.goto('/')
-  await el(page, 'Tab2').click()
+  await el(page, 'NavObs').click()
   await expect(el(page, 'ObsWindow')).toBeVisible()
 }
 
 test.describe('OBS overlay window', () => {
   test.use({viewport: {width: 1920, height: 1080}})
 
-  test('tab 2 opens it with the Rulka icon; other windows hide', async ({page}) => {
+  test('the OBS nav button opens it; other windows are not mounted', async ({page}) => {
     await openObs(page)
-    await expect(page.locator('.tab.open')).toHaveAttribute('data-el', 'Tab2')
-    await expect(el(page, 'Tab2/TabIcon')).toBeVisible()
-    await expect(el(page, 'MainWindow')).toBeHidden()
+    await expect(el(page, 'NavObs')).toHaveAttribute('aria-current', 'page')
+    await expect(el(page, 'NavObs')).toHaveText('OBS')
+    await expect(el(page, 'MainWindow')).toHaveCount(0)
     await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'stopped')
     await expect(el(page, 'ObsUrl')).toHaveText('http://127.0.0.1:4747/')
   })
@@ -54,7 +54,7 @@ test.describe('OBS overlay window', () => {
     await expect(el(page, 'ObsUrl')).toHaveText('http://127.0.0.1:4747/')
     expect(await calls(page)).toContainEqual(['Overlay.SetEnabled', true])
     await page.reload()
-    await el(page, 'Tab2').click()
+    await el(page, 'NavObs').click()
     await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'running')
     await expect(el(page, 'ObsToggle')).toHaveAttribute('aria-pressed', 'true')
     await el(page, 'ObsToggle').click()
@@ -106,7 +106,7 @@ test.describe('OBS overlay preview', () => {
 
   const frame = (page: Page) => el(page, 'ObsPreviewFrame')
 
-  test('placeholder while off; the muted page while running; nothing loads in other tabs', async ({page}) => {
+  test('placeholder while off; the muted page while running; nothing loads on other pages', async ({page}) => {
     await openObs(page)
     await expect(frame(page)).toHaveCount(0)
     await expect(el(page, 'ObsPreviewOff')).toHaveText(/./)
@@ -121,10 +121,10 @@ test.describe('OBS overlay preview', () => {
     const b = (await frame(page).boundingBox())!
     expect([b.x, b.y, b.width, b.height]).toEqual([pane.x, pane.y, pane.width, pane.height])
 
-    // Another tab: the iframe is gone with its stream.
-    await el(page, 'MainTab').click()
+    // Another page: the iframe is gone with its stream.
+    await el(page, 'NavHome').click()
     await expect(frame(page)).toHaveCount(0)
-    await el(page, 'Tab2').click()
+    await el(page, 'NavObs').click()
     await expect(frame(page)).toHaveCount(1)
 
     // A new port moves the preview with the URL.

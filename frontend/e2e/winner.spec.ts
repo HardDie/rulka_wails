@@ -33,9 +33,9 @@ async function spinToEnd(page: Page, plan: Plan) {
 }
 
 async function listNames(page: Page): Promise<string[]> {
-  await page.locator('[data-el="Tab1"]').click()
+  await page.locator('[data-el="NavImages"]').click()
   const got = await names(page)
-  await page.locator('[data-el="MainTab"]').click()
+  await page.locator('[data-el="NavHome"]').click()
   return got
 }
 
@@ -68,7 +68,7 @@ test.describe('winner', () => {
     // Other cells keep their images, also ones showing the deleted image.
     for (const [i, item] of others) await expect(cell(page, Number(i))).toHaveAttribute('data-item', item!)
     // The content list lost the winner's image.
-    await page.locator('[data-el="Tab1"]').click()
+    await page.locator('[data-el="NavImages"]').click()
     await expect(rows(page)).toHaveCount(9)
     expect(await names(page)).toEqual(before.filter((n) => n !== winnerName))
     // DeleteCurrentElementButton has no ClickSound.

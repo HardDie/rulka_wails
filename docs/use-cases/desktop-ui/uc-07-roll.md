@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The strip spins and stops on a winner
-**Preconditions:** Tab 0 is open
+**Preconditions:** Home is open
 
 ## Main scenario (happy path)
 

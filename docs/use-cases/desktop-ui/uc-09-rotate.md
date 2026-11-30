@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The strip turns by 90°
-**Preconditions:** Tab 0 is open
+**Preconditions:** Home is open
 
 ## Main scenario (happy path)
 
@@ -13,7 +13,7 @@
 3. Go adds 90° to `startRotation` (0, 90, 180, 270).
 4. Go recounts the cells for the new field and rebuilds the strip.
 5. Images stay upright; the arrow moves with the strip.
-6. The Save button turns red.
+6. "Unsaved changes" shows (UC-11).
 
 ## Alternative scenarios and errors
 

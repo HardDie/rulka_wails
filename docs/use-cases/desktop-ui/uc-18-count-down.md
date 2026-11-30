@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The roulette rolls when a count-down reaches zero
-**Preconditions:** Tab 0 is open; the timer is stopped
+**Preconditions:** Home is open; the timer is stopped
 
 ## Main scenario (happy path)
 

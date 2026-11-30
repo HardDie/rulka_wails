@@ -2,7 +2,7 @@ import {fireEvent, render} from '@testing-library/svelte'
 import {describe, expect, it, vi} from 'vitest'
 import MainWindow from './MainWindow.svelte'
 import CustomizationWindow from './CustomizationWindow.svelte'
-import Screen from './Screen.svelte'
+import PlainSave from './PlainSave.svelte'
 import {config} from '../../test/states'
 import type {Config} from '../lib/model'
 import {TIMER_IDLE} from '../lib/timer'
@@ -131,15 +131,20 @@ describe('CustomizationWindow', () => {
   })
 })
 
-describe('Screen save button', () => {
-  it('turns red while unsaved and calls onSave', async () => {
+describe('PlainSave (P6.2 stop-gap)', () => {
+  it('shows the unsaved note, turns primary and calls onSave', async () => {
     const onSave = vi.fn()
-    const {container, rerender} = render(Screen, {unsaved: true, onSave})
-    expect(one(container, 'SaveButton').hasAttribute('data-unsaved')).toBe(true)
-    expect(one(container, 'SaveBorder').querySelector('feColorMatrix')!.getAttribute('values')).toMatch(/^0\.7804/)
-    await fireEvent.click(one(container, 'SaveButton'))
+    const {container, rerender} = render(PlainSave, {unsaved: true, onSave})
+    const button = one(container, 'PlainSaveButton')
+    expect(button.hasAttribute('data-unsaved')).toBe(true)
+    expect(button.classList.contains('primary')).toBe(true)
+    expect(button.textContent).toBe('Сохранить изменения')
+    expect(one(container, 'PlainSaveNote').textContent).toBe('Есть несохранённые изменения')
+    await fireEvent.click(button)
     expect(onSave).toHaveBeenCalledOnce()
     await rerender({unsaved: false})
-    expect(one(container, 'SaveBorder').querySelector('feColorMatrix')!.getAttribute('values')).toMatch(/^0\.2235/)
+    expect(button.hasAttribute('data-unsaved')).toBe(false)
+    expect(button.classList.contains('primary')).toBe(false)
+    expect(one(container, 'PlainSaveNote')).toBeNull()
   })
 })

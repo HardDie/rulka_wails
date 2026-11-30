@@ -5,6 +5,8 @@
   import CustomizationWindow from './components/CustomizationWindow.svelte'
   import ObsWindow from './components/ObsWindow.svelte'
   import Tooltip from './components/Tooltip.svelte'
+  import LegacyWindow from './components/LegacyWindow.svelte'
+  import PlainSave from './components/PlainSave.svelte'
   import {content, language, obs, roulette, timer, watchState, type State} from './lib/backend'
   import {language as currentLanguage} from './lib/i18n'
   import {Animator, type Frame} from './lib/animator'
@@ -20,7 +22,7 @@
   let sound: Sound | null = null
   let preview: Preview | null = null
 
-  // OBS overlay (tab 2): Go keeps overlay.json and the server status.
+  // OBS overlay (OBS page): Go keeps overlay.json and the server status.
   let obsStatus = $state.raw<ObsStatus>(OBS_DEFAULT)
   let obsEnabled = $state(false)
   const syncObs = () => obs.settings().then((s) => s && (obsEnabled = s.enabled))
@@ -70,78 +72,68 @@
 
 <!-- Rulka shows a loading cursor while images load (AssetsLoader.LoadingStart). -->
 <main id="root" style:cursor={st?.loading ? 'progress' : null}>
-  <Screen
-    state={st}
-    {frame}
-    onCellClick={roulette.toggleCover}
-    unsaved={st?.unsaved ?? false}
-    onSave={roulette.saveConfig}
-  >
-    {#snippet window(t)}
-      <!-- Windows stay mounted and are hidden, like Unity's SetActive(false). -->
-      <div class="tab-window" hidden={t.window !== 'main'}>
-        <MainWindow
-          config={st?.config}
-          cellCount={st?.layout.count ?? 0}
-          onOpenFile={content.openFile}
-          onOpenFolder={content.openFolder}
-          onRoll={roulette.spin}
-          onStop={stop}
-          onRotate={roulette.rotate}
-          onRegenerate={roulette.regenerate}
-          onDeleteWinner={roulette.deleteWinner}
-          onConfig={roulette.updateConfig}
-          onCellCount={roulette.setCellCount}
-          timer={st?.autoRoll}
-          onTimerToggle={timer.toggle}
-          onTimerStop={timer.stop}
-          onTimerDirection={timer.switchDirection}
-          onTimerClock={timer.setClock}
-          onTimerPeriod={timer.setPeriod}
-        />
-      </div>
-      <div class="tab-window" hidden={t.window !== 'content'}>
-        <ContentPanel
-          items={st?.items ?? []}
-          smooth={st?.config.imageParameters.filtation ?? false}
-          onOpenFile={content.openFile}
-          onOpenFolder={content.openFolder}
-          onClear={content.clear}
-          onRemove={content.remove}
-        />
-      </div>
-      <div class="tab-window" hidden={t.window !== 'obs'}>
-        <ObsWindow
-          enabled={obsEnabled}
-          status={obsStatus}
-          open={t.window === 'obs'}
-          onToggle={toggleObs}
-          onPort={obs.setPort}
-          onCopy={obs.copyUrl}
-        />
-      </div>
-      <div class="tab-window" hidden={t.window !== 'customization'}>
-        <CustomizationWindow
-          config={st?.config}
-          {playing}
-          onConfig={roulette.updateConfig}
-          onTestSound={(id: SoundId) => preview?.toggle(id)}
-          language={$currentLanguage}
-          onLanguage={language.set}
-        />
-      </div>
+  <Screen state={st} {frame} onCellClick={roulette.toggleCover}>
+    <!-- P6.2 stop-gap (ADR 017 §13.1): each page hosts the old window until P6.3–P6.6. -->
+    {#snippet panel(page)}
+      {#if page === 'home'}
+        <LegacyWindow>
+          <MainWindow
+            config={st?.config}
+            cellCount={st?.layout.count ?? 0}
+            onOpenFile={content.openFile}
+            onOpenFolder={content.openFolder}
+            onRoll={roulette.spin}
+            onStop={stop}
+            onRotate={roulette.rotate}
+            onRegenerate={roulette.regenerate}
+            onDeleteWinner={roulette.deleteWinner}
+            onConfig={roulette.updateConfig}
+            onCellCount={roulette.setCellCount}
+            timer={st?.autoRoll}
+            onTimerToggle={timer.toggle}
+            onTimerStop={timer.stop}
+            onTimerDirection={timer.switchDirection}
+            onTimerClock={timer.setClock}
+            onTimerPeriod={timer.setPeriod}
+          />
+        </LegacyWindow>
+        <!-- Home still holds settings fields until P6.3. -->
+        <PlainSave unsaved={st?.unsaved ?? false} onSave={roulette.saveConfig} />
+      {:else if page === 'images'}
+        <LegacyWindow>
+          <ContentPanel
+            items={st?.items ?? []}
+            smooth={st?.config.imageParameters.filtation ?? false}
+            onOpenFile={content.openFile}
+            onOpenFolder={content.openFolder}
+            onClear={content.clear}
+            onRemove={content.remove}
+          />
+        </LegacyWindow>
+      {:else if page === 'settings'}
+        <LegacyWindow>
+          <CustomizationWindow
+            config={st?.config}
+            {playing}
+            onConfig={roulette.updateConfig}
+            onTestSound={(id: SoundId) => preview?.toggle(id)}
+            language={$currentLanguage}
+            onLanguage={language.set}
+          />
+        </LegacyWindow>
+        <PlainSave unsaved={st?.unsaved ?? false} onSave={roulette.saveConfig} />
+      {:else if page === 'obs'}
+        <LegacyWindow>
+          <ObsWindow
+            enabled={obsEnabled}
+            status={obsStatus}
+            onToggle={toggleObs}
+            onPort={obs.setPort}
+            onCopy={obs.copyUrl}
+          />
+        </LegacyWindow>
+      {/if}
     {/snippet}
   </Screen>
   <Tooltip />
 </main>
-
-<style>
-  .tab-window {
-    position: absolute;
-    inset: 0;
-  }
-
-  .tab-window[hidden] {
-    display: none;
-  }
-</style>

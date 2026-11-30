@@ -1,5 +1,9 @@
 {
   "en": {
+    "PORT_NAV_HOME": "Home",
+    "PORT_NAV_IMAGES": "Images",
+    "PORT_NAV_OBS": "OBS",
+    "PORT_NAV_SETTINGS": "Settings",
     "PORT_OBS_COPIED": "Copied",
     "PORT_OBS_PORT": "Port",
     "PORT_OBS_PREVIEW": "OBS page preview",
@@ -7,12 +11,17 @@
     "PORT_OBS_STATUS_ERROR": "Error",
     "PORT_OBS_STATUS_RUNNING": "Running",
     "PORT_OBS_STATUS_STOPPED": "Off",
+    "PORT_SAVE_CHANGES": "Save changes",
     "PORT_TOOLTIP_OBS_COPY_URL": "Copy the page URL for OBS",
     "PORT_TOOLTIP_OBS_PORT": "Port of the OBS page (1024-65535)",
-    "PORT_TOOLTIP_OBS_TAB": "OBS overlay",
-    "PORT_TOOLTIP_OBS_TOGGLE": "Turn the OBS page on or off"
+    "PORT_TOOLTIP_OBS_TOGGLE": "Turn the OBS page on or off",
+    "PORT_UNSAVED_CHANGES": "Unsaved changes"
   },
   "ru": {
+    "PORT_NAV_HOME": "Главная",
+    "PORT_NAV_IMAGES": "Картинки",
+    "PORT_NAV_OBS": "OBS",
+    "PORT_NAV_SETTINGS": "Настройки",
     "PORT_OBS_COPIED": "Скопировано",
     "PORT_OBS_PORT": "Порт",
     "PORT_OBS_PREVIEW": "Превью страницы OBS",
@@ -20,9 +29,10 @@
     "PORT_OBS_STATUS_ERROR": "Ошибка",
     "PORT_OBS_STATUS_RUNNING": "Работает",
     "PORT_OBS_STATUS_STOPPED": "Выключено",
+    "PORT_SAVE_CHANGES": "Сохранить изменения",
     "PORT_TOOLTIP_OBS_COPY_URL": "Скопировать адрес страницы для OBS",
     "PORT_TOOLTIP_OBS_PORT": "Порт страницы OBS (1024-65535)",
-    "PORT_TOOLTIP_OBS_TAB": "Оверлей для OBS",
-    "PORT_TOOLTIP_OBS_TOGGLE": "Включить или выключить страницу OBS"
+    "PORT_TOOLTIP_OBS_TOGGLE": "Включить или выключить страницу OBS",
+    "PORT_UNSAVED_CHANGES": "Есть несохранённые изменения"
   }
 }

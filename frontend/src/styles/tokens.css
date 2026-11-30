@@ -35,29 +35,34 @@
   --work-inner-inset: 10px; /* RouletterBackground size -20,-20 */
   /* The cell area (fieldSize) comes from the state: see lib/strip.ts. */
 
-  /* Save button (top-right corner). */
-  --save-size: 54px;
-  --save-margin: 12px;
-  --save-border-out: 6px; /* Border size 12,12 */
+  /* Panel (ADR 017 §2): right column, plain CSS. */
+  --panel-right: 20px;
+  --panel-width: 480px;
+  --panel-top: 20px;
+  --panel-bottom: 20px;
+  --nav-height: 64px;
 
-  /* Control panel (right column). */
-  --panel-width: 435px;
-  --panel-right: 65px;
-  --panel-top: 70px;
-  --panel-bottom: 20px; /* size.y -90 = top 70 + bottom 20 */
-  --windows-left: 15px; /* size -31,-30, pos -0.5,0 */
-  --windows-right: 16px;
-  --windows-y: 15px;
+  /* P6.2 stop-gap: the old windows keep Rulka's Windows rect
+     (x 1435, y 85, 404 x 960), inside the panel's border. Goes in P6.6. */
+  --legacy-left: 14px;
+  --legacy-top: 64px;
+  --legacy-width: 404px;
+  --legacy-height: 960px;
 
-  /* Tabs. */
-  --tabs-side: 12px; /* TabController size.x -24 */
-  --tabs-height: 68px;
-  --tabs-rise: 58px; /* TabController stands 68 - 10 above the panel */
-  --tab-width: 64px;
-  --tab-height: 68px;
-  --tab-step: 66px;
-  --tab-clip: 10px; /* TabMask hides the bottom 10 px of closed tabs */
-  --tab-icon: 64px;
+  /* Plain style of the panel (ADR 017 §4). */
+  --ui-bg: #121212;
+  --ui-card: #1e1e1e;
+  --ui-line: #3a3a3a;
+  --ui-text: #ffffff;
+  --ui-muted: #a0a0a0;
+  --ui-accent: #26b633;
+  --ui-on-accent: #121212;
+  --ui-danger: #c71f29;
+  --ui-radius: 6px;
+  --ui-gap: 16px;
+  --ui-font: 22px;
+  --ui-font-small: 18px;
+  --ui-font-title: 26px;
 
   /* Buttons. */
   --button-size: 64px;

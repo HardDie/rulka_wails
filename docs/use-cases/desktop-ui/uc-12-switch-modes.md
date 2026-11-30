@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The roulette uses another mode
-**Preconditions:** Tab 0 is open
+**Preconditions:** Home is open
 
 ## Main scenario (happy path)
 
@@ -15,12 +15,12 @@
 2. The switcher moves to the next option, wrapping around.
 3. The icon and tooltip key change to the new option.
 4. Go applies the mode and sends the state.
-5. The Save button turns red.
+5. "Unsaved changes" shows (UC-11).
 
 ## Alternative scenarios and errors
 
 * **1a. `ToggleFiltration`:** Images switch between pixelated and smooth.
-* **1b. `RegenerateButton`:** The cells refill; the mode and the Save button stay.
+* **1b. `RegenerateButton`:** The cells refill; the mode and the unsaved note stay.
 * **4a. Cell mode during a spin:** Go cancels the spin and rebuilds.
 
 ## Postconditions

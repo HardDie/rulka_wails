@@ -8,11 +8,11 @@
 
 ## Main scenario (happy path)
 
-1. The user clicks `OpenFileButton` on tab 0 or tab 1.
+1. The user clicks `OpenFileButton` on Home or Images.
 2. A file picker opens, filtered to PNG and JPG.
 3. The user picks an image.
 4. The list is replaced by that one image.
-5. The cells refill; tab 1 shows one row.
+5. The cells refill; Images shows one row.
 
 ## Alternative scenarios and errors
 

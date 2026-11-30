@@ -98,9 +98,10 @@ Switcher icons and tooltip keys follow the option; out-of-range values show opti
 
 ## Save button
 
-* `state.unsaved` (Go, ADR 012) turns the frame `#c71f29`; otherwise `#397ccd`.
+* Since P6.2 the top-right sprite button is gone. A plain `PlainSave` ("Save changes") at the bottom of the Home and Settings pages takes its place until P6.5 ([Screen frame](Screen-Frame#p62-stop-gap)).
+* `state.unsaved` (Go, ADR 012) fills it with the accent and shows "Unsaved changes".
 * A click calls `SaveConfig`; Go writes the file and clears `unsaved`.
-* Rotate and every config change light it; Regenerate and loads do not.
+* Rotate and every config change set `unsaved`; Regenerate and loads do not.
 
 ## Fidelity
 

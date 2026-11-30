@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** One image is gone from the roulette
-**Preconditions:** Tab 1 is open; the list has images
+**Preconditions:** Images is open; the list has images
 
 ## Main scenario (happy path)
 

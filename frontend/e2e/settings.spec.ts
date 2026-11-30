@@ -121,7 +121,7 @@ test.describe('customization tab vs ref-settings-customization.png', () => {
 
   test('frames, samples and screenshot', async ({page}, info) => {
     await page.goto('/')
-    await page.locator('[data-el="CustomizationTab"]').click()
+    await page.locator('[data-el="NavSettings"]').click()
     await compareShots(page, info, 'ref-settings-customization.png', {
       saveTheme: ['yellow', [1435, 85, 64, 64]],
       defaultTheme: ['yellow', [1571, 85, 64, 64]],
@@ -230,7 +230,7 @@ test.describe('settings at 1920x1080', () => {
 
   test('customization tab spec boxes', async ({page}) => {
     await page.goto('/')
-    await page.locator('[data-el="CustomizationTab"]').click()
+    await page.locator('[data-el="NavSettings"]').click()
     await check(custom(page), CUSTOM)
     await check(custom(page).locator('[data-el="SpriteElementEditor"]'), ROW)
     await check(custom(page).locator('[data-el="BACKGROUND_MUSIC"]'), SOUND_ROW)
@@ -256,15 +256,15 @@ test.describe('settings at 1920x1080', () => {
 
   test('change a value: state updates, save, value persists after reload', async ({page}) => {
     await page.goto('/')
-    const save = page.locator('[data-el="SaveButton"]')
+    const save = page.locator('[data-el="PlainSaveButton"]')
     await expect(save).not.toHaveAttribute('data-unsaved')
     const speed = input(main(page), 'RollSpeed')
 
     await speed.fill('1500')
     await expect.poll(async () => (await mockState(page)).config.moveSpeed).toBe(1500)
     await expect(save).toHaveAttribute('data-unsaved', '')
-    // HighlightedButton red frame.
-    await expect(page.locator('[data-el="SaveBorder"]')).toHaveAttribute('data-tint', /^#c71f29/i)
+    // P6.2 stop-gap: the plain Save shows the unsaved note.
+    await expect(page.locator('[data-el="PlainSaveNote"]')).toBeVisible()
 
     await save.click()
     await expect(save).not.toHaveAttribute('data-unsaved')
@@ -272,7 +272,7 @@ test.describe('settings at 1920x1080', () => {
 
     await page.reload()
     await expect(input(main(page), 'RollSpeed')).toHaveValue('1500')
-    await expect(page.locator('[data-el="SaveButton"]')).not.toHaveAttribute('data-unsaved')
+    await expect(page.locator('[data-el="PlainSaveButton"]')).not.toHaveAttribute('data-unsaved')
   })
 
   test('inputs clamp like Rulka and keep empty text while typing', async ({page}) => {
@@ -361,7 +361,7 @@ test.describe('settings at 1920x1080', () => {
     await expect.poll(() => callNames(page)).toEqual(
       expect.arrayContaining(['Spin', 'Stop', 'Regenerate', 'Rotate', 'DeleteWinner']))
     expect((await mockState(page)).config.startRotation).toBe(90)
-    await expect(page.locator('[data-el="SaveButton"]')).toHaveAttribute('data-unsaved', '')
+    await expect(page.locator('[data-el="PlainSaveButton"]')).toHaveAttribute('data-unsaved', '')
     const played = await page.evaluate(() => (window as any).__played as string[])
     expect(played.some((s) => /wrongGuess/.test(s))).toBe(true)
   })
@@ -373,7 +373,7 @@ test.describe('settings at 1920x1080', () => {
     HTMLMediaElement.prototype.play = () => Promise.resolve()
     })
     await page.goto('/')
-    await page.locator('[data-el="CustomizationTab"]').click()
+    await page.locator('[data-el="NavSettings"]').click()
     const c = custom(page)
 
     await expect(page.locator('[data-el="ArrowLeft"]')).toHaveCount(0)
@@ -429,12 +429,12 @@ test.describe('settings at 1920x1080', () => {
 
     await expect(c.locator('[data-el="SaveTheme"]')).toHaveAttribute('data-inert', '')
     await expect(c.locator('[data-el="SpriteElementEditor"] [data-el="LoadButton"]')).toHaveAttribute('data-inert', '')
-    await expect(page.locator('[data-el="SaveButton"]')).toHaveAttribute('data-unsaved', '')
+    await expect(page.locator('[data-el="PlainSaveButton"]')).toHaveAttribute('data-unsaved', '')
   })
 
   test('the lists scroll with the wheel', async ({page}) => {
     await page.goto('/')
-    await page.locator('[data-el="CustomizationTab"]').click()
+    await page.locator('[data-el="NavSettings"]').click()
     const handle = custom(page).locator('[data-el="SpritesScrollbar/Handle"]')
     const [, top] = await box(handle)
     await custom(page).locator('[data-el="ImageCustomizationPart/Viewport"]').hover()

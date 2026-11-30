@@ -14,7 +14,7 @@
 2. The page opens `/events` and gets a snapshot.
 3. The page draws the work window only.
    1. Background, green frame, cells, images, arrows.
-   2. No panel, tabs, Save button or tooltips.
+   2. No panel, nav, Save button or tooltips.
 4. The window is fitted into the source and centred.
 5. Background music starts, as in the app.
 6. The streamer clicks Roll in the app (UC-07).

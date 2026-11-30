@@ -1,45 +1,54 @@
 import {fireEvent, render} from '@testing-library/svelte'
+import {createRawSnippet} from 'svelte'
 import {describe, expect, it} from 'vitest'
 import Screen from './Screen.svelte'
+import type {PageId} from '../lib/nav'
 
 const el = (c: HTMLElement, name: string) => c.querySelector(`[data-el="${name}"]`) as HTMLElement
 
+// A page body that names the page it was rendered for.
+const panel = createRawSnippet((page: () => PageId) => ({render: () => `<p data-el="Body">${page()}</p>`}))
+
 describe('Screen', () => {
-  it('renders the frame parts', () => {
+  it('renders the work window and the panel', () => {
     const {container} = render(Screen)
-    for (const name of ['Canvas', 'WorkWindow', 'RouletterBackground', 'SaveButton', 'ControlPanel', 'Windows', 'TabController', 'TabMask']) {
+    for (const name of ['Canvas', 'WorkWindow', 'RouletterBackground', 'Panel', 'PanelNav', 'PanelPage']) {
       expect(el(container, name), name).not.toBeNull()
     }
-    expect(container.querySelectorAll('.tab')).toHaveLength(6)
+    for (const name of ['SaveButton', 'ControlPanel', 'TabController', 'PanelBorder']) {
+      expect(el(container, name), name).toBeNull()
+    }
   })
 
-  it('shows icons only on the four working tabs', () => {
+  it('has four text nav buttons, no icons', () => {
     const {container} = render(Screen)
-    const icons = [...container.querySelectorAll('.tab-icon')].map((i) => i.getAttribute('data-el'))
-    expect(icons).toEqual(['MainTab/TabIcon', 'Tab1/TabIcon', 'Tab2/TabIcon', 'CustomizationTab/TabIcon'])
+    const buttons = [...el(container, 'PanelNav').querySelectorAll('button')]
+    expect(buttons.map((b) => b.textContent)).toEqual(['Главная', 'Картинки', 'Настройки', 'OBS'])
+    expect(buttons.map((b) => b.dataset.el)).toEqual(['NavHome', 'NavImages', 'NavSettings', 'NavObs'])
+    expect(el(container, 'Panel').querySelector('img')).toBeNull()
   })
 
-  it('opens tab 0 and switches on click, ignoring empty bookmarks', async () => {
-    const {container} = render(Screen)
-    const open = () => container.querySelector('.tab.open')?.getAttribute('data-el')
-    expect(open()).toBe('MainTab')
+  it('opens Home and mounts only the open page', async () => {
+    const {container} = render(Screen, {panel})
+    const current = () => [...container.querySelectorAll('[aria-current="page"]')].map((b) => b.getAttribute('data-el'))
+    expect(current()).toEqual(['NavHome'])
+    expect(el(container, 'PanelPage').dataset.page).toBe('home')
+    expect(container.querySelectorAll('[data-el="Body"]')).toHaveLength(1)
+    expect(el(container, 'Body').textContent).toBe('home')
 
-    await fireEvent.click(el(container, 'Tab1'))
-    expect(open()).toBe('Tab1')
-
-    await fireEvent.click(el(container, 'Tab3'))
-    expect(open()).toBe('Tab1')
-
-    await fireEvent.click(el(container, 'CustomizationTab'))
-    expect(open()).toBe('CustomizationTab')
+    for (const [name, id] of [['NavImages', 'images'], ['NavSettings', 'settings'], ['NavObs', 'obs'], ['NavHome', 'home']]) {
+      await fireEvent.click(el(container, name))
+      expect(current()).toEqual([name])
+      expect(container.querySelectorAll('[data-el="Body"]')).toHaveLength(1)
+      expect(el(container, 'Body').textContent).toBe(id)
+    }
   })
 
-  it('tints the work border and leaves the bookmarks as drawn', () => {
+  it('tints the work border', () => {
     const {container} = render(Screen)
     expect(el(container, 'Border').querySelector('feColorMatrix')?.getAttribute('values')).toBe(
       '0.149 0 0 0 0 0 0.7137 0 0 0 0 0 0.2 0 0 0 0 0 1 0',
     )
-    expect(el(container, 'MainTab').querySelector('filter')).toBeNull()
   })
 
   it('scales the canvas from the window size', () => {

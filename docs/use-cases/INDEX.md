@@ -2,7 +2,7 @@
 
 | ID | Name | Module | Status | File |
 |----|------|--------|--------|------|
-| UC-01 | Switch control panel tab | `frontend/src/components` | Implemented | [uc-01-switch-panel-tab.md](desktop-ui/uc-01-switch-panel-tab.md) |
+| UC-01 | Switch panel page | `frontend/src/components/Screen.svelte` | Implemented | [uc-01-switch-panel-tab.md](desktop-ui/uc-01-switch-panel-tab.md) |
 | UC-02 | Hear background music | `frontend/src/lib/sound.ts` | Implemented | [uc-02-background-music.md](desktop-ui/uc-02-background-music.md) |
 | UC-03 | Load a folder of images | `frontend/src/components/ContentPanel.svelte` | Implemented | [uc-03-load-folder.md](desktop-ui/uc-03-load-folder.md) |
 | UC-04 | Load a single image | `frontend/src/components/ContentPanel.svelte` | Implemented | [uc-04-load-image.md](desktop-ui/uc-04-load-image.md) |
@@ -12,7 +12,7 @@
 | UC-08 | Stop the roulette early | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-08-stop.md](desktop-ui/uc-08-stop.md) |
 | UC-09 | Rotate the roulette | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-09-rotate.md](desktop-ui/uc-09-rotate.md) |
 | UC-10 | Change a setting | `frontend/src/lib/settings.ts` | Implemented | [uc-10-change-setting.md](desktop-ui/uc-10-change-setting.md) |
-| UC-11 | Save settings | `frontend/src/components/Screen.svelte` | Implemented | [uc-11-save-settings.md](desktop-ui/uc-11-save-settings.md) |
+| UC-11 | Save settings | `frontend/src/components/PlainSave.svelte` | Implemented | [uc-11-save-settings.md](desktop-ui/uc-11-save-settings.md) |
 | UC-12 | Switch cell, random and fill modes | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-12-switch-modes.md](desktop-ui/uc-12-switch-modes.md) |
 | UC-13 | Delete the winner | `frontend/src/components/MainWindow.svelte` | Implemented | [uc-13-delete-winner.md](desktop-ui/uc-13-delete-winner.md) |
 | UC-14 | Open a covered cell | `frontend/src/components/RouletteStrip.svelte` | Implemented | [uc-14-toggle-cover.md](desktop-ui/uc-14-toggle-cover.md) |

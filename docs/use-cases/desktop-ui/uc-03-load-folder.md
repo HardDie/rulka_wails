@@ -9,15 +9,15 @@
 ## Main scenario (happy path)
 
 1. The user clicks the folder button.
-   1. Tab 0: `OpenFolderButton`.
-   2. Tab 1: the second top button (`SaveFileButton` in Rulka).
+   1. Home: `OpenFolderButton`.
+   2. Images: the second top button (`SaveFileButton` in Rulka).
 2. A folder picker opens in the last folder.
 3. The user picks a folder.
 4. The list is replaced by the folder's images.
    1. PNG first, then JPG, subfolders included.
    2. The cursor shows "progress" while they load.
 5. The cells refill from the new list.
-6. On tab 1 the list shows one row per image.
+6. On Images the list shows one row per image.
    1. Number, name, thumbnail, remove button.
    2. A long list opens at its middle, as in Rulka.
 

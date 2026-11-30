@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The UI text is in English or Russian
-**Preconditions:** Tab 5 (customization) is open
+**Preconditions:** Settings is open
 
 ## Main scenario (happy path)
 
@@ -24,4 +24,4 @@
 ## Postconditions
 
 * `global.json` holds the language as Rulka's `currentLanguage` (0 EN, 1 RU).
-* The Save button is not lit; module settings are unchanged.
+* "Unsaved changes" does not show; module settings are unchanged.
