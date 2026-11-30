@@ -8,7 +8,7 @@
   import {content, language, roulette, timer, watchState, type State} from './lib/backend'
   import {language as currentLanguage} from './lib/i18n'
   import {Animator, type Frame} from './lib/animator'
-  import {Preview, Sound, spinSounds, webAudio, type SoundId} from './lib/sound'
+  import {defaultAudio, Preview, Sound, spinSounds, type SoundId} from './lib/sound'
   import {spriteColors} from './lib/strip'
   import {TimerSounds} from './lib/timer'
   import {DEFAULT_THEME} from './lib/theme'
@@ -28,7 +28,7 @@
   }
 
   $effect(() => {
-    sound = new Sound(webAudio)
+    sound = new Sound(defaultAudio())
     preview = new Preview(sound, (ids) => (playing = ids))
     const anim = new Animator(spinSounds(sound, (f) => (frame = f)))
     const timerSounds = new TimerSounds()

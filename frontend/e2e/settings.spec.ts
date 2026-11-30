@@ -264,7 +264,7 @@ test.describe('settings at 1920x1080', () => {
     await expect.poll(async () => (await mockState(page)).config.moveSpeed).toBe(1500)
     await expect(save).toHaveAttribute('data-unsaved', '')
     // HighlightedButton red frame.
-    await expect(page.locator('[data-el="SaveBorder"] feColorMatrix')).toHaveAttribute('values', /^0\.7804 0 0/)
+    await expect(page.locator('[data-el="SaveBorder"]')).toHaveAttribute('data-tint', /^#c71f29/i)
 
     await save.click()
     await expect(save).not.toHaveAttribute('data-unsaved')
@@ -345,7 +345,9 @@ test.describe('settings at 1920x1080', () => {
     await page.addInitScript(() => {
       const w = window as any
       w.__played = []
-      HTMLMediaElement.prototype.play = function () {
+      // Fall back to <audio> elements so the spy sees every clip.
+    delete (window as any).AudioContext
+    HTMLMediaElement.prototype.play = function () {
         w.__played.push(this.src)
         return Promise.resolve()
       }
@@ -366,7 +368,9 @@ test.describe('settings at 1920x1080', () => {
 
   test('customization edits arrows, geometry, padding, colors and volumes', async ({page}) => {
     await page.addInitScript(() => {
-      HTMLMediaElement.prototype.play = () => Promise.resolve()
+      // Fall back to <audio> elements so the spy sees every clip.
+    delete (window as any).AudioContext
+    HTMLMediaElement.prototype.play = () => Promise.resolve()
     })
     await page.goto('/')
     await page.locator('[data-el="CustomizationTab"]').click()
@@ -401,7 +405,11 @@ test.describe('settings at 1920x1080', () => {
       return [s.outerColor.r, s.outerColor.g, s.outerColor.b]
     }).toEqual([1, 0, 0])
     // The work window frame follows the theme color.
-    await expect(page.locator('[data-el="View"] > [data-el="Border"] feColorMatrix')).toHaveAttribute('values', /^1 0 0 0 0 0 0 0 0 0/)
+    await expect(page.locator('[data-el="View"] > [data-el="Border"]')).toHaveAttribute('data-tint', /^#ff0000/i)
+    // The tint is baked into the sprite once; no filter is left to re-run.
+    const border = page.locator('[data-el="View"] > [data-el="Border"]')
+    await expect.poll(() => border.evaluate((e) => getComputedStyle(e).borderImageSource)).toMatch(/^url\("data:image\/png/)
+    await expect(border).not.toHaveCSS('filter', /url/)
 
     const slider = c.locator('[data-el="ROLL_WINNER"] [data-el="VolumeSlider"]')
     const [x, y, w, h] = await box(slider)

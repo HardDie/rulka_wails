@@ -30,7 +30,7 @@
 
 * Local frame: a box of the work window's own size (`state.field` plus `config.fieldSize`), centred in the parent and turned by `rotate(−startRotation)`. Unity's +90° is counter-clockwise; CSS turns clockwise.
 * `CellsContainer` sits in that frame at the `fieldSize` insets, with `overflow: hidden` (Rulka's mask).
-* Cells: `stripCells(state, offset)` takes `strip.cells`, puts cell `first + k` at `cellY(layout, i, offset)` (from `spin.ts`), and drops cells outside the field.
+* Cells: `visibleRange(state, offset)` gives the strip indexes inside the field; `cellsInRange` places them at `cellY(layout, i, 0)` (from `spin.ts`) inside a `track` div, and the track moves by `translate3d(0, −offset, 0)`. A frame then only shifts one GPU layer; the cell nodes change only when a cell enters or leaves the field. Moving each cell by `top` repainted every tinted border (SVG filter) and every downscaled image per frame, which stuttered in WebKit. `stripCells(state, offset)` gives the same cells with boxes at `offset`, for tests and other callers.
 * Each cell has a `view` that turns back by `+startRotation`, with width and height swapped sideways. So images stay upright, as `RouletteCell.RotateContent` does.
 * In the view: `CellBackground` (inner color, inset 7.3 px), `CellBorder` (`commonBorder` 9-slice tinted with the outer color), the image.
 * Image: an `<img src="/img/{id}">` placed by `placeImage`:

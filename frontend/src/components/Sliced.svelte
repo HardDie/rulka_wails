@@ -3,6 +3,7 @@
 <script lang="ts">
   import {borderWidthCss, sliceCss, type SlicedSprite} from '../lib/sprites'
   import {isWhite, tintMatrix} from '../lib/tint'
+  import {useTinted} from '../lib/tinted.svelte'
 
   interface Props {
     sprite: SlicedSprite
@@ -15,18 +16,22 @@
   let {sprite, tint = '#ffffff', inset = '0', el}: Props = $props()
   const id = $props.id()
   let plain = $derived(isWhite(tint))
+  // The tint baked into the sprite once; the filter only until it is ready.
+  const bake = useTinted(() => ({src: sprite.src, tint}))
+  let useFilter = $derived(!plain && !bake.url)
 </script>
 
 <div
   class="sliced"
   data-el={el}
+  data-tint={tint}
   style:inset={inset}
-  style:border-image-source="url({sprite.src})"
+  style:border-image-source="url({bake.url ?? sprite.src})"
   style:border-image-slice="{sliceCss(sprite.slice)} fill"
   style:border-width={borderWidthCss(sprite.slice)}
-  style:filter={plain ? null : `url(#tint-${id})`}
+  style:filter={useFilter ? `url(#tint-${id})` : null}
 >
-  {#if !plain}
+  {#if useFilter}
     <svg aria-hidden="true">
       <filter id="tint-{id}" color-interpolation-filters="sRGB">
         <feColorMatrix type="matrix" values={tintMatrix(tint)} />

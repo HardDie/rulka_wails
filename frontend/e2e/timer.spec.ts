@@ -17,6 +17,8 @@ async function open(page: Page) {
   await page.addInitScript(() => {
     const w = window as any
     w.__played = []
+    // Fall back to <audio> elements so the spy sees every clip.
+    delete (window as any).AudioContext
     HTMLMediaElement.prototype.play = function () {
       w.__played.push(this.src)
       return Promise.resolve()

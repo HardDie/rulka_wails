@@ -67,6 +67,13 @@ Use options 1 and 5.
    2. `GET /img/{id}` serves the file of entry `id`.
    3. `Service.Entry(id)` is the lookup.
    4. Unknown IDs, other paths and non-files give 404.
+   5. `wails dev`: a Vite plugin answers `/img/` with 404.
+      1. Else Vite's SPA fallback sends `index.html` to `<img>`.
+      2. Wails then asks the Go `Handler`.
+   6. Images over 1600 px are sent scaled down, as Rulka shows them.
+      1. Full-size photos stalled the spin in WebKit (decode on scroll-in).
+      2. Scaled bytes stay in a 256 MB LRU, keyed by path, size and mtime.
+      3. JPEG stays JPEG; anything else becomes PNG, alpha kept.
 6. Frontend names.
    1. `frontend/src/lib/backend.ts` repeats the event name; `model.ts` the prefix.
    2. A Go test checks they match.
@@ -84,8 +91,8 @@ Use options 1 and 5.
 
 ### Negative and risks
 
-1. Images are served at full size; Rulka scales them to 1600 px.
-   1. The view scales them with CSS.
+1. Images over 1600 px are scaled in Go on first request.
+   1. Costs CPU once per image; the LRU keeps the result.
 2. Rulka empties the list view before the dialog opens.
    1. The port keeps it until the dialog is cancelled.
    2. The dialog is modal, so the difference is hardly visible.

@@ -5,7 +5,7 @@
 // reference px, CSS-like (origin top-left, y down). At 90° and 270° it is
 // the work window with width and height swapped (Mechanics §8).
 // Cell positions come from spin.ts (y up, 0 = field centre line).
-import {cellY} from './spin'
+import {cellY, step, top} from './spin'
 import type {Config, Entry, State} from './model'
 import {DEFAULT_THEME, type BorderColors} from './theme'
 
@@ -125,19 +125,42 @@ export function entries(st: State): Map<number, Entry> {
   return m
 }
 
-// The cells inside the field at `offset` (others are under the mask).
+// Strip indexes [first, last] of the cells inside the field at `offset`
+// (others are under the mask); first > last when none is inside.
+// Only these numbers change while the strip moves, so the drawn cell set
+// changes only when a cell enters or leaves the field.
+export function visibleRange(st: State, offset: number): [number, number] {
+  const l = st.layout
+  const lim = st.field.h / 2 + cellSize(st.config).h / 2
+  const s = step(l)
+  const c = top(l) + offset
+  // |c − i·s| < lim, widened by one and checked exactly below.
+  let first = Math.max(st.strip.first, Math.ceil((c - lim) / s) - 1)
+  let last = Math.min(st.strip.first + st.strip.cells.length - 1, Math.floor((c + lim) / s) + 1)
+  while (first <= last && Math.abs(cellY(l, first, offset)) >= lim) first++
+  while (last >= first && Math.abs(cellY(l, last, offset)) >= lim) last--
+  return [first, last]
+}
+
+// Cells first..last with boxes at `offset`. The strip component places
+// them at offset 0 and moves the whole track, so a frame repaints nothing.
 // `covers` holds cover slides by cell index (the animator's); a missing
 // cell's cover is at rest: slid away when the cell is open.
-export function stripCells(st: State, offset: number, covers?: Map<number, number>): CellView[] {
+export function cellsInRange(
+  st: State,
+  first: number,
+  last: number,
+  offset = 0,
+  covers?: Map<number, number>,
+): CellView[] {
   const l = st.layout
   const cell = cellSize(st.config)
   const lookup = entries(st)
   const mode = st.config.cellMode
   const out: CellView[] = []
-  st.strip.cells.forEach((c, k) => {
-    const index = st.strip.first + k
+  for (let index = first; index <= last; index++) {
+    const c = st.strip.cells[index - st.strip.first]
     const y = cellY(l, index, offset)
-    if (Math.abs(y) >= st.field.h / 2 + cell.h / 2) return
     const cover = mode === CellMode.Closed ? (covers?.get(index) ?? (c.open ? 1 : 0)) : 1
     out.push({
       index,
@@ -148,8 +171,14 @@ export function stripCells(st: State, offset: number, covers?: Map<number, numbe
       covered: cover < 1,
       cover,
     })
-  })
+  }
   return out
+}
+
+// The cells inside the field at `offset`, with boxes at that offset.
+export function stripCells(st: State, offset: number, covers?: Map<number, number>): CellView[] {
+  const [first, last] = visibleRange(st, offset)
+  return cellsInRange(st, first, last, offset, covers)
 }
 
 // One arrow in the local frame.

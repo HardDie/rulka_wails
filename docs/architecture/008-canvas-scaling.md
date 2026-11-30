@@ -49,9 +49,11 @@ Use option 1.
    3. Stretched anchors stay stretched; centred ones stay centred.
 3. 9-slice sprites use `border-image` with the slice in px.
    1. One sprite px is one reference px.
-4. Tints use an inline SVG `feColorMatrix` filter.
-   1. `color-interpolation-filters="sRGB"`, a plain multiply.
-   2. White tint draws no filter.
+4. Tints are baked once per sprite and color into a canvas image.
+   1. A plain 8-bit multiply, as `feColorMatrix` in sRGB does.
+   2. White tint draws the sprite as is.
+   3. An SVG `feColorMatrix` filter draws until the bake is ready.
+   4. Filters alone re-ran on each repaint in WebKit and stalled the spin.
 
 ## Consequences
 

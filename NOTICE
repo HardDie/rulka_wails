@@ -39,9 +39,10 @@ github.com/samber/lo                      v1.49.1                              M
 github.com/tkrajina/go-reflector          v0.5.8                               Apache-2.0
 github.com/wailsapp/go-webview2           v1.0.22                              MIT
 github.com/wailsapp/wails/v2              v2.17.1                              MIT
+golang.org/x/image                        v0.48.0                              BSD-3-Clause
 golang.org/x/net                          v0.60.0                              BSD-3-Clause
-golang.org/x/sys                          v0.48.0                              BSD-3-Clause
-golang.org/x/text                         v0.42.0                              BSD-3-Clause
+golang.org/x/sys                          v0.50.0                              BSD-3-Clause
+golang.org/x/text                         v0.44.0                              BSD-3-Clause
 
 The set covers the darwin, linux and windows desktop builds.
 The Go standard library is BSD-3-Clause.

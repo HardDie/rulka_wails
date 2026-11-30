@@ -7,7 +7,7 @@
 | File | Role |
 |------|------|
 | `frontend/src/lib/animator.ts` | `Animator`: frame loop, ticks, winner event, arrow swing, cover slides |
-| `frontend/src/lib/sound.ts` | `Sound` over an `AudioBackend`; `webAudio`; `spinSounds` glue |
+| `frontend/src/lib/sound.ts` | `Sound` over an `AudioBackend`; `defaultAudio` (Web Audio, clips decoded once; `webAudio` `<audio>` fallback); `spinSounds` glue |
 | `frontend/src/App.svelte` | Wires `watchState` → `Animator` → `RouletteStrip`, and `Sound` |
 | `frontend/test/time.ts` | `FakeTime`: fake clock and frame scheduler for Vitest |
 | `frontend/e2e/spin.spec.ts` | Playwright: mocked plan on Playwright's fake clock, screenshots |
@@ -15,7 +15,7 @@
 ## API
 
 ```ts
-const sound = new Sound(webAudio)               // or a recording backend in tests
+const sound = new Sound(defaultAudio())              // or a recording backend in tests
 const anim = new Animator(spinSounds(sound, (f) => (frame = f)), clock?, frames?)
 sound.startMusic()
 watchState((st) => { sound.setConfig(st.config); anim.update(st) })

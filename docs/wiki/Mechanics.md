@@ -234,7 +234,7 @@ Port (`internal/content`):
 
 * Same filter, PNG-then-JPG order and recursion; extensions match case-insensitively (as on Windows). Inside each group the walk is lexical, so the order is the same on every OS instead of "as the OS returns them".
 * "Fails to decode" is checked by reading the image header (`image.DecodeConfig`, format sniffed from the bytes). Skipped files are returned to the caller for the log.
-* `Item.Width`/`Height` are the size after the 1600 px cap (same float math and floor as `TextureToTexture2D`). The pixels themselves are not resized in Go.
+* `Item.Width`/`Height` are the size after the 1600 px cap (same float math and floor as `TextureToTexture2D`). The image handler (`internal/media`) sends the pixels scaled to that size too, so the webview never decodes more than Rulka keeps.
 * Unlike Rulka, the last loaded folder is remembered for the pickers, in `content.json` (ADR 004).
 * The ignore of a second load lives in `internal/roulette`: `LoadFolder`/`LoadFile` return `ErrBusy` while a load runs. Cancelling a picker is `Service.Clear()`, called by the bindings.
 

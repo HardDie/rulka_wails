@@ -1,4 +1,5 @@
 import {describe, expect, it} from 'vitest'
+import {cellY} from './spin'
 import {
   arrows,
   arrowTransform,
@@ -13,6 +14,8 @@ import {
   sideways,
   spriteColors,
   stripCells,
+  visibleRange,
+  cellsInRange,
   stripColors,
   viewSize,
   workSize,
@@ -71,6 +74,41 @@ describe('image fit (internal/fit)', () => {
   it('draws nothing for an empty image or box', () => {
     expect(placeImage(box, {w: 0, h: 10}, ImageFill.Full)).toBeNull()
     expect(placeImage({x: 0, y: 0, w: 0, h: 5}, {w: 10, h: 10}, ImageFill.Full)).toBeNull()
+  })
+})
+
+describe('visibleRange', () => {
+  it('matches a brute-force cull at many offsets', () => {
+    const st = refState()
+    st.strip.cells = Array.from({length: 60}, (_, k) => st.strip.cells[k % st.strip.cells.length])
+    const l = st.layout
+    const lim = st.field.h / 2 + cellSize(st.config).h / 2
+    for (let off = -50; off < 206 * 50; off += 37.3) {
+      const want = st.strip.cells
+        .map((_, k) => k)
+        .filter((k) => Math.abs(cellY(l, k, off)) < lim)
+      const [a, b] = visibleRange(st, off)
+      expect(Array.from({length: Math.max(0, b - a + 1)}, (_, i) => a + i)).toEqual(want)
+    }
+  })
+
+  it('stays the same while the strip moves less than a cell', () => {
+    const st = refState()
+    expect(visibleRange(st, 30)).toEqual(visibleRange(st, 90))
+  })
+
+  it('is empty past the strip', () => {
+    const [a, b] = visibleRange(refState(), 1e6)
+    expect(a > b).toBe(true)
+  })
+})
+
+describe('cellsInRange', () => {
+  it('gives boxes at offset 0 that the track shifts by −offset', () => {
+    const st = refState()
+    const at0 = cellsInRange(st, 1, 4)
+    const moved = stripCells(st, 103).filter((c) => c.index >= 1 && c.index <= 4)
+    expect(moved.map((c) => c.rect.y)).toEqual(at0.map((c) => c.rect.y - 103))
   })
 })
 

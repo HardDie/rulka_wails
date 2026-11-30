@@ -43,7 +43,20 @@ describe('RouletteStrip', () => {
     await rerender({state: st, offset: 103})
     const cells = all(container, 'ImageCell')
     expect(cells.map((c) => c.dataset.cell)).toEqual(['0', '1', '2', '3', '4', '5'])
-    expect(cells[0].style.top).toBe('-103px')
+    // Cells keep their offset-0 boxes; the track moves them all.
+    expect(cells[0].style.top).toBe('0px')
+    const track = container.querySelector<HTMLElement>('.track')!
+    expect(track.style.transform).toBe('translate3d(0px, -103px, 0px)')
+  })
+
+  it('keeps the same cell nodes while the strip moves within a cell', async () => {
+    const st = refState()
+    const {container, rerender} = render(RouletteStrip, {state: st, offset: 30})
+    const before = all(container, 'ImageCell')
+    await rerender({state: st, offset: 90})
+    const after = all(container, 'ImageCell')
+    expect(after).toHaveLength(before.length)
+    after.forEach((n, i) => expect(n).toBe(before[i]))
   })
 
   it('draws empty cells without images', () => {

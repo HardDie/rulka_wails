@@ -9,7 +9,7 @@ The empty module screen in Svelte (P3.1): work window, save button, control pane
 | `frontend/src/styles/tokens.css` | Fonts (`@font-face` for Wine Tahoma), page colors, frame sizes in reference px (the cell field comes from the state) |
 | `frontend/src/lib/scaler.ts` | Unity Canvas Scaler rule: window size → scale and canvas size |
 | `frontend/src/lib/sprites.ts` | 9-slice sprites and their borders (Unity l b r t → CSS t r b l) |
-| `frontend/src/lib/tint.ts` | `Image.color` multiply as an `feColorMatrix` |
+| `frontend/src/lib/tint.ts` | `Image.color` multiply: baked once into a canvas image (`tinted`), `feColorMatrix` filter until then |
 | `frontend/src/lib/theme.ts` | Default theme tints and the fixed colors (panel, save button; `saveBorder(unsaved)`) |
 | `frontend/src/lib/tabs.ts` | The six tabs, their icons and windows, click rule |
 | `frontend/src/components/Sliced.svelte` | A sliced Unity Image filling its parent |

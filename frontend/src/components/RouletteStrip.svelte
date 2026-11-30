@@ -20,7 +20,8 @@
     fieldRect,
     placeImage,
     rotation,
-    stripCells,
+    cellsInRange,
+    visibleRange,
     stripColors,
     viewSize,
     workSize,
@@ -28,6 +29,7 @@
     CellMode,
   } from '../lib/strip'
   import {isWhite, tintMatrix} from '../lib/tint'
+  import {useTinted} from '../lib/tinted.svelte'
   import arrowLeft from '../assets/sprites/arrowLeft.png'
   import arrowRight from '../assets/sprites/arrowNew.png'
 
@@ -52,7 +54,13 @@
   let field = $derived(fieldRect(st.field, cfg.fieldSize))
   let view = $derived(viewSize(cellSize(cfg), rot))
   let box = $derived(contentBox(view, cfg.imageParameters.padding))
-  let cells = $derived(stripCells(st, offset, covers))
+  // Cells sit at offset 0 inside one track that the offset moves by
+  // transform: a frame only shifts a composited layer. The cell set is
+  // rebuilt only when a cell enters or leaves the field.
+  let range = $derived(visibleRange(st, offset))
+  let first = $derived(range[0])
+  let last = $derived(range[1])
+  let cells = $derived(cellsInRange(st, first, last, 0, covers))
   let colors = $derived(stripColors(cfg))
   let arrowList = $derived(arrows(cfg, field))
   let smooth = $derived(cfg.imageParameters.filtation)
@@ -61,6 +69,14 @@
   const SRC = {left: arrowLeft, right: arrowRight}
   const EL = {left: 'ArrowLeft', right: 'ArrowRight'}
   let tint = $derived({left: colors.arrowLeft, right: colors.arrowRight})
+  // Tints baked into the arrow sprites; the filter only until they are ready.
+  const bakeLeft = useTinted(() => ({src: SRC.left, tint: tint.left}))
+  const bakeRight = useTinted(() => ({src: SRC.right, tint: tint.right}))
+  let arrowSrc = $derived({left: bakeLeft.url ?? SRC.left, right: bakeRight.url ?? SRC.right})
+  let arrowFilter = $derived({
+    left: !isWhite(tint.left) && !bakeLeft.url,
+    right: !isWhite(tint.right) && !bakeRight.url,
+  })
 </script>
 
 <div
@@ -80,6 +96,7 @@
     style:width="{field.w}px"
     style:height="{field.h}px"
   >
+    <div class="track" style:transform="translate3d(0, {-offset}px, 0)">
     {#each cells as c (c.index)}
       {@const look = c.odd ? colors.cellOdd : colors.cellEven}
       {@const place = c.entry ? placeImage(box, {w: c.entry.width, h: c.entry.height}, cfg.imageParameters.imageFill) : null}
@@ -114,6 +131,7 @@
               src={imageUrl(c.entry.id)}
               alt={c.entry.name}
               draggable="false"
+              decoding="async"
               style:left="{place.rect.x}px"
               style:top="{place.rect.y}px"
               style:width="{place.rect.w}px"
@@ -151,13 +169,14 @@
         {/if}
       </div>
     {/each}
+    </div>
   </div>
 
   {#each arrowList as a (a.side)}
     <img
       class="arrow"
       data-el={EL[a.side]}
-      src={SRC[a.side]}
+      src={arrowSrc[a.side]}
       alt=""
       draggable="false"
       style:left="{a.rect.x}px"
@@ -166,9 +185,9 @@
       style:height="{a.rect.h}px"
       style:transform-origin="{a.pivot}px 50%"
       style:transform={arrowTransform(a, swing)}
-      style:filter={isWhite(tint[a.side]) ? null : `url(#arrow-${a.side}-${id})`}
+      style:filter={arrowFilter[a.side] ? `url(#arrow-${a.side}-${id})` : null}
     />
-    {#if !isWhite(tint[a.side])}
+    {#if arrowFilter[a.side]}
       <svg class="defs" aria-hidden="true">
         <filter id="arrow-{a.side}-{id}" color-interpolation-filters="sRGB">
           <feColorMatrix type="matrix" values={tintMatrix(tint[a.side])} />
@@ -190,6 +209,13 @@
   .field {
     position: absolute;
     overflow: hidden;
+  }
+
+  /* Moves all cells at once; its own GPU layer. */
+  .track {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
   }
 
   .cell {

@@ -52,9 +52,11 @@ Use option 1.
    2. Cover slide: 1 s for a full slide; a reverse starts from where it is.
 4. `RouletteStrip` takes optional `swing` and `covers` props.
 5. `frontend/src/lib/sound.ts`: class `Sound` over an `AudioBackend`.
-   1. `webAudio`: one `HTMLAudioElement` per play.
+   1. `defaultAudio`: Web Audio, each clip decoded once.
    2. Clips by Rulka sound ID; volumes from `config.customSounds`.
    3. `spinSounds(sound, frame)` maps animator events to sounds.
+   4. `webAudio` (one `<audio>` per play) only without Web Audio.
+      1. One element per arrow tick stalled frames in WebKit.
 6. Clock: `now()` in ms on the `startedAt` scale.
    1. App: `Date.now()`, the same machine clock as Go.
    2. OBS (P4): pass a clock corrected by the skew, e.g. from `state.at`.

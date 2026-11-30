@@ -6,6 +6,7 @@
 package media
 
 import (
+	"bytes"
 	"net/http"
 	"os"
 	"strconv"
@@ -21,7 +22,12 @@ type Lookup func(id int) (path string, ok bool)
 func URL(id int) string { return Prefix + strconv.Itoa(id) }
 
 // Handler serves GET Prefix{id}. Unknown IDs and other paths are 404.
+// Images over content.MaxSide are sent scaled down, as Rulka shows them.
 func Handler(lookup Lookup) http.Handler {
+	return handler(lookup, newScaler(CacheBytes))
+}
+
+func handler(lookup Lookup, sc *scaler) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET "+Prefix+"{id}", func(w http.ResponseWriter, r *http.Request) {
 		id, err := strconv.Atoi(r.PathValue("id"))
@@ -34,13 +40,14 @@ func Handler(lookup Lookup) http.Handler {
 			http.NotFound(w, r)
 			return
 		}
-		serveFile(w, r, path)
+		serveFile(w, r, path, sc)
 	})
 	return mux
 }
 
-// serveFile sends a regular file; the type comes from its extension.
-func serveFile(w http.ResponseWriter, r *http.Request, path string) {
+// serveFile sends a regular file, capped by sc; the type comes from its
+// extension.
+func serveFile(w http.ResponseWriter, r *http.Request, path string, sc *scaler) {
 	f, err := os.Open(path)
 	if err != nil {
 		http.NotFound(w, r)
@@ -53,5 +60,13 @@ func serveFile(w http.ResponseWriter, r *http.Request, path string) {
 		return
 	}
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if v, ok := sc.get(f, fi); ok {
+		http.ServeContent(w, r, v.name, v.mod, bytes.NewReader(v.body))
+		return
+	}
+	if _, err := f.Seek(0, 0); err != nil {
+		http.NotFound(w, r)
+		return
+	}
 	http.ServeContent(w, r, fi.Name(), fi.ModTime(), f)
 }

@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {COMMON_CLIPS, DEFAULT_CLIPS, Preview, Sound, SoundId, spinSounds, webAudio, type AudioBackend, type Voice} from './sound'
+import {bufferAudio, defaultAudio, type AudioCtx, COMMON_CLIPS, DEFAULT_CLIPS, Preview, Sound, SoundId, spinSounds, webAudio, type AudioBackend, type Voice} from './sound'
 import {Animator} from './animator'
 import {initialTouched, touched, type Plan} from './spin'
 import {planMax, refState, spinState} from '../../test/states'
@@ -210,6 +210,131 @@ describe('webAudio', () => {
     expect(ended).toHaveBeenCalledTimes(1)
     v.resume()
     await Promise.resolve()
+  })
+})
+
+// A fake AudioContext: sources record start/stop; time is set by the test.
+function fakeCtx(state = 'running') {
+  const sources: {offset: number; loop: boolean; stopped: boolean; node: AudioBufferSourceNode}[] = []
+  const ctx = {
+    currentTime: 0,
+    state,
+    destination: {} as AudioNode,
+    resume: vi.fn(async () => {}),
+    decodeAudioData: vi.fn(async () => ({duration: 2}) as AudioBuffer),
+    createGain: () => ({gain: {value: 1}, connect() {}, disconnect: vi.fn()}) as unknown as GainNode,
+    createBufferSource: () => {
+      const rec = {offset: -1, loop: false, stopped: false, node: null as unknown as AudioBufferSourceNode}
+      const node = {
+        buffer: null,
+        loop: false,
+        onended: null as null | (() => void),
+        connect() {},
+        start: (_: number, off: number) => ((rec.offset = off), (rec.loop = node.loop)),
+        stop: () => (rec.stopped = true),
+      }
+      rec.node = node as unknown as AudioBufferSourceNode
+      sources.push(rec)
+      return rec.node
+    },
+  }
+  return {ctx: ctx as AudioCtx & {currentTime: number; state: string}, sources}
+}
+
+describe('bufferAudio', () => {
+  it('decodes a clip once and plays every request from the buffer', async () => {
+    const {ctx, sources} = fakeCtx()
+    const load = vi.fn(async () => new ArrayBuffer(1))
+    const b = bufferAudio(ctx, load)
+    expect(await b.play('/tick.mp3', 0.5, false).started).toBe(true)
+    expect(await b.play('/tick.mp3', 0.5, false).started).toBe(true)
+    expect(load).toHaveBeenCalledTimes(1)
+    expect(ctx.decodeAudioData).toHaveBeenCalledTimes(1)
+    expect(sources.map((s) => s.offset)).toEqual([0, 0])
+  })
+
+  it('reports the natural end once, also to late listeners', async () => {
+    const {ctx, sources} = fakeCtx()
+    const v = bufferAudio(ctx, async () => new ArrayBuffer(1)).play('/a.mp3', 1, false)
+    await v.started
+    const ended = vi.fn()
+    v.onEnd(ended)
+    sources[0].node.onended!(new Event('ended'))
+    v.stop()
+    expect(ended).toHaveBeenCalledTimes(1)
+    const late = vi.fn()
+    v.onEnd(late)
+    expect(late).toHaveBeenCalledTimes(1)
+  })
+
+  it('pauses at the clip position and resumes from it', async () => {
+    const {ctx, sources} = fakeCtx()
+    const v = bufferAudio(ctx, async () => new ArrayBuffer(1)).play('/music.mp3', 1, true)
+    await v.started
+    expect(sources[0].loop).toBe(true)
+    ctx.currentTime = 5 // 2.5 loops of a 2 s clip
+    v.pause()
+    v.pause()
+    expect(sources[0].stopped).toBe(true)
+    ctx.currentTime = 9
+    v.resume()
+    v.resume()
+    expect(sources).toHaveLength(2)
+    expect(sources[1].offset).toBe(1)
+    const ended = vi.fn()
+    v.onEnd(ended)
+    sources[0].node.onended?.(new Event('ended'))
+    expect(ended).not.toHaveBeenCalled()
+  })
+
+  it('does not start a clip paused before it was decoded', async () => {
+    const {ctx, sources} = fakeCtx()
+    const v = bufferAudio(ctx, async () => new ArrayBuffer(1)).play('/a.mp3', 1, false)
+    v.pause()
+    expect(await v.started).toBe(true)
+    expect(sources).toHaveLength(0)
+    v.resume()
+    expect(sources[0].offset).toBe(0)
+  })
+
+  it('ends a clip stopped before it was decoded', async () => {
+    const {ctx, sources} = fakeCtx()
+    const v = bufferAudio(ctx, async () => new ArrayBuffer(1)).play('/a.mp3', 1, false)
+    v.stop()
+    expect(await v.started).toBe(false)
+    expect(sources).toHaveLength(0)
+  })
+
+  it('reports a blocked context (autoplay) and a broken clip as not started', async () => {
+    const blocked = fakeCtx('suspended')
+    const v = bufferAudio(blocked.ctx, async () => new ArrayBuffer(1)).play('/a.mp3', 1, false)
+    const ended = vi.fn()
+    v.onEnd(ended)
+    expect(await v.started).toBe(false)
+    expect(blocked.ctx.resume).toHaveBeenCalled()
+    expect(ended).toHaveBeenCalledTimes(1)
+
+    const {ctx} = fakeCtx()
+    const load = vi.fn(async () => Promise.reject(new Error('404')))
+    const b = bufferAudio(ctx, load)
+    expect(await b.play('/missing.mp3', 1, false).started).toBe(false)
+    expect(await b.play('/missing.mp3', 1, false).started).toBe(false)
+    expect(load).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('defaultAudio', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('uses <audio> elements without Web Audio (jsdom)', () => {
+    expect(defaultAudio()).toBe(webAudio)
+  })
+
+  it('uses Web Audio when the browser has it', () => {
+    vi.stubGlobal('AudioContext', function () {
+      return fakeCtx().ctx
+    })
+    expect(defaultAudio()).not.toBe(webAudio)
   })
 })
 

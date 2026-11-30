@@ -85,6 +85,113 @@ export const webAudio: AudioBackend = {
   },
 }
 
+// The part of AudioContext the buffer backend uses (a fake in tests).
+export interface AudioCtx {
+  readonly currentTime: number
+  readonly state: string
+  readonly destination: AudioNode
+  resume(): Promise<void>
+  decodeAudioData(data: ArrayBuffer): Promise<AudioBuffer>
+  createBufferSource(): AudioBufferSourceNode
+  createGain(): GainNode
+}
+
+/**
+ * Web Audio backend: each clip is fetched and decoded once, then every play
+ * is a cheap AudioBufferSourceNode. One <audio> element per arrow tick made
+ * WebKit (the macOS window) set up a media player several times a second,
+ * which stalled frames mid-spin.
+ * Pause keeps the clip position; resume starts a new source from it.
+ */
+export function bufferAudio(
+  ctx: AudioCtx = new AudioContext(),
+  load: (src: string) => Promise<ArrayBuffer> = (src) => fetch(src).then((r) => r.arrayBuffer()),
+): AudioBackend {
+  const buffers = new Map<string, Promise<AudioBuffer>>()
+  const buffer = (src: string) => {
+    let b = buffers.get(src)
+    if (!b) {
+      b = load(src).then((d) => ctx.decodeAudioData(d))
+      buffers.set(src, b)
+      b.catch(() => buffers.delete(src))
+    }
+    return b
+  }
+  return {
+    play(src, volume, loop) {
+      const gain = ctx.createGain()
+      gain.gain.value = volume
+      gain.connect(ctx.destination)
+      const ends: (() => void)[] = []
+      let done = false
+      let paused = false
+      let node: AudioBufferSourceNode | null = null
+      let buf: AudioBuffer | null = null
+      let startAt = 0 // ctx time of clip position 0
+      let pos = 0 // clip position kept while paused
+      const end = () => {
+        if (done) return
+        done = true
+        gain.disconnect()
+        for (const f of ends.splice(0)) f()
+      }
+      const halt = () => {
+        if (!node) return
+        node.onended = null
+        try {
+          node.stop()
+        } catch {
+          // never started
+        }
+        node = null
+      }
+      const start = (from: number) => {
+        const n = ctx.createBufferSource()
+        n.buffer = buf
+        n.loop = loop
+        n.connect(gain)
+        n.onended = () => {
+          if (node === n) end()
+        }
+        startAt = ctx.currentTime - from
+        n.start(0, from)
+        node = n
+      }
+      const started = buffer(src)
+        .then(async (b) => {
+          buf = b
+          if (ctx.state !== 'running') await ctx.resume().catch(() => {})
+          if (ctx.state !== 'running') return end(), false
+          if (done) return false
+          if (!paused) start(0)
+          return true
+        })
+        .catch(() => (end(), false))
+      return {
+        started,
+        stop: () => (halt(), end()),
+        pause: () => {
+          if (paused || done) return
+          paused = true
+          if (node && buf) pos = (ctx.currentTime - startAt) % buf.duration
+          halt()
+        },
+        resume: () => {
+          if (!paused || done) return
+          paused = false
+          if (buf) start(pos)
+        },
+        onEnd: (cb) => (done ? cb() : ends.push(cb)),
+      }
+    },
+  }
+}
+
+// Web Audio where the browser has it; <audio> elements otherwise.
+export function defaultAudio(): AudioBackend {
+  return typeof AudioContext === 'function' ? bufferAudio(new AudioContext()) : webAudio
+}
+
 /**
  * Sound plays the module's clips like Rulka:
  * background music loops; a roll sound pauses it; the winner sound stops
