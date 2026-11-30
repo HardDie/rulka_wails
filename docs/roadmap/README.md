@@ -10,6 +10,7 @@
 | P3 | Desktop UI (Svelte) | [phase-3-desktop-ui.md](phase-3-desktop-ui.md) | Done |
 | P4 | OBS overlay | [phase-4-obs-overlay.md](phase-4-obs-overlay.md) | Done |
 | P5 | Polish and release | [phase-5-release.md](phase-5-release.md) | Todo |
+| P6 | Simple settings | [phase-6-simple-settings.md](phase-6-simple-settings.md) | Todo |
 
 ## 2. Order
 
@@ -18,6 +19,7 @@
 3. P3 needs P1.2, P1.3 and P2.
 4. P4 needs P2 and P3.2.
 5. P5 runs last.
+6. P6 needs P4; it runs before P5.
 
 ## 3. Sub-step format
 
