@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest'
 import {
-  ARROW_FIELDS, ARROW_LEFT, ARROW_RIGHT, CELL_COUNT, FIELD_SIZE_FIELDS, LIMITS, MAIN_FIELDS, PADDING_FIELDS, SWITCHERS,
+  ARROW_FIELDS, ARROW_LEFT, ARROW_RIGHT, CELL_COUNT, FIELD_SIZE_FIELDS, FILTRATION, LIMITS, MAIN_FIELDS,
+  MAIN_SETTINGS_FIELDS_TOP, MAIN_SETTINGS_HEIGHT, PADDING_FIELDS, ROTATE, SWITCHERS,
   colorInput, cycle, formatValue, hexToColor, option, parseInput, sanitize, sliderBoxes, sliderValue, soundVolume,
   spriteColor, switched, withArrow, withColor, withDefaultFile, withFiltration, withValue, withVolume,
 } from './settings'
@@ -143,6 +144,13 @@ describe('switchers', () => {
       expect(sw.icons).toHaveLength(sw.tooltips.length)
       for (const k of sw.tooltips) expect(text(k)).not.toBe(k)
     }
+  })
+
+  it('sit in one row above the fields on MainSettings (P6.3 stop-gap)', () => {
+    for (const b of [ROTATE, FILTRATION, ...Object.values(SWITCHERS)]) expect(b.row).toBe(0)
+    expect(ROTATE.tooltip).toBe('TOOLTIP_ROTATE')
+    expect(MAIN_SETTINGS_FIELDS_TOP).toBe(84)
+    expect(MAIN_SETTINGS_HEIGHT).toBe(84 + 7 * 52 + 48)
   })
 
   it('toggle filtration', () => {

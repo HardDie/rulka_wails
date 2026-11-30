@@ -1,7 +1,6 @@
 import {fireEvent, render} from '@testing-library/svelte'
 import {describe, expect, it, vi} from 'vitest'
 import ContentPanel from './ContentPanel.svelte'
-import MainWindow from './MainWindow.svelte'
 import {makeState} from '../../test/states'
 import en from '../i18n/en.json' with {type: 'json'}
 
@@ -73,23 +72,5 @@ describe('ContentPanel', () => {
     const keys = [...container.querySelectorAll<HTMLElement>('[data-tooltip]')].map((e) => e.dataset.tooltip!)
     expect(keys.length).toBeGreaterThan(0)
     for (const k of keys) expect(en, k).toHaveProperty(k)
-  })
-})
-
-describe('MainWindow load buttons', () => {
-  it('open a file or a folder', async () => {
-    const on = {onOpenFile: vi.fn(), onOpenFolder: vi.fn()}
-    const {container} = render(MainWindow, on)
-    expect(one(container, 'OpenFolderButton').style.left).toBe('68px')
-    await fireEvent.click(one(container, 'OpenFileButton'))
-    await fireEvent.click(one(container, 'OpenFolderButton'))
-    expect(on.onOpenFile).toHaveBeenCalledOnce()
-    expect(on.onOpenFolder).toHaveBeenCalledOnce()
-  })
-
-  it('without handlers the buttons are inert', async () => {
-    const {container} = render(MainWindow, {})
-    expect(one(container, 'OpenFileButton').hasAttribute('data-inert')).toBe(true)
-    await fireEvent.click(one(container, 'OpenFileButton'))
   })
 })

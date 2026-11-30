@@ -1,6 +1,7 @@
 <script lang="ts">
   import Screen from './components/Screen.svelte'
-  import MainWindow from './components/MainWindow.svelte'
+  import HomePage from './components/HomePage.svelte'
+  import MainSettings from './components/MainSettings.svelte'
   import ContentPanel from './components/ContentPanel.svelte'
   import CustomizationWindow from './components/CustomizationWindow.svelte'
   import ObsWindow from './components/ObsWindow.svelte'
@@ -13,6 +14,7 @@
   import {defaultAudio, Preview, Sound, spinSounds, type SoundId} from './lib/sound'
   import {TimerSounds} from './lib/timer'
   import {OBS_DEFAULT, type ObsStatus} from './lib/obs'
+  import {MAIN_SETTINGS_HEIGHT} from './lib/settings'
 
   // Raw: each state replaces the last; lib functions clone the config.
   let st = $state.raw<State | null>(null)
@@ -73,32 +75,23 @@
 <!-- Rulka shows a loading cursor while images load (AssetsLoader.LoadingStart). -->
 <main id="root" style:cursor={st?.loading ? 'progress' : null}>
   <Screen state={st} {frame} onCellClick={roulette.toggleCover}>
-    <!-- P6.2 stop-gap (ADR 017 §13.1): each page hosts the old window until P6.3–P6.6. -->
+    <!-- Stop-gaps (ADR 017 §13.1): Images, Settings and OBS host old windows until P6.4–P6.6. -->
     {#snippet panel(page)}
       {#if page === 'home'}
-        <LegacyWindow>
-          <MainWindow
-            config={st?.config}
-            cellCount={st?.layout.count ?? 0}
-            onOpenFile={content.openFile}
-            onOpenFolder={content.openFolder}
-            onRoll={roulette.spin}
-            onStop={stop}
-            onRotate={roulette.rotate}
-            onRegenerate={roulette.regenerate}
-            onDeleteWinner={roulette.deleteWinner}
-            onConfig={roulette.updateConfig}
-            onCellCount={roulette.setCellCount}
-            timer={st?.autoRoll}
-            onTimerToggle={timer.toggle}
-            onTimerStop={timer.stop}
-            onTimerDirection={timer.switchDirection}
-            onTimerClock={timer.setClock}
-            onTimerPeriod={timer.setPeriod}
-          />
-        </LegacyWindow>
-        <!-- Home still holds settings fields until P6.3. -->
-        <PlainSave unsaved={st?.unsaved ?? false} onSave={roulette.saveConfig} />
+        <HomePage
+          state={st}
+          onOpenFolder={content.openFolder}
+          onOpenFile={content.openFile}
+          onRoll={roulette.spin}
+          onStop={stop}
+          onDeleteWinner={roulette.deleteWinner}
+          onShuffle={roulette.regenerate}
+          onTimerToggle={timer.toggle}
+          onTimerStop={timer.stop}
+          onTimerDirection={timer.switchDirection}
+          onTimerClock={timer.setClock}
+          onTimerPeriod={timer.setPeriod}
+        />
       {:else if page === 'images'}
         <LegacyWindow>
           <ContentPanel
@@ -111,7 +104,8 @@
           />
         </LegacyWindow>
       {:else if page === 'settings'}
-        <LegacyWindow>
+        <!-- P6.3: MainWindow's settings part sits below the customization window. -->
+        <LegacyWindow flow>
           <CustomizationWindow
             config={st?.config}
             {playing}
@@ -119,6 +113,16 @@
             onTestSound={(id: SoundId) => preview?.toggle(id)}
             language={$currentLanguage}
             onLanguage={language.set}
+          />
+        </LegacyWindow>
+        <!-- Extra 80 px below: room for the plain Save over the page's end. -->
+        <LegacyWindow flow el="MainSettingsWindow" height={MAIN_SETTINGS_HEIGHT + 80}>
+          <MainSettings
+            config={st?.config}
+            cellCount={st?.layout.count ?? 0}
+            onRotate={roulette.rotate}
+            onConfig={roulette.updateConfig}
+            onCellCount={roulette.setCellCount}
           />
         </LegacyWindow>
         <PlainSave unsaved={st?.unsaved ?? false} onSave={roulette.saveConfig} />

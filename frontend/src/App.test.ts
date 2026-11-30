@@ -53,11 +53,11 @@ describe('App', () => {
     const {container} = render(App)
     const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)!
     // Only the open page is mounted: Home first.
-    expect(el('MainWindow')).not.toBeNull()
+    expect(el('HomePage')).not.toBeNull()
     expect(el('ObsWindow')).toBeNull()
     el('NavObs').click()
     await vi.waitFor(() => expect(el('ObsUrl').textContent).toBe('http://127.0.0.1:4800/'))
-    expect(el('MainWindow')).toBeNull()
+    expect(el('HomePage')).toBeNull()
     expect(el('ObsStatus').dataset.state).toBe('running')
     await vi.waitFor(() => expect(el('ObsPreviewFrame').getAttribute('src')).toBe('http://127.0.0.1:4800/?sound=0'))
     el('NavHome').click()
@@ -68,20 +68,20 @@ describe('App', () => {
     await vi.waitFor(() => expect(w.go.bindings.Overlay.SetEnabled).toHaveBeenCalledWith(false))
   })
 
-  it('hosts the old windows in the pages, with the plain Save on Home and Settings', async () => {
+  it('Home is the new page; the other pages host old windows, the plain Save only on Settings', async () => {
     mockWails(null)
     const {container} = render(App)
     const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)
-    const pages: [string, string, boolean][] = [
-      ['NavHome', 'MainWindow', true],
-      ['NavImages', 'ContentViewerWindow', false],
-      ['NavSettings', 'CustomizationWindowPrefab', true],
-      ['NavObs', 'ObsWindow', false],
+    const pages: [string, string[], number, boolean][] = [
+      ['NavHome', ['HomePage'], 0, false],
+      ['NavImages', ['ContentViewerWindow'], 1, false],
+      ['NavSettings', ['CustomizationWindowPrefab', 'MainSettings'], 1, true],
+      ['NavObs', ['ObsWindow'], 1, false],
     ]
-    for (const [nav, win, save] of pages) {
+    for (const [nav, wins, legacy, save] of pages) {
       el(nav)!.click()
-      await vi.waitFor(() => expect(el(win), win).not.toBeNull())
-      expect(container.querySelectorAll('[data-el="Windows"]')).toHaveLength(1)
+      for (const win of wins) await vi.waitFor(() => expect(el(win), win).not.toBeNull())
+      expect(container.querySelectorAll('[data-el="Windows"]'), nav).toHaveLength(legacy)
       expect(el('PlainSave') !== null, nav).toBe(save)
     }
   })

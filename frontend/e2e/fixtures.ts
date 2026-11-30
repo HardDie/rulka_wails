@@ -23,3 +23,6 @@ export const test = base.extend<{wailsState: State; wailsFolder: State['items'];
 })
 
 export {expect}
+
+// `lastFolder` after a pick in the mock (wails-mock.ts).
+export const MOCK_FOLDER = '/home/streamer/Pictures/roulette'

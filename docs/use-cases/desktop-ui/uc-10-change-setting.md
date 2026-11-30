@@ -4,11 +4,12 @@
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** A number setting takes a new value
-**Preconditions:** Home or Settings is open
+**Preconditions:** Settings is open
 
 ## Main scenario (happy path)
 
 1. The user types in a number field (e.g. "Speed").
+   1. Until P6.5 the eight main fields sit below the customization window.
 2. Only digits are kept, up to Rulka's character limit.
 3. The value is clamped to Rulka's range; the field shows it.
 4. The frontend sends the new config with `UpdateConfig`.

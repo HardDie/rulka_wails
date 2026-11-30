@@ -1,6 +1,6 @@
 # UC-07: Roll the roulette
 
-**Module:** `frontend/src/components/MainWindow.svelte`
+**Module:** `frontend/src/components/HomePage.svelte`
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The strip spins and stops on a winner
@@ -8,7 +8,7 @@
 
 ## Main scenario (happy path)
 
-1. The user clicks `RollButton`.
+1. The user clicks "Roll" (`Roll`) on Home.
 2. The frontend calls `Spin`.
 3. Go plans the spin and sends the new state.
 4. The strip accelerates, rolls for "Roll time", then slows down.
@@ -18,6 +18,7 @@
 
 * **1a. A spin is already running:** Go restarts the rolling phase, as Rulka does.
 * **1b. The winner snap runs:** Go ignores the click.
+* **1c. Images are still loading:** "Roll" is disabled.
 
 ## Postconditions
 

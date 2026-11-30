@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import {
-  TIMER_IDLE, TimerSounds, directionIcon, formatField, formatFields, parseField, playIcon, withField, type TimerState,
+  FIELD_UNITS, TIMER_IDLE, TimerSounds, formatField, formatFields, parseField, toggleLabel, withField, type TimerState,
 } from './timer'
 
 const st = (o: Partial<TimerState> = {}): TimerState => ({...TIMER_IDLE, ...o})
@@ -32,12 +32,11 @@ describe('timer fields', () => {
   })
 })
 
-describe('timer icons', () => {
-  it('play shows pause while running; direction shows the way it would switch to', () => {
-    expect(playIcon(st())).toMatch(/rollButton/)
-    expect(playIcon(st({running: true}))).toMatch(/pauseButton/)
-    expect(directionIcon(st())).toMatch(/revertedDirection/)
-    expect(directionIcon(st({forward: false}))).toMatch(/forwardDirection/)
+describe('timer labels', () => {
+  it('Start while stopped, Pause while running; four units', () => {
+    expect(toggleLabel(st())).toBe('PORT_TIMER_START')
+    expect(toggleLabel(st({running: true}))).toBe('PORT_TIMER_PAUSE')
+    expect(FIELD_UNITS).toHaveLength(4)
   })
 })
 

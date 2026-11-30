@@ -1,20 +1,19 @@
 import {fireEvent, render} from '@testing-library/svelte'
 import {describe, expect, it, vi} from 'vitest'
-import MainWindow from './MainWindow.svelte'
+import MainSettings from './MainSettings.svelte'
 import CustomizationWindow from './CustomizationWindow.svelte'
 import PlainSave from './PlainSave.svelte'
 import {config} from '../../test/states'
 import type {Config} from '../lib/model'
-import {TIMER_IDLE} from '../lib/timer'
 
 const one = (c: HTMLElement, name: string) => c.querySelector(`[data-el="${name}"]`) as HTMLElement
 const field = (c: HTMLElement, name: string) => one(c, name).querySelector('input') as HTMLInputElement
 
-describe('MainWindow settings', () => {
+describe('MainSettings (P6.3 stop-gap)', () => {
   it('shows the config and sends edits as new configs', async () => {
     const onConfig = vi.fn<(c: Config) => void>()
     const onCellCount = vi.fn()
-    const {container} = render(MainWindow, {config: config(), cellCount: 5, onConfig, onCellCount})
+    const {container} = render(MainSettings, {config: config(), cellCount: 5, onConfig, onCellCount})
     expect(field(container, 'RollSpeed').value).toBe('2000')
     expect(field(container, 'CellCount').value).toBe('5')
 
@@ -38,63 +37,19 @@ describe('MainWindow settings', () => {
     expect(onConfig.mock.lastCall![0].imageParameters.filtation).toBe(true)
   })
 
-  it('wires the action buttons', async () => {
-    const on = {onRoll: vi.fn(), onStop: vi.fn(), onRotate: vi.fn(), onRegenerate: vi.fn(), onDeleteWinner: vi.fn()}
-    const {container} = render(MainWindow, {config: config(), ...on})
-    const els = ['RollButton', 'StopButton', 'SwitchDireciton', 'RegenerateButton', 'DeleteCurrentElementButton']
-    for (const el of els) await fireEvent.click(one(container, el))
-    for (const f of Object.values(on)) expect(f).toHaveBeenCalledOnce()
-    expect(one(container, 'DeleteCurrentElementButton').hasAttribute('data-inert')).toBe(false)
-    expect(one(container, 'TimerName').textContent).toBe('Период автозапуска')
-  })
-
-  it('wires the timer: buttons, icons and the eight fields', async () => {
-    const on = {
-      onTimerToggle: vi.fn(), onTimerStop: vi.fn(), onTimerDirection: vi.fn(), onTimerClock: vi.fn(), onTimerPeriod: vi.fn(),
+  it('rotates; no roll, load or timer controls left', async () => {
+    const onRotate = vi.fn()
+    const {container} = render(MainSettings, {config: config(), onRotate})
+    await fireEvent.click(one(container, 'SwitchDireciton'))
+    expect(onRotate).toHaveBeenCalledOnce()
+    for (const el of ['RollButton', 'StopButton', 'OpenFileButton', 'TriggerTimer', 'DeleteCurrentElementButton']) {
+      expect(one(container, el), el).toBeNull()
     }
-    const timer = {...TIMER_IDLE, clock: [0, 1, 2, 3], period: [0, 0, 0, 90]}
-    const {container, rerender} = render(MainWindow, {config: config(), timer, ...on})
-    const trigger = one(container, 'TriggerTimer')
-    const period = one(container, 'Period')
-    const texts = (el: HTMLElement) => [...el.querySelectorAll('input')].map((i) => i.value)
-    expect(texts(trigger)).toEqual(['00', '01', '02', '03'])
-    expect(texts(period)).toEqual(['00', '00', '00', '90'])
-    expect(trigger.hasAttribute('data-inert')).toBe(false)
-
-    for (const el of ['StartTimerForward', 'StopTimer', 'StartTimerBackward']) await fireEvent.click(one(trigger, el))
-    expect(on.onTimerToggle).toHaveBeenCalledOnce()
-    expect(on.onTimerStop).toHaveBeenCalledOnce()
-    expect(on.onTimerDirection).toHaveBeenCalledOnce()
-
-    const secs = one(period, 'Seconds') as HTMLInputElement
-    await fireEvent.input(secs, {target: {value: '7x'}})
-    expect(secs.value).toBe('7')
-    expect(on.onTimerPeriod).toHaveBeenLastCalledWith([0, 0, 0, 7])
-    await fireEvent.blur(secs)
-    expect(secs.value).toBe('90')
-    await fireEvent.input(one(trigger, 'Days'), {target: {value: ''}})
-    expect(on.onTimerClock).toHaveBeenLastCalledWith([0, 1, 2, 3])
-    await fireEvent.blur(one(trigger, 'Days'))
-
-    const img = (el: string) => one(trigger, el).querySelector('img')!.getAttribute('src')
-    expect(img('StartTimerForward')).toMatch(/rollButton/)
-    expect(img('StartTimerBackward')).toMatch(/revertedDirection/)
-    await rerender({timer: {...timer, running: true, forward: false, clock: [0, 0, 0, -1]}})
-    expect(img('StartTimerForward')).toMatch(/pauseButton/)
-    expect(img('StartTimerBackward')).toMatch(/forwardDirection/)
-    expect(texts(trigger)).toEqual(['00', '00', '00', '-01'])
-  })
-
-  it('without timer handlers the timer is inert', () => {
-    const {container} = render(MainWindow, {config: config()})
-    const trigger = one(container, 'TriggerTimer')
-    expect(one(trigger, 'StartTimerForward').hasAttribute('data-inert')).toBe(true)
-    expect(one(trigger, 'Seconds').hasAttribute('data-inert')).toBe(true)
-    expect([...trigger.querySelectorAll('input')].map((i) => i.value)).toEqual(['00', '00', '00', '00'])
+    expect(one(container, 'NumericalBlock').style.top).toBe('84px')
   })
 
   it('draws without a config', () => {
-    const {container} = render(MainWindow, {})
+    const {container} = render(MainSettings, {})
     expect(field(container, 'RollSpeed').value).toBe('0')
     expect(field(container, 'RollSpeed').hasAttribute('data-inert')).toBe(true)
   })

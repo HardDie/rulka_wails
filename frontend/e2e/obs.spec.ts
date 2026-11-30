@@ -21,7 +21,7 @@ test.describe('OBS overlay window', () => {
     await openObs(page)
     await expect(el(page, 'NavObs')).toHaveAttribute('aria-current', 'page')
     await expect(el(page, 'NavObs')).toHaveText('OBS')
-    await expect(el(page, 'MainWindow')).toHaveCount(0)
+    await expect(el(page, 'HomePage')).toHaveCount(0)
     await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'stopped')
     await expect(el(page, 'ObsUrl')).toHaveText('http://127.0.0.1:4747/')
   })
@@ -29,7 +29,7 @@ test.describe('OBS overlay window', () => {
   test('layout: buttons on the grid, port as a number field, room below for the preview', async ({page}) => {
     await openObs(page)
     const box = async (n: string) => (await el(page, n).boundingBox())!
-    // Windows starts at 1435,85 (screen.spec.ts).
+    // Windows starts at 1435,85 (LegacyWindow; screen.spec.ts).
     for (const [n, x, y, w, h] of [
       ['ObsToggle', 1435, 85, 64, 64],
       ['CopyUrl', 1503, 85, 64, 64],

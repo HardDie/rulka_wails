@@ -1,7 +1,8 @@
 // Stand-ins for the globals that the Wails webview injects.
 // Under plain `vite dev` they do not exist, so bindings would throw.
 // Runs in the page before any app script.
-// `state` is what State() returns; `folder` is what a folder pick loads.
+// `state` is what State() returns; `folder` is what a folder pick loads,
+// from '/home/streamer/Pictures/roulette' (`lastFolder`).
 // The content and settings bindings change the state and push it as a
 // `roulette:state` event, like the Go service. `window.__wailsCalls` lists
 // every binding call. SaveConfig stores the config in localStorage; the next
@@ -59,6 +60,8 @@ export function installWailsMock({state, folder = [], overlayBusy = []}: MockOpt
     emit()
   }
   const loaded = {cancelled: false, busy: false, skipped: []}
+  // Folder a pick loads from (MOCK_FOLDER in fixtures.ts).
+  const MOCK_FOLDER = '/home/streamer/Pictures/roulette'
 
   // Go's finish: the plan has run out, the strip rests on plan.final.
   const planEnd = () => st.spin.startedAt + st.spin.plan.duration * 1000
@@ -195,8 +198,9 @@ export function installWailsMock({state, folder = [], overlayBusy = []}: MockOpt
   const content: Record<string, (...a: any[]) => unknown> = {
     ...timerCalls,
     State: () => (arm(), st),
-    OpenFolder: () => ((st.items = structuredClone(folder)), emit(), loaded),
-    OpenFile: () => ((st.items = structuredClone(folder.slice(0, 1))), emit(), loaded),
+    // A load remembers its folder, like content.Library.
+    OpenFolder: () => ((st.items = structuredClone(folder)), (st.lastFolder = MOCK_FOLDER), emit(), loaded),
+    OpenFile: () => ((st.items = structuredClone(folder.slice(0, 1))), (st.lastFolder = MOCK_FOLDER), emit(), loaded),
     Remove: (i: number) => (st.items.splice(i, 1), emit(), null),
     Clear: () => ((st.items = []), emit(), null),
     Regenerate: () => (emit(), null),

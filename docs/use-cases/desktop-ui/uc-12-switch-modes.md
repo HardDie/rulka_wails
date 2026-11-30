@@ -1,10 +1,10 @@
 # UC-12: Switch cell, random and fill modes
 
-**Module:** `frontend/src/components/MainWindow.svelte`
+**Module:** `frontend/src/components/MainSettings.svelte`
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The roulette uses another mode
-**Preconditions:** Home is open
+**Preconditions:** Settings is open
 
 ## Main scenario (happy path)
 
@@ -20,7 +20,7 @@
 ## Alternative scenarios and errors
 
 * **1a. `ToggleFiltration`:** Images switch between pixelated and smooth.
-* **1b. `RegenerateButton`:** The cells refill; the mode and the unsaved note stay.
+* **1b. "Shuffle" on Home:** The cells refill; the mode and the unsaved note stay.
 * **4a. Cell mode during a spin:** Go cancels the spin and rebuilds.
 
 ## Postconditions

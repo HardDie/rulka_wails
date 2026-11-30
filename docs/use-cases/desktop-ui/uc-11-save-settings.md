@@ -4,7 +4,7 @@
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The current settings survive a restart
-**Preconditions:** Home or Settings is open; "Unsaved changes" shows
+**Preconditions:** Settings is open; "Unsaved changes" shows
 
 ## Main scenario (happy path)
 

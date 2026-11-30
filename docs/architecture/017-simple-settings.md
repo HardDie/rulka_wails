@@ -149,6 +149,22 @@ Use options 1, 4, 6, 10 and 12.
       3. Period: four fields; hint "0: never rolls".
       4. Timer fields stay live: the timer is runtime state, not a setting.
    4. No setting on Home; Rotate moves to Settings.
+   5. Built in P6.3 as `HomePage.svelte`, `data-el="HomePage"`.
+      1. Cards: `HomeImages`, `HomeRoulette`, `HomeTimer`.
+      2. Buttons: `LoadFolder`, `LoadImage`, `Roll`, `Stop`, `DeleteWinner`, `Shuffle`.
+      3. Timer: `TimerClock`, `TimerPeriod`, `TimerToggle`, `TimerStop`, `TimerUp`, `TimerDown`.
+      4. Strings: `PORT_HOME_*`, `PORT_TIMER_*` in `port.json`.
+   6. Direction is two buttons, "Count up" and "Count down".
+      1. The current one has `aria-pressed` and an accent frame.
+      2. A click on the other calls `TimerSwitchDirection`.
+   7. Each timer field is followed by its unit: d, h, m, s.
+      1. The clock has no hint; the period has "0: never rolls".
+   8. Delete winner waits for the next winner after a delete.
+      1. Rulka allowed a second click on the empty centre cell; it did nothing.
+      2. Go still accepts the call (UC-13).
+   9. Pure rules in `lib/home.ts`: count, last folder, enabled buttons.
+   10. Shared parts for P6.4–P6.6: `UiCard`, `UiButton`, `UiField`, `TimerInput`.
+   11. At 16:9 the three cards fit the page without scrolling.
 6. Images page (P6.4).
    1. Buttons: Load folder, Load image, Clear.
    2. Then the image count.
@@ -359,6 +375,19 @@ Use options 1, 4, 6, 10 and 12.
        11. P6.2 also removed `saveBorder`, `SAVE_BORDER`, `SAVE_FILL`, `PANEL_BORDER`, `BOOKMARK`.
            1. Their assets stay until P6.7 (§13.3).
        12. `PORT_TOOLTIP_OBS_TAB` went with the tab.
+       13. P6.3: Home no longer hosts `MainWindow`; no `PlainSave` on Home.
+       14. Until P6.5, `MainWindow`'s settings part is `MainSettings.svelte`.
+           1. On Settings, below `CustomizationWindow`; the page scrolls.
+           2. Both in `LegacyWindow` with `flow`: in the page's flow.
+           3. The first box still starts at x 1435, y 85.
+           4. One row: Rotate, cell mode, random mode, image fill, filtration.
+           5. Then the eight number fields, 84 px down.
+           6. `CustomizationWindow`'s two lists keep the wheel (`preventDefault`).
+       15. P6.3 removed `TimerFields.svelte`, `MAIN_LOAD_BUTTONS`, `MAIN_BUTTONS`.
+           1. Also `playIcon` and `directionIcon` of `lib/timer.ts`.
+           2. Rotate's button spec is now `ROTATE` in `lib/settings.ts`.
+           3. Their icons stay until P6.7.
+       16. The tab 0 check against `ref-idle-10-images.png` went with `MainWindow`.
     2. P6.7 sweeps the rest.
        1. `CustomizationWindow.svelte`, `lib/customization.ts`.
        2. `GridButton`, `TintedImage`, `Tooltip`, `lib/tooltip.ts` if unused.

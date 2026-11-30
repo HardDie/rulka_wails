@@ -1,12 +1,12 @@
 # Settings panel
 
-Tab 0 (`MainWindow`), tab 5 (`CustomizationWindowPrefab`) and the top-right Save button (P3.5). Decision record: ADR 012 (`docs/architecture/012-settings-panel.md`). Geometry: [Layout spec](Layout-Spec); fields, defaults and ranges: [Config](Config).
+Tab 0 (`MainWindow`), tab 5 (`CustomizationWindowPrefab`) and the top-right Save button (P3.5). Since P6.3 tab 0's settings part is `MainSettings` on the Settings page, and its roll, load and timer controls are the [Home page](Screen-Frame#home-page). Decision record: ADR 012 (`docs/architecture/012-settings-panel.md`). Geometry: [Layout spec](Layout-Spec); fields, defaults and ranges: [Config](Config).
 
 ## Files
 
 | File | What |
 |------|------|
-| `frontend/src/components/MainWindow.svelte` | Tab 0: buttons, switchers, auto-roll timer, the eight number fields |
+| `frontend/src/components/MainSettings.svelte` | Tab 0's settings part (P6.3 stop-gap): Rotate, switchers, filtration, the eight number fields |
 | `frontend/src/components/CustomizationWindow.svelte` | Tab 5: sprite rows, arrow geometry, field and cell padding, sound rows, language buttons |
 | `frontend/src/components/NumberField.svelte` | One `TMP_InputField` (integer, `contorlWindow` sliced) |
 | `frontend/src/components/TintedImage.svelte` | A Unity "simple" image multiplied by a color |
@@ -56,6 +56,8 @@ Rulka's `UIDataReader.ConfigValueChanged`, applied on every keystroke:
 
 ## Tab 0 buttons
 
+Since P6.3 `Roll`, `Stop`, `Regenerate` ("Shuffle") and `DeleteWinner` are text buttons on the [Home page](Screen-Frame#home-page); the rest are in `MainSettings`, in one row (Rotate, cell mode, random mode, image fill, filtration).
+
 | Button | Action | Sound |
 |--------|--------|-------|
 | `RollButton` | `Spin` | |
@@ -70,13 +72,11 @@ Switcher icons and tooltip keys follow the option; out-of-range values show opti
 
 ## Auto-roll timer
 
-`TriggerTimer` and `Period` sit at their spec places. Go owns the timer (ADR 014, [Mechanics](Mechanics) §9); `MainWindow.svelte` only draws `state.autoRoll` and forwards clicks.
+Since P6.3 the timer is the Home page's "Auto-roll timer" card: see [Screen frame](Screen-Frame#home-page). Go owns the timer (ADR 014, [Mechanics](Mechanics) §9); the page only draws `state.autoRoll` and forwards clicks.
 
-* Fields (`TimerFields.svelte`): four inputs of two digits each, grey placeholder `00`. Every keystroke sends all four fields (`SetTimerClock` / `SetTimerPeriod`); while focused the typed text stays, on blur the field shows Go's value (`lib/timer.ts`).
-* `StartTimerForward`: play/pause; the icon is `rollButton` when stopped, `pauseButton` while running.
-* `StopTimer`: clock to zero (silent, as in Rulka).
-* `StartTimerBackward`: direction toggle; `revertedDirection` while counting up, `forwardDirection` while counting down.
-* `Period` has no buttons (they are inactive in Rulka); its label is `TOOLTIP_TRIGGER_PERIOD`.
+* Fields (`TimerInput.svelte`): four inputs of two digits each, grey placeholder `00`. Every keystroke sends all four fields (`SetTimerClock` / `SetTimerPeriod`); while focused the typed text stays, on blur the field shows Go's value (`lib/timer.ts`).
+* "Start" / "Pause" (`TimerToggle`), "Stop" (`TimerStop`): clock to zero (silent, as in Rulka).
+* "Count up" / "Count down": the direction; the current one is pressed.
 * Sounds (`TimerSounds`): `TimerStart` on start, `ButtonClick` on pause, `TimerStop` when a count-down ends; common clips at volume 1.
 
 ## Tab 5
@@ -98,17 +98,16 @@ Switcher icons and tooltip keys follow the option; out-of-range values show opti
 
 ## Save button
 
-* Since P6.2 the top-right sprite button is gone. A plain `PlainSave` ("Save changes") at the bottom of the Home and Settings pages takes its place until P6.5 ([Screen frame](Screen-Frame#p62-stop-gap)).
+* Since P6.2 the top-right sprite button is gone. A plain `PlainSave` ("Save changes") at the bottom of the Settings page takes its place until P6.5 ([Screen frame](Screen-Frame#p62-stop-gap)).
 * `state.unsaved` (Go, ADR 012) fills it with the accent and shows "Unsaved changes".
 * A click calls `SaveConfig`; Go writes the file and clears `unsaved`.
 * Rotate and every config change set `unsaved`; Regenerate and loads do not.
 
 ## Fidelity
 
-Checked by `frontend/e2e/settings.spec.ts` at 1344×756 against `ref-idle-10-images.png` and `ref-settings-customization.png`: the drawn yellow frames and white texts of each control have centres within 3 px and sizes within 4 px. At 1920×1080 the element boxes match the spec within 1 px.
+Checked by `frontend/e2e/settings.spec.ts` at 1344×756 against `ref-settings-customization.png`: the drawn yellow frames and white texts of each control have centres within 3 px and sizes within 4 px. At 1920×1080 the element boxes match the spec within 1 px. The tab 0 check against `ref-idle-10-images.png` went with `MainWindow` in P6.3; `MainSettings` boxes are checked relative to its corner.
 
 Known differences:
 
-* The timer digits render about 2 px larger than Rulka's.
 * Long sprite names ("Ячейка нечетная") are cut by the sample; TMP shrinks them to fit (auto-size 10–16), the port does not.
 * Rulka's main-menu buttons at the bottom of the panel are outside the module and not ported.

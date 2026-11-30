@@ -172,7 +172,7 @@ test.describe('in-app preview of the Go server page', () => {
       'src',
       `http://127.0.0.1:${OVERLAY_PORT}/?sound=0`,
     )
-    // Windows starts at 1435,85 (screen.spec.ts); the preview 272 px lower.
+    // Windows starts at 1435,85 (LegacyWindow; screen.spec.ts); the preview 272 px lower.
     const pane = await box(page, 'ObsPreview')
     expect([pane.x, pane.y, pane.width].map(Math.round)).toEqual([1435, 85 + 272, 404])
     // The page's boxes at the preview scale: the same ratios as the OBS page

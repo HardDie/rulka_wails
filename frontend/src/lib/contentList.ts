@@ -85,7 +85,7 @@ export function drag(scroll: number, dy: number, h: number, track: number, view 
   return settle(scroll + (dy / free) * 2 * m, h, view)
 }
 
-// A 64x64 button on the 68 px window grid (MainWindow, ContentViewerWindow).
+// A 64x64 button on the 68 px window grid (MainSettings, ContentViewerWindow).
 export interface GridButton {
   // GameObject name in Rulka.
   el: string
@@ -102,12 +102,6 @@ export const BUTTON_STEP = 68
 export function gridBox(b: {col: number; row: number}): {left: number; top: number} {
   return {left: b.col * BUTTON_STEP, top: b.row * BUTTON_STEP}
 }
-
-// MainWindow buttons owned by the content panel (Layout-Spec "MainWindow").
-export const MAIN_LOAD_BUTTONS = {
-  file: {el: 'OpenFileButton', icon: loadImage, tooltip: 'TOOLTIP_LOAD_IMAGE', col: 0, row: 0},
-  folder: {el: 'OpenFolderButton', icon: openFolder, tooltip: 'TOOLTIP_LOAD_FOLDER', col: 1, row: 0},
-} satisfies Record<string, GridButton>
 
 // ContentViewerWindow buttons. `SaveButton` gets its window prefix: the screen
 // has its own SaveButton. Rulka names the folder button "SaveFileButton"

@@ -1,6 +1,6 @@
 # UC-08: Stop the roulette early
 
-**Module:** `frontend/src/components/MainWindow.svelte`
+**Module:** `frontend/src/components/HomePage.svelte`
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** A running spin slows down now
@@ -8,7 +8,7 @@
 
 ## Main scenario (happy path)
 
-1. The user clicks `StopButton`.
+1. The user clicks "Stop" (`Stop`) on Home.
 2. The stop click sound plays (`SOUND_BUTTON_STOP_CLICK_IMG`).
 3. The frontend calls `Stop`.
 4. Go starts the deceleration from the current speed.

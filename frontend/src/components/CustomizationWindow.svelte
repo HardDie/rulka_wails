@@ -4,6 +4,7 @@
   Rows and sizes: lib/customization.ts; value changes: lib/settings.ts.
   Theme files and custom sprite/sound files are not ported yet: those buttons are inert.
   The language buttons come from Rulka's main-menu settings window (ADR 013).
+  The two lists keep the wheel: since P6.3 the Settings page scrolls around them.
 -->
 <script lang="ts">
   import GridButton from './GridButton.svelte'
@@ -99,7 +100,7 @@
       class="viewport"
       data-el="ImageCustomizationPart/Viewport"
       style:height="{IMAGES_VIEW}px"
-      onwheel={(e) => (imagesScroll = wheel(imagesScroll, e.deltaY, IMAGES_H, IMAGES_VIEW))}
+      onwheel={(e) => (e.preventDefault(), (imagesScroll = wheel(imagesScroll, e.deltaY, IMAGES_H, IMAGES_VIEW)))}
     >
       <div class="content" style:top="{contentTop(imagesScroll, IMAGES_H, IMAGES_VIEW)}px" style:height="{IMAGES_H}px">
         {#each SPRITE_ROWS as row, i (row.id)}
@@ -190,7 +191,7 @@
       class="viewport"
       data-el="AudioCustomizationPart/Viewport"
       style:height="{AUDIO_VIEW}px"
-      onwheel={(e) => (audioScroll = wheel(audioScroll, e.deltaY, AUDIO_H, AUDIO_VIEW))}
+      onwheel={(e) => (e.preventDefault(), (audioScroll = wheel(audioScroll, e.deltaY, AUDIO_H, AUDIO_VIEW)))}
     >
       <div class="content" style:top="{contentTop(audioScroll, AUDIO_H, AUDIO_VIEW)}px" style:height="{AUDIO_H}px">
         {#each SOUND_ROWS as row, i (row.id)}

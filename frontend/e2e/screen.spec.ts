@@ -16,12 +16,12 @@ const BOXES: [string, number, number, number, number][] = [
   ['Panel', 1420, 20, 480, 1040],
   ['PanelNav', 1421, 21, 478, 64],
   ['PanelPage', 1421, 85, 478, 974],
-  // P6.2 stop-gap: the old window keeps Rulka's Windows rect.
-  ['Windows', 1435, 85, 404, 960],
+  // P6.3: Home is the new page; it fills the page box.
+  ['HomePage', 1421, 85, 478, 974],
 ]
 
 const NAV: [string, string, string][] = [
-  ['NavHome', 'Главная', 'MainWindow'],
+  ['NavHome', 'Главная', 'HomePage'],
   ['NavImages', 'Картинки', 'ContentViewerWindow'],
   ['NavSettings', 'Настройки', 'CustomizationWindowPrefab'],
   ['NavObs', 'OBS', 'ObsWindow'],
@@ -46,6 +46,13 @@ test.describe('screen frame at 1920x1080', () => {
       expect(Math.abs(b.height - h), 'height').toBeLessThanOrEqual(1)
     })
   }
+
+  test('stop-gap: an old window keeps Rulka\'s Windows rect (Images)', async ({page}) => {
+    await page.goto('/')
+    await page.locator('[data-el="NavImages"]').click()
+    const b = await box(page, 'Windows')
+    expect([b.x, b.y, b.width, b.height].map(Math.round)).toEqual([1435, 85, 404, 960])
+  })
 
   test('nav: four text buttons in one row, Home open', async ({page}) => {
     await page.goto('/')

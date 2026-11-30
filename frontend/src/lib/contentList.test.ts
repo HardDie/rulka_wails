@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import {
-  BUTTON_STEP, contentTop, drag, gridBox, handle, listHeight, MAIN_LOAD_BUTTONS, nextScroll, rowNumber, rowTop,
+  BUTTON_STEP, contentTop, drag, gridBox, handle, listHeight, nextScroll, rowNumber, rowTop,
   settle, VIEW_H, VIEWER_BUTTONS, wheel,
 } from './contentList'
 
@@ -87,12 +87,10 @@ describe('buttons', () => {
     expect(BUTTON_STEP).toBe(68)
     expect(gridBox(VIEWER_BUTTONS.clear)).toEqual({left: 340, top: 0})
     expect(gridBox(VIEWER_BUTTONS.save)).toEqual({left: 340, top: 68})
-    expect(gridBox(MAIN_LOAD_BUTTONS.folder)).toEqual({left: 68, top: 0})
+    expect(gridBox(VIEWER_BUTTONS.folder)).toEqual({left: 68, top: 0})
   })
 
   it('carry Rulka tooltips', () => {
-    expect(MAIN_LOAD_BUTTONS.file.tooltip).toBe('TOOLTIP_LOAD_IMAGE')
-    expect(MAIN_LOAD_BUTTONS.folder.tooltip).toBe('TOOLTIP_LOAD_FOLDER')
     expect(VIEWER_BUTTONS.file.tooltip).toBe('TOOLTIP_OPEN')
     expect(VIEWER_BUTTONS.folder.tooltip).toBe('TOOLTIP_SAVE')
     expect(VIEWER_BUTTONS.clear.tooltip).toBe('TOOLTIP_CLEAR')

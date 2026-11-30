@@ -1,4 +1,4 @@
-// Settings controls of tabs 0 and 5: number fields, switchers, toggles,
+// Settings controls of the old tabs 0 and 5 (P6.3: Settings page stop-gap): number fields, switchers, toggles,
 // colors and volumes. Pure functions: a control turns user input into a
 // new Config; Go clamps it again and sends it back in the state.
 // Sources: RouletteConfigurator, ImageRouletteConfigurator,
@@ -6,7 +6,6 @@
 import type {Config} from './model'
 import type {GridButton} from './contentList'
 import {colorHex} from './strip'
-import buttonRegenerate from '../assets/icons/buttonRegenerate.png'
 import cellModeAlternate from '../assets/icons/cellModeAlternate.png'
 import cellModeDefault from '../assets/icons/cellModeDefault.png'
 import cellModeHidden from '../assets/icons/cellModeHidden.png'
@@ -20,9 +19,6 @@ import modeAllRandom from '../assets/icons/modeAllRandom.png'
 import modeRandomList from '../assets/icons/modeRandomList.png'
 import modeRandomUniqueList from '../assets/icons/modeRandomUniqueList.png'
 import modeUniqueScreen from '../assets/icons/modeUniqueScreen.png'
-import pause from '../assets/icons/pause.png'
-import removeSelectedElement from '../assets/icons/removeSelectedElement.png'
-import rollButton from '../assets/icons/rollButton.png'
 
 // Input limits as typed (percent for the arrow fields).
 // They mirror internal/config/clamp.go; app_test.go checks the numbers.
@@ -75,7 +71,7 @@ const field = (
 // "Cell count" is not stored: it shows state.layout.count and calls SetCellCount.
 export const CELL_COUNT = 'CellCount'
 
-// MainWindow/NumericalBlock, top to bottom.
+// MainWindow/NumericalBlock (MainSettings since P6.3), top to bottom.
 export const MAIN_FIELDS: NumField[] = [
   field('RollSpeed', 'SPEED', 4, LIMITS.moveSpeed, (c) => c.moveSpeed, (c, v) => (c.moveSpeed = v)),
   field('Acceleration', 'ACCELERATION', 4, LIMITS.acceleration, (c) => c.acceleration, (c, v) => (c.acceleration = v)),
@@ -185,21 +181,21 @@ export function switched(sw: Switcher, c: Config): Config {
 
 export const SWITCHERS = {
   cellMode: {
-    el: 'CellsModeSwitcher', col: 1, row: 1,
+    el: 'CellsModeSwitcher', col: 1, row: 0,
     icons: [cellModeDefault, cellModeAlternate, cellModeHidden],
     tooltips: ['TOOLTIP_CELL_MODE_DEFAULT', 'TOOLTIP_CELL_MODE_ALTERNATE', 'TOOLTIP_CELL_MODE_CLOSED'],
     get: (c) => c.cellMode,
     set: (c, v) => (c.cellMode = v),
   },
   randomMode: {
-    el: 'RandomMode', col: 2, row: 1,
+    el: 'RandomMode', col: 2, row: 0,
     icons: [modeAllRandom, modeUniqueScreen, modeRandomUniqueList, modeRandomList],
     tooltips: ['TOOLTIP_MODE_RANDOM_FULL', 'TOOLTIP_MODE_RANDOM_SCREEN', 'TOOLTIP_MODE_RANDOM_LIST', 'TOOLTIP_MODE_RANDOM_CYCLED_LIST'],
     get: (c) => c.allowDuplicates,
     set: (c, v) => (c.allowDuplicates = v),
   },
   imageFill: {
-    el: 'ImageFillSwitcher', col: 3, row: 1,
+    el: 'ImageFillSwitcher', col: 3, row: 0,
     icons: [imageFillNative, imageFillPreserve, imageFillFull],
     tooltips: ['TOOLTIP_FILL_NATIVE', 'TOOLTIP_FILL_PRESERVE', 'TOOLTIP_FILL_FULL'],
     get: (c) => c.imageParameters.imageFill,
@@ -208,7 +204,7 @@ export const SWITCHERS = {
 } satisfies Record<string, Switcher>
 
 // ToggleFiltration (ToggleImage on/off sprites).
-export const FILTRATION = {el: 'ToggleFiltration', col: 4, row: 1, tooltip: 'TOOLTIP_FILTRATION', on: filtrationOn, off: filtrationOff}
+export const FILTRATION = {el: 'ToggleFiltration', col: 4, row: 0, tooltip: 'TOOLTIP_FILTRATION', on: filtrationOn, off: filtrationOff}
 
 export function withFiltration(c: Config, on: boolean): Config {
   const out = structuredClone(c)
@@ -216,15 +212,15 @@ export function withFiltration(c: Config, on: boolean): Config {
   return out
 }
 
-// MainWindow action buttons (Layout-Spec "MainWindow").
-// DeleteCurrentElementButton is drawn inert until the winner flow (P3.6).
-export const MAIN_BUTTONS = {
-  remove: {el: 'DeleteCurrentElementButton', icon: removeSelectedElement, tooltip: 'TOOLTIP_REMOVE_WINNER', col: 2, row: 0},
-  regenerate: {el: 'RegenerateButton', icon: buttonRegenerate, tooltip: 'TOOLTIP_REGENERATE', col: 3, row: 0},
-  roll: {el: 'RollButton', icon: rollButton, tooltip: 'TOOLTIP_ROLL', col: 5, row: 0},
-  rotate: {el: 'SwitchDireciton', icon: changeDirection, tooltip: 'TOOLTIP_ROTATE', col: 0, row: 1},
-  stop: {el: 'StopButton', icon: pause, tooltip: 'TOOLTIP_STOP', col: 5, row: 1},
-} satisfies Record<string, GridButton>
+// MainSettings (P6.3 stop-gap): Rulka's row 1 of MainWindow moved up to
+// row 0; the roll, stop and load buttons became the Home page.
+export const ROTATE: GridButton = {el: 'SwitchDireciton', icon: changeDirection, tooltip: 'TOOLTIP_ROTATE', col: 0, row: 0}
+
+// MainSettings: top of the number fields, one grid row plus a 16 px gap.
+export const MAIN_SETTINGS_FIELDS_TOP = 84
+
+// MainSettings height: the fields block ends with the last 48 px input.
+export const MAIN_SETTINGS_HEIGHT = MAIN_SETTINGS_FIELDS_TOP + (MAIN_FIELDS.length - 1) * 52 + 48
 
 // ---- Customization tab ----
 

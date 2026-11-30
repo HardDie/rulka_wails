@@ -60,7 +60,7 @@ test.describe('winner', () => {
     )
     const sounds = await played(page)
 
-    await page.locator('[data-el="DeleteCurrentElementButton"]').click()
+    await page.locator('[data-el="DeleteWinner"]').click()
 
     // The cell stays on the centre line, empty.
     await expect(cell(page, plan.winner)).toHaveAttribute('data-item', '0')
@@ -71,18 +71,18 @@ test.describe('winner', () => {
     await page.locator('[data-el="NavImages"]').click()
     await expect(rows(page)).toHaveCount(9)
     expect(await names(page)).toEqual(before.filter((n) => n !== winnerName))
-    // DeleteCurrentElementButton has no ClickSound.
+    // Delete winner has no click sound (Rulka's DeleteCurrentElementButton has no ClickSound).
     expect(await played(page)).toBe(sounds)
     expect((await calls(page)).map((c) => c[0])).toContain('DeleteWinner')
   })
 
-  test('a second delete removes nothing: the centre cell is empty', async ({page}) => {
+  test('no second delete: the button waits for the next winner (ADR 017 §5)', async ({page}) => {
     await spinToEnd(page, plan)
-    const del = page.locator('[data-el="DeleteCurrentElementButton"]')
+    const del = page.locator('[data-el="DeleteWinner"]')
     await del.click()
     await expect(cell(page, plan.winner)).toHaveAttribute('data-item', '0')
-    await del.click()
-    await expect.poll(async () => (await calls(page)).filter((c) => c[0] === 'DeleteWinner').length).toBe(2)
+    await expect(del).toBeDisabled()
+    expect((await calls(page)).filter((c) => c[0] === 'DeleteWinner')).toHaveLength(1)
     expect(await listNames(page)).toHaveLength(9)
   })
 })
@@ -112,7 +112,7 @@ test.describe('winner in Closed mode', () => {
     const toggles = (await calls(page)).filter((c) => c[0] === 'ToggleCover')
     expect(toggles).toEqual([['ToggleCover', other], ['ToggleCover', other]])
 
-    await page.locator('[data-el="DeleteCurrentElementButton"]').click()
+    await page.locator('[data-el="DeleteWinner"]').click()
     await expect(cell(page, plan.winner)).toHaveAttribute('data-item', '0')
     expect(await listNames(page)).toHaveLength(9)
   })

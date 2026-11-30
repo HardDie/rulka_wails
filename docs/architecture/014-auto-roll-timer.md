@@ -55,8 +55,8 @@ Use option 1.
    1. `TimerToggle`, `TimerStop`, `TimerSwitchDirection`.
    2. `SetTimerClock(d, h, m, s)`, `SetTimerPeriod(d, h, m, s)`.
 5. Frontend.
-   1. `lib/timer.ts`: field parse and format, icons, `TimerSounds`.
-   2. `TimerFields.svelte`: four inputs; each keystroke sends the fields.
+   1. `lib/timer.ts`: field parse and format, button labels, `TimerSounds`.
+   2. `TimerInput.svelte`: four inputs; each keystroke sends the fields.
    3. Common clips `TimerStart`, `TimerStop`, `ButtonClick` at volume 1.
 6. Not saved: the state lives only in memory.
 7. The controls move to the Home page ([ADR 017](017-simple-settings.md), P6.3).

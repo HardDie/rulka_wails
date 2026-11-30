@@ -148,18 +148,14 @@ test.describe('content panel at 1920x1080', () => {
     await expect(page.locator('[data-el="Viewer"]')).toHaveCount(0)
   })
 
-  test('main window buttons load a file or a folder', async ({page}) => {
+  test('Home buttons load a file or a folder into the list', async ({page}) => {
     await page.goto('/')
-    const main = page.locator('[data-el="MainWindow"]')
-    near(await box(main.locator('[data-el="OpenFileButton"]')), [1435, 85, 64, 64], 'open file')
-    near(await box(main.locator('[data-el="OpenFolderButton"]')), [1503, 85, 64, 64], 'open folder')
-
-    await main.locator('[data-el="OpenFolderButton"]').click()
+    await page.locator('[data-el="LoadFolder"]').click()
     await page.locator('[data-el="NavImages"]').click()
     await expect(rows(page)).toHaveCount(10)
 
     await page.locator('[data-el="NavHome"]').click()
-    await main.locator('[data-el="OpenFileButton"]').click()
+    await page.locator('[data-el="LoadImage"]').click()
     await page.locator('[data-el="NavImages"]').click()
     await expect(rows(page)).toHaveCount(1)
     expect(await calls(page)).toEqual(expect.arrayContaining(['OpenFolder', 'OpenFile']))

@@ -8,7 +8,7 @@ Tab 1 of the control panel (`ContentViewerWindow`) and the two load buttons of t
 |------|------|
 | `frontend/src/lib/contentList.ts` | Row geometry, the Unity scroll rule, scrollbar handle, button grid and button table |
 | `frontend/src/components/ContentPanel.svelte` | The tab 1 window and the `Viewer` list over the work area |
-| `frontend/src/components/MainWindow.svelte` | Tab 0; this page covers `OpenFileButton` and `OpenFolderButton`, [Settings panel](Settings-Panel) the rest |
+| `frontend/src/components/HomePage.svelte` | Since P6.3 Home's "Load folder" and "Load image" replace tab 0's `OpenFolderButton` and `OpenFileButton` ([Screen frame](Screen-Frame#home-page)) |
 | `frontend/src/components/GridButton.svelte` | A 64×64 icon button on the 68 px window grid |
 | `frontend/src/components/Scrollbar.svelte` | A Unity vertical scrollbar: sliced track and handle, drag in reference px |
 | `frontend/src/lib/backend.ts` | `content.openFile/openFolder/remove/clear` call the bindings |

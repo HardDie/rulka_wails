@@ -1,11 +1,7 @@
 // Auto-roll timer controls (TriggerTimer and Period, Mechanics §9).
 // Go owns the timer (internal/autoroll, ADR 014); this module turns its
-// state into field texts, icons and sounds, and typed text into fields.
+// state into field texts, button labels and sounds, and typed text into fields.
 import type {autoroll} from '../../wailsjs/go/models'
-import rollButton from '../assets/icons/rollButton.png'
-import pauseButton from '../assets/icons/pauseButton.png'
-import revertedDirection from '../assets/icons/revertedDirection.png'
-import forwardDirection from '../assets/icons/forwardDirection.png'
 
 export type TimerState = autoroll.State
 
@@ -44,14 +40,12 @@ export function withField(f: readonly number[] | null | undefined, i: number, v:
   return out
 }
 
-// Play button: rollButton while paused, pauseButton while running.
-export function playIcon(t: TimerState): string {
-  return t.running ? pauseButton : rollButton
-}
+// i18n keys of the unit after each field: days, hours, minutes, seconds.
+export const FIELD_UNITS = ['PORT_TIMER_DAYS', 'PORT_TIMER_HOURS', 'PORT_TIMER_MINUTES', 'PORT_TIMER_SECONDS'] as const
 
-// Direction toggle (ToggleImage): on (counting up) shows revertedDirection.
-export function directionIcon(t: TimerState): string {
-  return t.forward ? revertedDirection : forwardDirection
+// Start / Pause button: "Start" while stopped or paused, "Pause" while running.
+export function toggleLabel(t: TimerState): string {
+  return t.running ? 'PORT_TIMER_PAUSE' : 'PORT_TIMER_START'
 }
 
 // Common clips the timer plays (GlobalConfig.commonClips).

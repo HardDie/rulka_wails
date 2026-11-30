@@ -1,6 +1,6 @@
 # Screen frame
 
-The module screen in Svelte: Rulka's work window and the port's plain panel with text navigation. Decision records: ADR 008 (`docs/architecture/008-canvas-scaling.md`, scaling) and ADR 017 (`docs/architecture/017-simple-settings.md`, panel). The work window came in P3.1; the panel shell in P6.2.
+The module screen in Svelte: Rulka's work window and the port's plain panel with text navigation and the Home page. Decision records: ADR 008 (`docs/architecture/008-canvas-scaling.md`, scaling) and ADR 017 (`docs/architecture/017-simple-settings.md`, panel). The work window came in P3.1; the panel shell in P6.2; the Home page in P6.3.
 
 ## Files
 
@@ -15,7 +15,12 @@ The module screen in Svelte: Rulka's work window and the port's plain panel with
 | `frontend/src/components/Sliced.svelte` | A sliced Unity Image filling its parent |
 | `frontend/src/components/Screen.svelte` | Canvas, work window, panel box, nav row and the open page; mounted by `App.svelte` |
 | `frontend/src/components/WorkWindow.svelte` | Work window: `RouletterBackground`, tinted `View/Border`, `RouletteStrip`; also mounted by the OBS page |
-| `frontend/src/components/LegacyWindow.svelte` | P6.2 stop-gap: hosts an old Rulka-style window at Rulka's `Windows` rect |
+| `frontend/src/components/HomePage.svelte` | Home: Images, Roulette and Auto-roll timer cards (P6.3) |
+| `frontend/src/lib/home.ts` | Home rules: image count, last folder, which buttons are enabled |
+| `frontend/src/components/UiCard.svelte`, `UiButton.svelte`, `UiField.svelte` | Plain style parts: card with title, text button, field with label and hint; for every new page |
+| `frontend/src/components/TimerInput.svelte` | Four timer fields (d, h, m, s) in the plain style; logic in `lib/timer.ts` |
+| `frontend/src/components/LegacyWindow.svelte` | Stop-gap: hosts an old Rulka-style window at Rulka's `Windows` rect, or in the page's flow (`flow`) |
+| `frontend/src/components/MainSettings.svelte` | P6.3 stop-gap: the settings part of the old tab 0 (`MainWindow`), on Settings |
 | `frontend/src/components/PlainSave.svelte` | P6.2 stop-gap: a text "Save changes" button calling `SaveConfig` |
 
 ## How it works
@@ -28,20 +33,39 @@ The module screen in Svelte: Rulka's work window and the port's plain panel with
 * `PanelPage` fills the rest (y 85–1059, 478 wide) and scrolls (`overflow-y: auto`). `Screen` renders the `panel` snippet for the open page inside a `{#key}`, so only that page is mounted; switching drops the others' local state.
 * Page state lives in `Screen` (`page`, bindable); the rules are in `lib/nav.ts` (`go` ignores unknown pages).
 
+## Home page
+
+P6.3 (ADR 017 §5). `HomePage.svelte` fills `PanelPage` (`min-height: 100%`, `--ui-gap` padding) with three `UiCard`s. At 16:9 they fit without scrolling.
+
+| Card | Controls | Calls |
+|------|----------|-------|
+| `HomeImages` | `LoadFolder`, `LoadImage`; `ImageCount`; `LastFolder` (ellipsis, full path as `title`, "None yet" before a load) | `OpenFolder`, `OpenFile` |
+| `HomeRoulette` | `Roll` (primary), `Stop`, `DeleteWinner`, `Shuffle` | `Spin`, `Stop` (after the stop click), `DeleteWinner`, `Regenerate` |
+| `HomeTimer` | `TimerClock`; `TimerToggle` (Start / Pause), `TimerStop`; `TimerUp` / `TimerDown`; `TimerPeriod` with its hint | `SetTimerClock`, `TimerToggle`, `TimerStop`, `TimerSwitchDirection`, `SetTimerPeriod` |
+
+* `App.svelte` passes the state and the same actions the old `MainWindow` had. `stop()` plays `SOUND_BUTTON_STOP_CLICK_IMG` first; Delete winner plays nothing. Timer sounds stay in `App.svelte` (`TimerSounds`).
+* Disabled: load buttons and Roll while `state.loading`; Delete winner while `state.winner` is empty (`lib/home.ts`). Go clears the winner on a spin and after a delete.
+* Direction: the current way has `aria-pressed="true"` and an accent frame; a click on the other button calls `TimerSwitchDirection`, a click on the current one does nothing.
+* `TimerInput` keeps `TimerFields`' rules: two digits, every keystroke sends all four fields, the typed text stays while focused, Go's value on blur. Each field has its unit after it (`PORT_TIMER_DAYS` …).
+* `UiButton` is text only (`white-space: nowrap`): primary = accent fill, pressed = accent frame, disabled = 40 % opacity. The "Delete winner" row sizes buttons by their text (`.row.fit`), since the Russian label is long.
+* Text: `PORT_HOME_*` and `PORT_TIMER_*` in `port.json`.
+
 ## P6.2 stop-gap
 
-Until P6.3–P6.6 build the real pages, each page hosts the old window (ADR 017 §13.1):
+Until P6.4–P6.6 build the real pages, the other pages host old windows (ADR 017 §13.1). Home is real since P6.3.
 
 | Page | Hosted window | Plain Save |
 |------|---------------|------------|
-| Home | `MainWindow` (load, roll, timer and the eight number fields) | yes |
+| Home | none: `HomePage` | no |
 | Images | `ContentPanel` (its `Viewer` still covers the work window) | no |
-| Settings | `CustomizationWindow` (sprites, arrows, padding, sounds, language) | yes |
+| Settings | `CustomizationWindow`, then `MainSettings` below it (P6.3); the page scrolls | yes |
 | OBS | `ObsWindow` with its preview | no |
 
 * `LegacyWindow` puts the window at Rulka's `Windows` rect (x 1435, y 85, 404 × 960). So every old window keeps its layout and its spec-box tests.
 * It is positioned against the panel, not against the scrolling `PanelPage` (which is not positioned). An absolute box whose containing block lies outside a scroll container is not clipped by it, so the content list's `Viewer` still reaches over the work window.
-* `PlainSave` sits at the panel's bottom right (`--ui-gap` inset): "Save changes", accent filled with "Unsaved changes" while `state.unsaved`. It replaces the old top-right Save button and calls the same `SaveConfig`. It is on Home too, because Home still holds number fields.
+* `PlainSave` sits at the panel's bottom right (`--ui-gap` inset): "Save changes", accent filled with "Unsaved changes" while `state.unsaved`. It replaces the old top-right Save button and calls the same `SaveConfig`. Since P6.3 it is on Settings only: Home has no setting.
+* P6.3 stop-gap on Settings: `MainSettings` is the settings part of the old `MainWindow` (Rotate, the cell mode / random mode / image fill switchers, filtration, the eight number fields). Its buttons moved up to one row; the fields start 84 px below. Both old windows sit in `LegacyWindow flow` boxes: relative, in the page's flow, so the page scrolls and `CustomizationWindow` still starts at x 1435, y 85. The `MainSettings` box is 80 px taller than its content, so the end of the page scrolls clear of `PlainSave`. The page has no visible scrollbar in an overlay-scrollbar webview: scroll down below the sound list.
+* `CustomizationWindow`'s two lists call `preventDefault` on the wheel, so scrolling them does not also scroll the page.
 * ALT tooltips still work inside the hosted windows; the nav and `PlainSave` have none.
 
 ## Versus the reference

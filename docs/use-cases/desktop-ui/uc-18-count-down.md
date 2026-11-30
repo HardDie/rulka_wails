@@ -1,6 +1,6 @@
 # UC-18: Count down to a roll
 
-**Module:** `internal/autoroll`, `frontend/src/components/MainWindow.svelte`
+**Module:** `internal/autoroll`, `frontend/src/components/HomePage.svelte`
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The roulette rolls when a count-down reaches zero
@@ -8,15 +8,15 @@
 
 ## Main scenario (happy path)
 
-1. The user clicks `StartTimerBackward`.
-   1. Its icon turns to `forwardDirection`.
-2. The user types a time into the `TriggerTimer` fields.
+1. The user clicks "Count down" (`TimerDown`).
+   1. It gets the accent frame; "Count up" loses it.
+2. The user types a time into the "Clock" fields.
 3. The user types a period, or leaves any non-zero one.
-4. The user clicks `StartTimerForward`; `TimerStart` plays.
+4. The user clicks "Start"; `TimerStart` plays.
 5. Each second Go takes one second off the clock.
 6. At each multiple of the period, Go rolls (UC-07).
 7. At 00:00:00:00 Go rolls, since 0 is a multiple.
-8. The clock stops; `TimerStop` plays; the play icon turns back.
+8. The clock stops; `TimerStop` plays; the button reads "Start" again.
 
 ## Alternative scenarios and errors
 

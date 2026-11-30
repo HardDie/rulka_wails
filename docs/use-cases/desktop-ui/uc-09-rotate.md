@@ -1,14 +1,15 @@
 # UC-09: Rotate the roulette
 
-**Module:** `frontend/src/components/MainWindow.svelte`
+**Module:** `frontend/src/components/MainSettings.svelte`
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The strip turns by 90°
-**Preconditions:** Home is open
+**Preconditions:** Settings is open
 
 ## Main scenario (happy path)
 
 1. The user clicks `SwitchDireciton`.
+   1. Until P6.5 it sits below the customization window; scroll down.
 2. The frontend calls `Rotate`.
 3. Go adds 90° to `startRotation` (0, 90, 180, 270).
 4. Go recounts the cells for the new field and rebuilds the strip.

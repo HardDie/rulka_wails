@@ -83,38 +83,15 @@ async function compareShots(page: Page, info: TestInfo, refName: string, regions
 const mockState = (page: Page) => page.evaluate(() => (window as any).__wailsState)
 const calls = (page: Page) => page.evaluate(() => (window as any).__wailsCalls as unknown[][])
 const callNames = async (page: Page) => (await calls(page)).map((c) => c[0])
-const main = (page: Page) => page.locator('[data-el="MainWindow"]')
+// P6.3 stop-gap: MainWindow's settings part, below the customization window on Settings.
+const main = (page: Page) => page.locator('[data-el="MainSettings"]')
+async function openSettings(page: Page) {
+  await page.goto('/')
+  await page.locator('[data-el="NavSettings"]').click()
+  await expect(main(page)).toBeAttached()
+}
 const custom = (page: Page) => page.locator('[data-el="CustomizationWindowPrefab"]')
 const input = (scope: Locator, el: string) => scope.locator(`[data-el="${el}"] input`).first()
-
-test.describe('main tab vs ref-idle-10-images.png', () => {
-  test.use({viewport: {width: 1344, height: 756}, wailsState: refState()})
-
-  test('frames, labels and screenshot', async ({page}, info) => {
-    await page.goto('/')
-    await compareShots(page, info, 'ref-idle-10-images.png', {
-      roll: ['yellow', [1775, 85, 64, 64]],
-      regenerate: ['yellow', [1639, 85, 64, 64]],
-      remove: ['yellow', [1571, 85, 64, 64]],
-      rotate: ['yellow', [1435, 153, 64, 64]],
-      cellMode: ['yellow', [1503, 153, 64, 64]],
-      randomMode: ['yellow', [1571, 153, 64, 64]],
-      imageFill: ['yellow', [1639, 153, 64, 64]],
-      filtration: ['yellow', [1707, 153, 64, 64]],
-      stop: ['yellow', [1775, 153, 64, 64]],
-      trigger: ['yellow', [1437, 221, 200, 64]],
-      period: ['yellow', [1641, 221, 200, 64]],
-      timerPlay: ['yellow', [1437, 289, 64, 64]],
-      timerBack: ['yellow', [1573, 289, 64, 64]],
-      speed: ['yellow', [1437, 357, 100, 48]],
-      count: ['yellow', [1437, 721, 100, 48]],
-      speedLabel: ['white', [1545, 356, 294, 50]],
-      timeLabel: ['white', [1545, 512, 294, 50]],
-      countLabel: ['white', [1545, 720, 294, 50]],
-      periodLabel: ['white', [1639, 289, 200, 64]],
-    })
-  })
-})
 
 test.describe('customization tab vs ref-settings-customization.png', () => {
   test.use({viewport: {width: 1344, height: 756}, wailsState: refState()})
@@ -145,32 +122,17 @@ test.describe('customization tab vs ref-settings-customization.png', () => {
 test.describe('settings at 1920x1080', () => {
   test.use({viewport: {width: 1920, height: 1080}, wailsState: makeState({images: 10, cells: [4, 2, 1, 5, 8]})})
 
+  // MainSettings boxes from its top-left corner: one row of buttons, then the fields.
   const MAIN: [string, ...Box][] = [
-    ['DeleteCurrentElementButton', 1571, 85, 64, 64],
-    ['RegenerateButton', 1639, 85, 64, 64],
-    ['RollButton', 1775, 85, 64, 64],
-    ['SwitchDireciton', 1435, 153, 64, 64],
-    ['CellsModeSwitcher', 1503, 153, 64, 64],
-    ['RandomMode', 1571, 153, 64, 64],
-    ['ImageFillSwitcher', 1639, 153, 64, 64],
-    ['ToggleFiltration', 1707, 153, 64, 64],
-    ['StopButton', 1775, 153, 64, 64],
-    ['TriggerTimer', 1435, 221, 200, 132],
-    ['Period', 1639, 221, 200, 137],
-    ['StartTimerForward', 1435, 289, 64, 64],
-    ['StopTimer', 1503, 289, 64, 64],
-    ['StartTimerBackward', 1571, 289, 64, 64],
-    ['TimerName', 1639, 289, 200, 64],
-    ['RollSpeed', 1435, 357, 100, 48],
-    ['Acceleration', 1435, 409, 100, 48],
-    ['Decceleration', 1435, 461, 100, 48],
-    ['EvenTime', 1435, 513, 100, 48],
-    ['CellWidth', 1435, 565, 100, 48],
-    ['CellHeight', 1435, 617, 100, 48],
-    ['CellGap', 1435, 669, 100, 48],
-    ['CellCount', 1435, 721, 100, 48],
-    ['RollSpeed/FieldName', 1545, 356, 294.5, 50],
-    ['CellCount/FieldName', 1545, 720, 294.5, 50],
+    ['SwitchDireciton', 0, 0, 64, 64],
+    ['CellsModeSwitcher', 68, 0, 64, 64],
+    ['RandomMode', 136, 0, 64, 64],
+    ['ImageFillSwitcher', 204, 0, 64, 64],
+    ['ToggleFiltration', 272, 0, 64, 64],
+    ['RollSpeed', 0, 84, 100, 48],
+    ['Acceleration', 0, 136, 100, 48],
+    ['CellCount', 0, 448, 100, 48],
+    ['RollSpeed/FieldName', 110, 83, 294.5, 50],
   ]
 
   const CUSTOM: [string, ...Box][] = [
@@ -223,9 +185,21 @@ test.describe('settings at 1920x1080', () => {
     }
   }
 
-  test('main tab spec boxes', async ({page}) => {
-    await page.goto('/')
-    await check(main(page), MAIN)
+  test('main settings sit below the customization window, in the scrolling page', async ({page}) => {
+    await openSettings(page)
+    const win = page.locator('[data-el="MainSettingsWindow"]')
+    await win.scrollIntoViewIfNeeded()
+    const [x0, y0] = await box(main(page))
+    expect(Math.abs(x0 - 1435)).toBeLessThanOrEqual(1)
+    for (const [name, ...want] of MAIN) {
+      const got = await box(main(page).locator(`[data-el="${name}"]`).first())
+      const rel = [got[0] - x0, got[1] - y0, got[2], got[3]]
+      want.forEach((v, i) => expect(Math.abs(rel[i] - v), `${name} [${i}] got ${rel}`).toBeLessThanOrEqual(1))
+    }
+    // The page scrolled; the plain Save stays at the panel's bottom right.
+    const save = await box(page.locator('[data-el="PlainSaveButton"]'))
+    expect(save[1] + save[3]).toBeGreaterThan(1000)
+    expect(save[1] + save[3]).toBeLessThanOrEqual(1060)
   })
 
   test('customization tab spec boxes', async ({page}) => {
@@ -236,8 +210,8 @@ test.describe('settings at 1920x1080', () => {
     await check(custom(page).locator('[data-el="BACKGROUND_MUSIC"]'), SOUND_ROW)
   })
 
-  test('fields show the module defaults and the timer reads zero', async ({page}) => {
-    await page.goto('/')
+  test('fields show the module defaults', async ({page}) => {
+    await openSettings(page)
     const values = await main(page).locator('[data-el="NumericalBlock"] input').evaluateAll(
       (els) => els.map((e) => (e as HTMLInputElement).value))
     expect(values).toEqual(['2000', '800', '300', '2', '1000', '196', '10', '5'])
@@ -245,17 +219,10 @@ test.describe('settings at 1920x1080', () => {
       (els) => els.map((e) => (e as HTMLInputElement).maxLength))
     expect(maxlen).toEqual([4, 4, 4, 3, 4, 4, 4, 2])
     await expect(main(page).locator('[data-el="RollSpeed/FieldName"]')).toHaveText('Скорость')
-    for (const t of ['TriggerTimer', 'Period']) {
-      const timer = main(page).locator(`[data-el="${t}"]`)
-      await expect(timer).not.toHaveAttribute('data-inert')
-      const digits = await timer.locator('input').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))
-      expect(digits.join(':')).toBe('00:00:00:00')
-    }
-    await expect(main(page).locator('[data-el="DeleteCurrentElementButton"]')).not.toHaveAttribute('data-inert')
   })
 
   test('change a value: state updates, save, value persists after reload', async ({page}) => {
-    await page.goto('/')
+    await openSettings(page)
     const save = page.locator('[data-el="PlainSaveButton"]')
     await expect(save).not.toHaveAttribute('data-unsaved')
     const speed = input(main(page), 'RollSpeed')
@@ -271,12 +238,13 @@ test.describe('settings at 1920x1080', () => {
     expect(await callNames(page)).toContain('SaveConfig')
 
     await page.reload()
+    await page.locator('[data-el="NavSettings"]').click()
     await expect(input(main(page), 'RollSpeed')).toHaveValue('1500')
     await expect(page.locator('[data-el="PlainSaveButton"]')).not.toHaveAttribute('data-unsaved')
   })
 
   test('inputs clamp like Rulka and keep empty text while typing', async ({page}) => {
-    await page.goto('/')
+    await openSettings(page)
     const speed = input(main(page), 'RollSpeed')
     await speed.fill('0')
     await expect(speed).toHaveValue('1')
@@ -300,7 +268,7 @@ test.describe('settings at 1920x1080', () => {
   })
 
   test('cell count rewrites the cell height', async ({page}) => {
-    await page.goto('/')
+    await openSettings(page)
     await input(main(page), 'CellCount').fill('3')
     await expect.poll(async () => (await calls(page)).filter((c) => c[0] === 'SetCellCount')).toEqual([['SetCellCount', 3]])
     await input(main(page), 'CellCount').blur()
@@ -310,7 +278,7 @@ test.describe('settings at 1920x1080', () => {
   })
 
   test('switchers cycle and the filtration toggles', async ({page}) => {
-    await page.goto('/')
+    await openSettings(page)
     const mode = main(page).locator('[data-el="RandomMode"]')
     await expect(mode).toHaveAttribute('data-tooltip', 'TOOLTIP_MODE_RANDOM_SCREEN')
     const seen: number[] = []
@@ -341,29 +309,12 @@ test.describe('settings at 1920x1080', () => {
     expect((await mockState(page)).config.imageParameters.filtation).toBe(true)
   })
 
-  test('roll, stop, rotate, regenerate and delete winner call the bindings; stop clicks', async ({page}) => {
-    await page.addInitScript(() => {
-      const w = window as any
-      w.__played = []
-      // Fall back to <audio> elements so the spy sees every clip.
-    delete (window as any).AudioContext
-    HTMLMediaElement.prototype.play = function () {
-        w.__played.push(this.src)
-        return Promise.resolve()
-      }
-    })
-    await page.goto('/')
-    await main(page).locator('[data-el="RollButton"]').click()
-    await main(page).locator('[data-el="StopButton"]').click()
-    await main(page).locator('[data-el="RegenerateButton"]').click()
+  test('rotate calls the binding and lights the plain Save', async ({page}) => {
+    await openSettings(page)
     await main(page).locator('[data-el="SwitchDireciton"]').click()
-    await main(page).locator('[data-el="DeleteCurrentElementButton"]').click()
-    await expect.poll(() => callNames(page)).toEqual(
-      expect.arrayContaining(['Spin', 'Stop', 'Regenerate', 'Rotate', 'DeleteWinner']))
+    await expect.poll(() => callNames(page)).toContain('Rotate')
     expect((await mockState(page)).config.startRotation).toBe(90)
     await expect(page.locator('[data-el="PlainSaveButton"]')).toHaveAttribute('data-unsaved', '')
-    const played = await page.evaluate(() => (window as any).__played as string[])
-    expect(played.some((s) => /wrongGuess/.test(s))).toBe(true)
   })
 
   test('customization edits arrows, geometry, padding, colors and volumes', async ({page}) => {
