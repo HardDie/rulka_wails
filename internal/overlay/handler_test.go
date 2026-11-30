@@ -38,7 +38,7 @@ func do(h http.Handler, method, target, host string) *httptest.ResponseRecorder 
 }
 
 func TestHandlerRoutes(t *testing.T) {
-	h := Handler(fakeImages, testPage())
+	h := Handler(fakeImages, testPage(), nil)
 	for _, c := range []struct {
 		method, path string
 		code         int
@@ -82,7 +82,7 @@ func TestHandlerRoutes(t *testing.T) {
 }
 
 func TestHandlerPageHeaders(t *testing.T) {
-	rec := do(Handler(fakeImages, testPage()), "GET", "/", "")
+	rec := do(Handler(fakeImages, testPage(), nil), "GET", "/", "")
 	if rec.Header().Get("Cache-Control") != "no-cache" || rec.Header().Get("X-Content-Type-Options") != "nosniff" {
 		t.Errorf("headers %v", rec.Header())
 	}
@@ -92,21 +92,21 @@ func TestHandlerPageHeaders(t *testing.T) {
 }
 
 func TestHandlerNoPage(t *testing.T) {
-	h := Handler(fakeImages, nil)
+	h := Handler(fakeImages, nil, nil)
 	if rec := do(h, "GET", "/", ""); rec.Code != http.StatusServiceUnavailable {
 		t.Errorf("/ without build: %d", rec.Code)
 	}
 	if rec := do(h, "GET", "/assets/app.js", ""); rec.Code != http.StatusNotFound {
 		t.Errorf("asset without build: %d", rec.Code)
 	}
-	h = Handler(fakeImages, fstest.MapFS{"index.html": {Data: []byte("x")}})
+	h = Handler(fakeImages, fstest.MapFS{"index.html": {Data: []byte("x")}}, nil)
 	if rec := do(h, "GET", "/", ""); rec.Code != http.StatusServiceUnavailable {
 		t.Errorf("/ without overlay.html: %d", rec.Code)
 	}
 }
 
 func TestHandlerMethods(t *testing.T) {
-	h := Handler(fakeImages, testPage())
+	h := Handler(fakeImages, testPage(), nil)
 	for _, m := range []string{"POST", "PUT", "DELETE", "PATCH", "OPTIONS"} {
 		for _, p := range []string{"/", "/img/1", "/assets/app.js", "/nothing"} {
 			rec := do(h, m, p, "")
@@ -118,7 +118,7 @@ func TestHandlerMethods(t *testing.T) {
 }
 
 func TestHandlerTraversal(t *testing.T) {
-	h := Handler(fakeImages, testPage())
+	h := Handler(fakeImages, testPage(), nil)
 	for _, p := range []string{
 		"/assets/../secret.txt",
 		"/assets/../../etc/passwd",
@@ -139,7 +139,7 @@ func TestHandlerTraversal(t *testing.T) {
 }
 
 func TestHandlerHost(t *testing.T) {
-	h := Handler(fakeImages, testPage())
+	h := Handler(fakeImages, testPage(), nil)
 	for host, code := range map[string]int{
 		"127.0.0.1:4747":     200,
 		"127.0.0.1":          200,

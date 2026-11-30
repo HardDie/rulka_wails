@@ -44,6 +44,12 @@ type Options struct {
 	Images http.Handler
 	// Page is the frontend build: PageFile and assets/. May be nil.
 	Page fs.FS
+	// Source is the roulette service for /events; nil: no stream.
+	Source Source
+	// Now and Tick are the stream's clock and keep-alive ticker;
+	// nil is the system clock and KeepAlive (StreamOptions).
+	Now  func() time.Time
+	Tick Ticker
 	// OnStatus, if set, gets every status change, outside the lock.
 	OnStatus func(Status)
 	// Logf, if set, gets warnings; default discards them.
@@ -71,8 +77,12 @@ func New(o Options) *Server {
 	if logf == nil {
 		logf = func(string, ...any) {}
 	}
+	var events http.Handler
+	if o.Source != nil {
+		events = NewStream(o.Source, StreamOptions{Now: o.Now, Tick: o.Tick, Logf: logf})
+	}
 	srv := &Server{
-		handler:  Handler(o.Images, o.Page),
+		handler:  Handler(o.Images, o.Page, events),
 		onStatus: o.OnStatus,
 		logf:     logf,
 		host:     s.Host,
@@ -107,8 +117,8 @@ func (s *Server) Start() error {
 	return err
 }
 
-// Stop closes the listener and waits up to ShutdownTimeout for open
-// requests. Stopped already: no-op. Status becomes Stopped.
+// Stop closes the listener, ends every /events stream and waits up to
+// ShutdownTimeout for open requests. Stopped already: no-op. Status becomes Stopped.
 func (s *Server) Stop() error {
 	s.mu.Lock()
 	srv := s.srv
@@ -205,15 +215,19 @@ func (s *Server) notify(st Status) {
 	}
 }
 
-// newHTTPServer builds an http.Server that, on Shutdown, closes
-// connections that never sent a request. Shutdown would wait up to
-// 5 s for them; browsers open such preconnects.
+// newHTTPServer builds an http.Server that, on Shutdown:
+//   - cancels every request context, which ends /events streams
+//     (ADR 015 §6.4); Shutdown would wait for them;
+//   - closes connections that never sent a request. Shutdown would
+//     wait up to 5 s for them; browsers open such preconnects.
 func newHTTPServer(h http.Handler) *http.Server {
 	var mu sync.Mutex
 	fresh := map[net.Conn]bool{}
+	base, cancel := context.WithCancel(context.Background())
 	srv := &http.Server{
 		Handler:           h,
 		ReadHeaderTimeout: 10 * time.Second,
+		BaseContext:       func(net.Listener) context.Context { return base },
 		ConnState: func(c net.Conn, st http.ConnState) {
 			mu.Lock()
 			defer mu.Unlock()
@@ -226,6 +240,7 @@ func newHTTPServer(h http.Handler) *http.Server {
 	}
 	// Runs after Shutdown closed the listener: no new conns appear.
 	srv.RegisterOnShutdown(func() {
+		cancel()
 		mu.Lock()
 		defer mu.Unlock()
 		for c := range fresh {

@@ -124,6 +124,8 @@ Use options 1, 5, 6, 8, 10 and 12.
    8. `Stop` closes connections that never sent a request.
       1. Browsers preconnect; `Shutdown` would wait 5 s for them.
    9. After a failed start, `SetPort` tries the new port at once.
+   10. Shutdown cancels every request context of that listener.
+       1. Streams end at once, on `Stop` and on the old port of `SetPort`.
 7. Host binding.
    1. The UI never edits `host`; only the file does.
    2. `0.0.0.0` or a LAN IP is allowed and logged as a warning.
@@ -136,6 +138,8 @@ Use options 1, 5, 6, 8, 10 and 12.
       1. Else 403; this blocks DNS rebinding.
    5. The stream drops paths: `items[].path`, `retained[].path`, `lastFolder`.
       1. Names stay; the page needs no file paths.
+      2. The keys are left out, not sent empty.
+      3. Code: `overlay.Sanitize`, type `PageState`.
 9. State stream.
    1. `Content-Type: text/event-stream`, `Cache-Control: no-store`.
    2. First line `retry: 1000`.
@@ -145,10 +149,17 @@ Use options 1, 5, 6, 8, 10 and 12.
    6. No other event types.
       1. Spin, winner and config are fields of `state` (ADR 006).
    7. No `id:` or replay: a snapshot is complete.
+   8. `retry: 1000` is a block of its own, before the first event.
+   9. `data` is one line of JSON; `at` is its first key.
+   10. `HEAD /events`: headers only, no stream.
+   11. Code: `overlay.Stream`; the server builds it from `Options.Source`.
 10. Slow clients.
     1. Each client has a one-slot mailbox; a newer state replaces it.
     2. `OnChange` never blocks on a client.
     3. A full state per message makes dropping safe.
+    4. A client skips a state not newer than the last one it sent.
+    5. Each state is encoded once and shared by all clients.
+    6. The stream subscribes while at least one client is open.
 11. Late and reconnecting clients.
     1. The snapshot carries `spin.plan` and `spin.startedAt`.
     2. The animator jumps to `offset(plan, now − startedAt)`.
@@ -158,6 +169,7 @@ Use options 1, 5, 6, 8, 10 and 12.
        1. Versions restart with the app; `newer()` alone would reject.
 12. Clock skew.
     1. The server sets `at` to its now just before it writes an event.
+       1. The snapshot's own `at` is not streamed.
     2. Sample: `at − Date.now()` when the event arrives.
     3. Estimate: the largest sample of the last 60 s.
        1. Largest means least network delay.

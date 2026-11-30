@@ -157,6 +157,17 @@ func TestAppOverlay(t *testing.T) {
 	if resp.StatusCode != http.StatusNotFound {
 		t.Errorf("unloaded image: %d", resp.StatusCode)
 	}
+	// The state stream is wired to the service.
+	resp, err = http.Get(fmt.Sprintf("http://127.0.0.1:%d%s", port, overlay.EventsPath))
+	if err != nil {
+		t.Fatal(err)
+	}
+	head := make([]byte, 64)
+	n, _ := io.ReadAtLeast(resp.Body, head, len("retry: 1000\n\nevent: state\n"))
+	resp.Body.Close()
+	if !strings.HasPrefix(string(head[:n]), "retry: 1000\n\nevent: state\ndata: {") {
+		t.Errorf("GET /events: %q", head[:n])
+	}
 	a.shutdown(context.Background())
 	if st := a.Overlay.Status(); st.State != overlay.Stopped {
 		t.Errorf("after shutdown %+v", st)

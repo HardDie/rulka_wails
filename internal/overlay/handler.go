@@ -1,7 +1,7 @@
 // Package overlay serves the OBS Browser Source page over HTTP.
 //
-// It owns the HTTP server, its routes and the overlay.json settings
-// file. It has no Wails import. Design: ADR 015
+// It owns the HTTP server, its routes, the /events state stream and
+// the overlay.json settings file. It has no Wails import. Design: ADR 015
 // (docs/architecture/015-obs-overlay.md).
 package overlay
 
@@ -26,17 +26,20 @@ const AssetsPrefix = "/assets/"
 //	/          PageFile from page
 //	/assets/*  files under assets/ in page
 //	/img/{id}  images, passed to the media handler
+//	/events    the state stream, passed to events
 //
 // Other paths are 404, other methods 405.
 // A Host header that is not an IP literal or localhost is 403.
 // page may be nil: then / is 503 and /assets/* 404.
-func Handler(images http.Handler, page fs.FS) http.Handler {
-	return &handler{images: images, page: page}
+// events may be nil: then /events is 404.
+func Handler(images http.Handler, page fs.FS, events http.Handler) http.Handler {
+	return &handler{images: images, page: page, events: events}
 }
 
 type handler struct {
 	images http.Handler
 	page   fs.FS
+	events http.Handler
 }
 
 func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -58,6 +61,8 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.serveFile(w, r, strings.TrimPrefix(p, "/"))
 	case strings.HasPrefix(p, media.Prefix) && digits(strings.TrimPrefix(p, media.Prefix)):
 		h.images.ServeHTTP(w, r)
+	case p == EventsPath && h.events != nil:
+		h.events.ServeHTTP(w, r)
 	default:
 		http.NotFound(w, r)
 	}

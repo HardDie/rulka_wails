@@ -108,6 +108,7 @@ func newApp(p Paths, rt bindings.Runtime, page fs.FS) *App {
 			Port:   ov.Port,
 			Images: images,
 			Page:   page,
+			Source: svc,
 			Logf:   log.Printf,
 		}),
 		overlaySettings: ov,
