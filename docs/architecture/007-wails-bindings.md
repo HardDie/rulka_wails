@@ -83,6 +83,10 @@ Use options 1 and 5.
 8. Struct `Global` binds `internal/global`: the UI language (ADR 013).
 9. Struct `Overlay` binds the overlay server and `overlay.json` (ADR 016).
    1. Event `overlay:status`, `bindings.OverlayStatusEvent`.
+10. Changed by [ADR 017](017-simple-settings.md), from P6.5.
+    1. Struct `Settings`: `Get` and `Save` of one form.
+    2. Live setters go: `UpdateConfig`, `Rotate`, `SetCellCount`, `SaveConfig`.
+    3. `Overlay` keeps `Status`, `URL`, `CopyURL`; `Global` goes.
 
 ## Consequences
 

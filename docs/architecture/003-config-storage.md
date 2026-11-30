@@ -51,6 +51,9 @@ Use option 1.
    2. Temp file, then rename.
    3. Only on explicit save, like Rulka's Save button.
 5. Code: `internal/config`.
+6. Changed by [ADR 017](017-simple-settings.md), from P6.5.
+   1. Removed features keep their keys; `Clamp()` forces their defaults.
+   2. Save is the Settings page's "Save changes" (`bindings.Settings.Save`).
 
 ## Consequences
 

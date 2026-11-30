@@ -59,6 +59,8 @@ Use option 1.
    2. `TimerFields.svelte`: four inputs; each keystroke sends the fields.
    3. Common clips `TimerStart`, `TimerStop`, `ButtonClick` at volume 1.
 6. Not saved: the state lives only in memory.
+7. The controls move to the Home page ([ADR 017](017-simple-settings.md), P6.3).
+   1. Plain text buttons; bindings and logic unchanged.
 
 ## Consequences
 

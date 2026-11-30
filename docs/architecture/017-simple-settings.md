@@ -1,0 +1,384 @@
+# 17. Simple settings: plain panel, draft and one Save
+
+* **Status:** Accepted
+* **Date:** 2026-11-30
+* **Authors:** @HardDie
+
+---
+
+## Context
+
+1. Owner decisions of 2026-11-30 (`docs/roadmap/phase-6-simple-settings.md`).
+   1. The work window stays as Rulka draws it.
+   2. The right panel becomes a plain panel with text controls.
+   3. Pages: Home, Images, Settings, OBS.
+   4. Settings are grouped; checkboxes and radios, not icons.
+   5. Each field has a label and a short hint.
+   6. Edits are a draft until "Save changes".
+   7. Save applies and writes to disk at once.
+   8. Removed: colors and themes, own sprite and sound files.
+   9. Removed: arrow size and position, Alternate cell mode.
+2. Today the panel copies Rulka (ADR 011, 012, 013, 016).
+   1. Six icon tabs; 64 px sprite buttons; ALT tooltips.
+   2. Every keystroke applies at once (ADR 012).
+   3. A red top-right Save button writes `config.json`.
+   4. Language and overlay save at once, with no Save (ADR 013, 016).
+3. ADR 012 has a known race.
+   1. Each edit starts from the last state Go sent.
+   2. Two fast edits to different fields can undo each other.
+4. Reference for the save model: `HardDie/ytmemchat_wails`, `ConfigPane.svelte`.
+   1. Settings grouped into cards.
+   2. Label and hint per field; toggles and selects.
+   3. Edits stay a draft.
+   4. A sticky "Save changes" applies and persists in one call.
+5. The work window and the OBS page share `WorkWindow.svelte` (ADR 015).
+6. `config.json` keeps Rulka's keys (ADR 003).
+7. Geometry: the canvas is 1920 reference px wide (ADR 008).
+   1. Work window: x 20–1406, 1386 × 1040, centred vertically.
+   2. Old panel: x 1420–1855, top 70, bottom 20; Save button at the corner.
+
+## Considered options
+
+1. **Panel: plain CSS in reference px, inside the scaled canvas**
+   1. Won.
+   2. One scale for the whole window, as ADR 008.
+   3. The work window keeps its place and size.
+2. **Panel: outside the canvas, in screen px**
+   1. Lost.
+   2. The canvas would have to shrink; the work window would move.
+3. **Panel: keep Rulka's tabs and sprites, add text labels**
+   1. Lost: owner wants plain text controls.
+4. **Images: list inside the panel, native scroll**
+   1. Won.
+   2. The roulette stays visible while the list is edited.
+   3. No custom scroll model or sprite scrollbars.
+5. **Images: list over the work window, like Rulka's viewer**
+   1. Lost.
+   2. Hides the roulette; needs ADR 011's centred scroll model.
+6. **Save: draft in the frontend, one Go `Save` call**
+   1. Won.
+   2. Like the reference pane.
+   3. No per-keystroke traffic, so no race.
+7. **Save: keep live apply, plus a Save button**
+   1. Lost: owner wants a draft; keeps the ADR 012 race.
+8. **Save: draft held in Go**
+   1. Lost.
+   2. Two configs in the state; the OBS page needs neither.
+9. **Save: one button per group**
+   1. Lost: more buttons, partial saves.
+10. **Unsaved flag: draft differs from the last saved form, in the frontend**
+    1. Won.
+    2. Go applies only what it saves, so Go has nothing unsaved.
+    3. Only the app window edits; the OBS page has no Save.
+11. **Unsaved flag: keep `State.unsaved` in Go**
+    1. Lost: always false after this change.
+12. **Removed fields: keep the keys, force defaults in `Clamp`**
+    1. Won.
+    2. The file still decodes as Rulka's module JSON.
+    3. Work window and OBS page draw what the UI can set.
+13. **Removed fields: drop the keys**
+    1. Lost.
+    2. Rulka would fill them with constructor defaults.
+    3. Those differ: arrow 0.4 / 0.75 / 0.35, not 0.5 / 0.85 / 0.6.
+14. **Removed fields: keep stored values, hide the controls**
+    1. Lost: views would draw colors no control can change.
+
+## Decision
+
+Use options 1, 4, 6, 10 and 12.
+
+1. Work window.
+   1. Unchanged: place, size, look, sprites, tints (ADR 008, 009).
+   2. `WorkWindow.svelte` stays shared with the OBS page (ADR 015).
+   3. Cell clicks in Closed mode still call `ToggleCover`.
+2. Panel box.
+   1. `data-el="Panel"`, in reference px inside the canvas.
+   2. `right: 20px; width: 480px; top: 20px; bottom: 20px`.
+   3. So x 1420–1900; at 16:9 its top and bottom match the work window.
+   4. Removed: `ControlPanel` sprite, `TabController`, `SaveButton`.
+   5. Removed: ALT tooltips; hints replace them.
+3. Navigation.
+   1. `data-el="PanelNav"`: one row of four text buttons, 64 px high.
+   2. Home, Images, Settings, OBS; start page Home.
+   3. The current page has `aria-current="page"` and the accent underline.
+   4. Below it, `data-el="PanelPage"`: the open page, `overflow-y: auto`.
+   5. Only the open page is mounted.
+   6. Pure rules in `lib/nav.ts` (replaces `lib/tabs.ts`).
+4. Visual style.
+   1. Tokens in `styles/tokens.css`, prefix `--ui-`.
+   2. Font: `--font-ui` (Tahoma, then Wine Tahoma; ADR 002).
+   3. No Rulka sprites or icons in the panel.
+   4. Cards: one per group, title, then fields.
+   5. Buttons: text only; primary uses the accent fill.
+   6. Fields: label, control, hint below in the muted color.
+   7. Focus: 2 px accent outline.
+
+   | Token | Value | Use |
+   |-------|-------|-----|
+   | `--ui-bg` | `#121212` | Panel background, as `--color-bg` |
+   | `--ui-card` | `#1e1e1e` | Card background |
+   | `--ui-line` | `#3a3a3a` | Card and field borders |
+   | `--ui-text` | `#ffffff` | Text |
+   | `--ui-muted` | `#a0a0a0` | Hints |
+   | `--ui-accent` | `#26b633` | Primary button, current page, checks; Rulka's frame green |
+   | `--ui-on-accent` | `#121212` | Text on the accent |
+   | `--ui-danger` | `#c71f29` | Errors, invalid fields |
+   | `--ui-radius` | `6px` | Cards, buttons, fields |
+   | `--ui-gap` | `16px` | Padding and gaps |
+   | `--ui-font` | `22px` | Labels, buttons |
+   | `--ui-font-small` | `18px` | Hints, errors |
+   | `--ui-font-title` | `26px` | Card titles, nav |
+
+5. Home page (P6.3).
+   1. Card "Images": Load folder, Load image.
+      1. Image count and the last folder (ellipsis, full path as title).
+   2. Card "Roulette": Roll (primary), Stop, Delete winner, Shuffle.
+      1. Delete winner is disabled without a winner.
+      2. Shuffle is `Regenerate`: refill the cells.
+      3. Stop plays the stop click, as now.
+      4. Load and roll buttons are disabled while `state.loading`.
+   3. Card "Auto-roll timer" (ADR 014, unchanged logic).
+      1. Clock: four fields d, h, m, s, 0–99.
+      2. Start / Pause, Stop, direction (text: "Count down" / "Count up").
+      3. Period: four fields; hint "0: never rolls".
+      4. Timer fields stay live: the timer is runtime state, not a setting.
+   4. No setting on Home; Rotate moves to Settings.
+6. Images page (P6.4).
+   1. Buttons: Load folder, Load image, Clear.
+   2. Then the image count.
+   3. List inside the page, native scroll, top-aligned.
+   4. Row: number, thumbnail, name, "Remove" button.
+      1. Thumbnail 112 × 63, `object-fit: contain`, `/img/{id}`.
+      2. Thumbnail smoothing follows the saved `filtation`.
+      3. Long names end with an ellipsis; full name as title.
+   5. Empty list: one line of text.
+   6. The scroll place is lost on a page switch.
+7. Draft and save model, for every setting.
+   1. One form, Go `bindings.Form`, TS `Form` in `lib/form.ts`.
+      1. `config`: the whole `config.Config`.
+      2. `language`: `"ru"` or `"en"`.
+      3. `overlay`: `{enabled, port}`.
+   2. Binding `bindings.Settings`.
+      1. `Get() Form`: what Go holds now.
+      2. `Save(Form) (Form, error)`: validate, apply, write, return.
+      3. One mutex orders calls.
+   3. `Save` steps.
+      1. Unknown language or port outside 1024–65535: error, nothing changes.
+      2. Config: `Clamp()`, which also forces the removed fields (§11).
+      3. Apply config: `Service.ApplyConfig(c)`, one update, one state.
+      4. Apply language: `global.Store`.
+      5. Apply overlay: port, then start or stop (ADR 015 §6).
+      6. A busy port is not a `Save` error; it shows in the OBS status.
+      7. The saved port is the one the server has (as ADR 016).
+      8. Write `config.json`, `global.json`, `overlay.json`.
+      9. All three every time; each temp file, then rename.
+      10. Return the form Go now holds; a write error is the error.
+   4. Frontend state.
+      1. `base`: the last form from `Get` or `Save`.
+      2. `draft`: a copy the Settings and OBS pages edit.
+      3. Both are `$state` in `App.svelte`; logic is pure in `lib/form.ts`.
+      4. `dirty`: draft differs from base, deep compare.
+      5. `errors`: per-field validation of the draft.
+      6. State events never touch the draft.
+   5. Save bar.
+      1. `data-el="SaveBar"`, sticky at the bottom of Settings and OBS.
+      2. Text "Unsaved changes" while dirty.
+      3. "Save changes" enabled when dirty, valid and not saving.
+      4. Success: base and draft become the returned form.
+      5. Error: the text shows in the bar; draft stays; Save retries.
+   6. Leaving with a dirty draft.
+      1. Settings and OBS share one draft; moving between them asks nothing.
+      2. To Home or Images: a dialog "Save", "Discard", "Stay".
+      3. Save: save, then go; on error stay and show it.
+      4. Discard: draft = base, then go.
+      5. Closing the app does not ask; the draft is lost.
+   7. Bindings removed in P6.5.
+      1. `Roulette`: `UpdateConfig`, `Rotate`, `SetCellCount`, `SaveConfig`.
+      2. `Overlay`: `Settings`, `SetEnabled`, `SetPort`.
+      3. `Global` as a whole; `Settings.Get` gives the language.
+   8. Bindings kept.
+      1. `Roulette`: `State`, `OpenFolder`, `OpenFile`, `Remove`, `Clear`.
+      2. `Roulette`: `Spin`, `Stop`, `DeleteWinner`, `Regenerate`, `ToggleCover`.
+      3. `Roulette`: the timer methods (ADR 014).
+      4. `Overlay`: `Status`, `URL`, `CopyURL`; event `overlay:status`.
+   9. Go service.
+      1. `ApplyConfig(c) config.Config` replaces `UpdateConfig`, `Rotate`, `SetCellCount`.
+      2. `SaveConfig`, `Options.SaveConfig` and `State.unsaved` go.
+      3. The binding writes the files; the service does no config IO.
+   10. Language and overlay now follow Save.
+       1. Before: a click saved at once (ADR 013, 016).
+       2. The UI language switches after Save.
+   11. The ADR 012 race is gone.
+       1. No call per keystroke; one call carries the whole form.
+       2. Go applies it under one lock.
+8. Number fields.
+   1. `<input type="text" inputmode="numeric">`, digits only.
+   2. Empty or out of range: red border, error "Allowed: min–max".
+   3. The draft keeps the typed number; no clamping in the frontend.
+   4. Save is disabled while any field is invalid.
+   5. Go still clamps every value (defence).
+   6. Limits in `lib/form.ts`; `TestFrontendLimits` checks them against Go.
+9. Cell count and height.
+   1. Count is not stored (wiki Config); the form derives it.
+   2. `lib/form.ts` mirrors `FieldSize`, `CellsCount`, `WithCellsCount`.
+   3. Editing count rewrites the draft height.
+   4. Editing height or gap changes the shown count.
+   5. Editing rotation or field padding keeps the count, rewrites height.
+   6. Go repeats the same recount on apply; the result is the same.
+   7. Vitest: 5 × 196 at defaults; 7 × 187 at 90° (wiki Mechanics §8).
+10. Settings page groups and fields (P6.5).
+    1. Defaults and ranges from wiki Config; strings in `port.json`.
+    2. Keys: `PORT_SET_<NAME>`, hint `PORT_SET_<NAME>_HINT`.
+    3. Group titles: `PORT_SET_GROUP_<NAME>`.
+    4. Option names: `PORT_SET_<NAME>_<VALUE>`.
+    5. Control: num = number field, cb = checkbox, radio = radio group.
+
+    | Group (EN / RU) | Field | Config | Control | Range | Default |
+    |-----------------|-------|--------|---------|-------|---------|
+    | Spin / Вращение | Speed / Скорость | `moveSpeed` | num | 1–9999 | 2000 |
+    | | Acceleration / Разгон | `acceleration` | num | 0–9999 | 800 |
+    | | Deceleration / Торможение | `decceleration` | num | 1–9999 | 300 |
+    | | Spin time / Время вращения | `evenMoveTimer` | num | 0–999 | 2 |
+    | Cells / Ячейки | Cell width / Ширина ячейки | `cellWidth` | num | 1–1600 | 1000 |
+    | | Cell height / Высота ячейки | `cellHeight` | num | 1–900 | 196 |
+    | | Gap / Промежуток | `cellGap` | num | 0–1600 | 10 |
+    | | Cell count / Число ячеек | derived | num | 1–99 | 5 |
+    | | Rotation / Поворот | `startRotation` | radio | 0°, 90°, 180°, 270° | 0° |
+    | | Cell mode / Режим ячеек | `cellMode` | radio | Open 0, Closed 2 | Open |
+    | Choosing images / Выбор картинок | Order / Порядок | `allowDuplicates` | radio | 0–3 | 1 |
+    | Image in cell / Картинка в ячейке | Size / Размер | `imageParameters.imageFill` | radio | 0–2 | 1 |
+    | | Smooth scaling / Сглаживание | `imageParameters.filtation` | cb | | off |
+    | | Padding left, right / Отступ слева, справа | `imageParameters.padding` | num ×2 | 0–500 | 15 |
+    | | Padding top, bottom / Отступ сверху, снизу | `imageParameters.padding` | num ×2 | 0–250 | 15 |
+    | Arrows / Стрелки | Left arrow / Левая стрелка | `arrowsPresence[0]` | cb | | off |
+    | | Right arrow / Правая стрелка | `arrowsPresence[1]` | cb | | on |
+    | Field / Поле | Padding left, right / Отступ слева, справа | `fieldSize` | num ×2 | 0–800 | 10 |
+    | | Padding top, bottom / Отступ сверху, снизу | `fieldSize` | num ×2 | 0–500 | 10 |
+    | Sounds / Звуки | Background music / Фоновая музыка | `BACKGROUND_MUSIC_IMG` | num % | 0–100 | 100 |
+    | | Arrow tick / Щелчок стрелки | `ARROW_SOUND_IMG` | num % | 0–100 | 100 |
+    | | Winner / Победитель | `ROLL_WINNER_IMG` | num % | 0–100 | 100 |
+    | | Stop button / Кнопка «Стоп» | `SOUND_BUTTON_STOP_CLICK_IMG` | num % | 0–100 | 100 |
+    | Language / Язык | Language / Язык | `global.json` | radio | Русский, English | Русский |
+
+    6. Hints, EN / RU.
+
+    | Field | EN hint | RU hint |
+    |-------|---------|---------|
+    | Speed | Full speed of the strip, px per second. | Полная скорость ленты, пикселей в секунду. |
+    | Acceleration | Speed gained per second. 0: full speed at once. | Прирост скорости за секунду. 0 — сразу полная. |
+    | Deceleration | Speed lost per second while stopping. | Потеря скорости за секунду при остановке. |
+    | Spin time | Seconds at full speed before braking. | Секунды на полной скорости до торможения. |
+    | Cell width | In px. Less than 100 is drawn as 100. | В пикселях. Меньше 100 рисуется как 100. |
+    | Cell height | In px. Less than 30 is drawn as 30. Changes the count. | В пикселях. Меньше 30 рисуется как 30. Меняет число ячеек. |
+    | Gap | Space between cells, px. | Расстояние между ячейками, пикселей. |
+    | Cell count | Cells in the field. Changes the cell height. | Ячеек в поле. Меняет высоту ячейки. |
+    | Rotation | Turns the roulette. Keeps the cell count. | Поворачивает рулетку. Число ячеек сохраняется. |
+    | Cell mode | Closed: images stay hidden until the winner opens or you click a cell. | Закрытые: картинки скрыты, пока не выпадет победитель или вы не нажмёте на ячейку. |
+    | Order | The hint of the chosen option, below. | Подсказка выбранного варианта, ниже. |
+    | Size | The hint of the chosen option, below. | Подсказка выбранного варианта, ниже. |
+    | Smooth scaling | Off: sharp pixels, for pixel art. | Выкл.: чёткие пиксели, для пиксель-арта. |
+    | Image padding | Space between the image and the cell edge, px. | Расстояние от картинки до края ячейки, пикселей. |
+    | Arrows | Mark the winner line; they turn with the roulette. | Отмечают линию победителя; поворачиваются с рулеткой. |
+    | Field padding | Space between the window edge and the cells, px. Changes the cell height. | Расстояние от края окна до ячеек, пикселей. Меняет высоту ячейки. |
+    | Sounds | Volume in percent; the OBS page uses it too. | Громкость в процентах; страница OBS тоже её использует. |
+    | Language | Applies after saving. | Применяется после сохранения. |
+
+    7. Options, EN / RU, with hints.
+
+    | Field | Value | EN | RU | EN hint | RU hint |
+    |-------|-------|----|----|---------|---------|
+    | Cell mode | 0 | Open | Открытые | | |
+    | Cell mode | 2 | Closed | Закрытые | | |
+    | Order | 0 | Fully random | Полностью случайно | Any image any time; repeats allowed. | Любая картинка в любой момент, повторы возможны. |
+    | Order | 1 | No repeats on screen | Без повторов на экране | An image is never shown twice at once. | Картинка не видна дважды одновременно. |
+    | Order | 2 | Shuffled list | Перемешанный список | Each image once per pass, then a new shuffle. | Каждая картинка раз за круг, потом новое перемешивание. |
+    | Order | 3 | Fixed shuffled list | Постоянный перемешанный список | One shuffled order, repeated. | Один перемешанный порядок по кругу. |
+    | Size | 0 | Native size | Исходный размер | As is if it fits, else fitted. | Как есть, если влезает, иначе вписать. |
+    | Size | 1 | Fit | Вписать | Inside the cell, proportions kept. | В ячейку, с сохранением пропорций. |
+    | Size | 2 | Stretch | Растянуть | Fills the cell; proportions change. | Заполняет ячейку, пропорции меняются. |
+
+    8. Volumes: the form shows percent; the config stores 0–1.
+    9. A missing sound entry is added on save, as `withVolume` does.
+    10. Language names are not translated: "Русский", "English".
+11. OBS page (P6.6).
+    1. Card "OBS page": Enabled (cb, default off), Port (num, 1024–65535, 4747).
+       1. Both are part of the same draft and Save.
+       2. Port hint: "The URL in OBS changes with it."
+       3. The port is never clamped; out of range blocks Save.
+    2. Card "Status": dot and name, URL (selectable), "Copy URL" button.
+       1. Status and URL show the applied settings, not the draft.
+       2. Copy stays live: Go clipboard via `CopyURL` (ADR 016 option 7).
+       3. "Copied" for 1.5 s; the error text in `--ui-danger`.
+    3. Card "Preview": iframe of the page with `sound=0` (ADR 016 option 11).
+       1. Full card width, the work window's 1386 : 1040 aspect.
+       2. Only while running and the OBS page is open.
+       3. Else a placeholder text.
+    4. Host stays file-only (ADR 015 §7).
+12. Removed features and their config fields.
+    1. Keys stay in `config.json` (ADR 003); values are forced in `Clamp()`.
+    2. Load, apply and save all pass `Clamp()`, so all three get them.
+
+    | Feature | Field | Forced value |
+    |---------|-------|--------------|
+    | Colors and themes | `customSprites` (colors, text params) | `DefaultSprites()` |
+    | Own sprite files | `customSprites[].filePath` | `""` |
+    | Own sound files | `customSounds[].filePath` | `""`; volumes kept |
+    | Arrow size and position | `arrowConfig` | 0.5, 0.85, 0.6, `isOn` false |
+    | Alternate cell mode | `cellMode` 1 | 0 Default |
+
+    3. `cellMode` 3 already becomes 0; 2 (Closed) stays.
+    4. Theme buttons (`.rcf`) were inert; they go with tab 5.
+    5. A Rulka theme's colors are lost on the next Save.
+    6. Go test: an old file with colors, Alternate, arrows loads as defaults.
+13. Code and assets removed.
+    1. Each sub-step deletes what it replaces.
+       1. P6.2: `Screen`'s tabs, panel sprite, Save button; `lib/tabs.ts`.
+       2. P6.2 may host the old windows in the new pages until P6.3–P6.6.
+       3. Until P6.5, the Settings page has a plain Save calling `SaveConfig`.
+       4. P6.4: `ContentPanel.svelte`, `Scrollbar.svelte`, `lib/contentList.ts`.
+       5. P6.5: `MainWindow` settings, `NumberField`, `lib/settings.ts`.
+       6. P6.5: the Go and binding removals of §7.7 and §7.9.
+       7. P6.6: `ObsWindow.svelte`, `PortField.svelte`, sprite parts of `lib/obs.ts`.
+    2. P6.7 sweeps the rest.
+       1. `CustomizationWindow.svelte`, `lib/customization.ts`.
+       2. `GridButton`, `TintedImage`, `Tooltip`, `lib/tooltip.ts` if unused.
+       3. Panel parts of `lib/theme.ts` and `lib/sprites.ts`.
+    3. Assets: one stays only if the work window, OBS page or sounds import it.
+       1. Expected to go: all of `assets/icons/`.
+       2. Expected to go: sprites `commonBorderBookmark`, `contorlWindow`, `InputFieldBackground`, `digitsOff`, `handle`, `slider*`.
+       3. `NOTICE`, `scripts/re/used-assets.tsv` and wiki Assets follow.
+    4. Rulka's `ru.json` and `en.json` stay as generated; unused keys are harmless.
+14. Storage, unchanged.
+    1. `config.json` (ADR 003), `content.json` (ADR 004).
+    2. `global.json`: `{"currentLanguage": 0|1}`, default RU (from ADR 013).
+    3. `overlay.json` (ADR 015 §4); now written by `Settings.Save`.
+15. Docs per sub-step.
+    1. Each P6 sub-step updates the use cases it changes.
+    2. Affected: UC-01, UC-09–UC-12, UC-15, UC-16, UC-20.
+    3. Wiki: Settings-Panel, Screen-Frame, Content-Panel, Overlay, Config.
+
+## Consequences
+
+### Positive
+
+1. Daily controls on one page; setup out of the way.
+2. Every field says what it does, in both languages.
+3. One Save, one call: no race, no half-saved state.
+4. The work window and OBS page still match Rulka.
+5. Less code: no sprite controls, no custom scroll, no theme editors.
+
+### Negative and risks
+
+1. The panel no longer looks like Rulka (CLAUDE.md §1.7).
+2. Settings no longer preview while typing; Save shows the result.
+3. Rulka themes lose colors, files and arrow geometry on the next Save.
+4. Closing the app with a dirty draft drops it silently.
+5. Text in reference px gets small in small windows.
+   1. 18 px hints are 12 screen px at 1280 × 720.
+6. Many new `PORT_` strings; not Rulka's translations.
+
+### Neutral
+
+1. Timer fields stay live; the timer is not saved (ADR 014).
+2. Tints stay baked per sprite; their colors are now constant.
+3. The OBS page is unchanged.

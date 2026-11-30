@@ -25,6 +25,7 @@ Goal: tested builds for Windows, Linux and macOS.
 3. Outputs: Playwright screenshot tests per reference state.
 4. Tests: pixel diff below an agreed threshold.
 5. Done when: all reference states pass.
+6. Scope: only the work window is compared with Rulka (ADR 017).
 
 ## P5.3. Use cases
 

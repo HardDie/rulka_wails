@@ -22,7 +22,7 @@ Owner decisions (2026-11-30):
 
 | ID | Sub-step | Status |
 |----|----------|--------|
-| P6.1 | ADR and goal update | Todo |
+| P6.1 | ADR and goal update | Done |
 | P6.2 | Panel shell and navigation | Todo |
 | P6.3 | Home page | Todo |
 | P6.4 | Images page | Todo |

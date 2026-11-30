@@ -16,6 +16,9 @@ Rules for agents and contributors.
    2. App window and OBS page stay in sync.
 5. Other Rulka modules are out of scope.
 6. The repo is public, licensed GPLv3.
+7. Exception by owner decision (P6, ADR 017).
+   1. The right panel and the settings are simplified.
+   2. The work window and the OBS page still match Rulka.
 
 ## 2. Stack
 

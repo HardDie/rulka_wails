@@ -1,6 +1,6 @@
 # 12. Settings panel: Go-owned unsaved flag, per-keystroke edits
 
-* **Status:** Accepted
+* **Status:** Superseded by [017](017-simple-settings.md)
 * **Date:** 2026-11-29
 * **Authors:** @HardDie
 

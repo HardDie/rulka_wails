@@ -235,6 +235,9 @@ Use options 1, 5, 6, 8, 10 and 12.
     6. Auto-roll timer clips play too, as in the window (UC-18).
     7. The preview is an iframe of the page in tab 2 (ADR 016 §10).
        1. Host `127.0.0.1` passes §8.4; no frame headers are sent.
+18. Changed by [ADR 017](017-simple-settings.md), from P6.6.
+    1. `overlay.json` is written by "Save changes", not at once (§4.6).
+    2. Status and preview move from tab 2 to the OBS page (§6.13, §17.7).
 
 ## Consequences
 

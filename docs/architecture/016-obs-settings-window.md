@@ -1,6 +1,6 @@
 # 16. OBS overlay settings window in tab 2
 
-* **Status:** Accepted
+* **Status:** Superseded by [017](017-simple-settings.md)
 * **Date:** 2026-11-30
 * **Authors:** @HardDie
 

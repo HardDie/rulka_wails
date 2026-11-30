@@ -54,6 +54,10 @@ Use option 1.
    2. White tint draws the sprite as is.
    3. An SVG `feColorMatrix` filter draws until the bake is ready.
    4. Filters alone re-ran on each repaint in WebKit and stalled the spin.
+5. The right panel is plain CSS in reference px ([ADR 017](017-simple-settings.md)).
+   1. It scales with the canvas like the rest.
+   2. No sprites or tints in it; the work window is unchanged.
+   3. From P6.7 tint colors are constant: the color editors are gone.
 
 ## Consequences
 

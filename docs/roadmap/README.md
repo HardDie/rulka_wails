@@ -10,7 +10,7 @@
 | P3 | Desktop UI (Svelte) | [phase-3-desktop-ui.md](phase-3-desktop-ui.md) | Done |
 | P4 | OBS overlay | [phase-4-obs-overlay.md](phase-4-obs-overlay.md) | Done |
 | P5 | Polish and release | [phase-5-release.md](phase-5-release.md) | Todo |
-| P6 | Simple settings | [phase-6-simple-settings.md](phase-6-simple-settings.md) | Todo |
+| P6 | Simple settings | [phase-6-simple-settings.md](phase-6-simple-settings.md) | In progress |
 
 ## 2. Order
 

@@ -82,6 +82,10 @@ Use option 1.
    2. Then the snap is planned again; motion is kept.
    3. Once the snap runs, the winner cell is fixed.
 9. Config is saved only by `SaveConfig()` (ADR 003).
+10. Changed by [ADR 017](017-simple-settings.md), from P6.5.
+    1. `ApplyConfig(c)` replaces `UpdateConfig`, `Rotate`, `SetCellCount`.
+    2. `SaveConfig`, `Options.SaveConfig` and `State.unsaved` go.
+    3. `bindings.Settings.Save` writes `config.json` after applying.
 
 ## Consequences
 

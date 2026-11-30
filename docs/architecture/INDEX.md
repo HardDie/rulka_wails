@@ -12,9 +12,10 @@
 | [008](008-canvas-scaling.md) | Unity canvas in CSS: reference px and one scale | Accepted |
 | [009](009-roulette-strip.md) | Roulette strip component | Accepted |
 | [010](010-spin-animator.md) | Spin animator and sounds | Accepted |
-| [011](011-content-list-scroll.md) | Content list scroll and tab windows | Accepted |
-| [012](012-settings-panel.md) | Settings panel: Go-owned unsaved flag, per-keystroke edits | Accepted |
-| [013](013-language-switch.md) | Language switch and its storage | Accepted |
+| [011](011-content-list-scroll.md) | Content list scroll and tab windows | Superseded by [017](017-simple-settings.md) |
+| [012](012-settings-panel.md) | Settings panel: Go-owned unsaved flag, per-keystroke edits | Superseded by [017](017-simple-settings.md) |
+| [013](013-language-switch.md) | Language switch and its storage | Superseded by [017](017-simple-settings.md) |
 | [014](014-auto-roll-timer.md) | Auto-roll timer: Go-owned, ticked by the service | Accepted |
 | [015](015-obs-overlay.md) | OBS overlay: HTTP server, SSE state, shared work window | Accepted |
-| [016](016-obs-settings-window.md) | OBS overlay settings window in tab 2 | Accepted |
+| [016](016-obs-settings-window.md) | OBS overlay settings window in tab 2 | Superseded by [017](017-simple-settings.md) |
+| [017](017-simple-settings.md) | Simple settings: plain panel, draft and one Save | Accepted |
