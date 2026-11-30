@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"image"
 	"image/png"
+	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
@@ -19,6 +22,7 @@ import (
 	"rulka_wails/internal/content"
 	"rulka_wails/internal/global"
 	"rulka_wails/internal/media"
+	"rulka_wails/internal/overlay"
 )
 
 func TestWindowTitle(t *testing.T) {
@@ -33,7 +37,7 @@ func TestDefaultPaths(t *testing.T) {
 		t.Skip("no user config dir:", err)
 	}
 	if filepath.Base(p.Config) != config.FileName || filepath.Base(p.Content) != content.StateFile ||
-		filepath.Base(p.Global) != global.FileName {
+		filepath.Base(p.Global) != global.FileName || filepath.Base(p.Overlay) != overlay.FileName {
 		t.Errorf("paths %+v", p)
 	}
 }
@@ -64,6 +68,7 @@ func tempPaths(t *testing.T) Paths {
 		Config:  filepath.Join(home, config.AppDir, config.FileName),
 		Content: filepath.Join(home, content.AppDir, content.StateFile),
 		Global:  filepath.Join(home, global.AppDir, global.FileName),
+		Overlay: filepath.Join(home, overlay.AppDir, overlay.FileName),
 	}
 }
 
@@ -81,7 +86,7 @@ func TestAppLoadsSavedFiles(t *testing.T) {
 	if err := global.Save(p.Global, global.Config{CurrentLanguage: global.EN}); err != nil {
 		t.Fatal(err)
 	}
-	a := NewApp(p)
+	a := NewApp(p, nil)
 	st := a.Roulette.State()
 	if st.Config.CellGap != 25 || st.LastFolder != last {
 		t.Errorf("gap %v, folder %q", st.Config.CellGap, st.LastFolder)
@@ -94,7 +99,7 @@ func TestAppLoadsSavedFiles(t *testing.T) {
 
 func TestAppBrokenFiles(t *testing.T) {
 	p := tempPaths(t)
-	for _, f := range []string{p.Config, p.Content, p.Global} {
+	for _, f := range []string{p.Config, p.Content, p.Global, p.Overlay} {
 		if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -102,11 +107,76 @@ func TestAppBrokenFiles(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	a := newApp(p, &appRuntime{})
+	a := newApp(p, &appRuntime{}, nil)
 	st := a.Roulette.State()
 	if st.Config.CellGap != config.Default().CellGap || st.LastFolder != "" || a.Global.Language() != "ru" {
 		t.Errorf("not defaults: gap %v, folder %q, language %q", st.Config.CellGap, st.LastFolder, a.Global.Language())
 	}
+	if a.overlaySettings != overlay.Default() || a.Overlay.Status().Port != overlay.DefaultPort {
+		t.Errorf("overlay not defaults: %+v", a.overlaySettings)
+	}
+}
+
+func listenPort(t *testing.T) (int, func()) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ln.Addr().(*net.TCPAddr).Port, func() { ln.Close() }
+}
+
+// An enabled overlay starts with the app, serves the page and the
+// window's images, and stops with the app.
+func TestAppOverlay(t *testing.T) {
+	p := tempPaths(t)
+	port, release := listenPort(t)
+	release()
+	if err := overlay.Save(p.Overlay, overlay.Settings{Enabled: true, Port: port, Host: "127.0.0.1"}); err != nil {
+		t.Fatal(err)
+	}
+	page := fstest.MapFS{overlay.PageFile: {Data: []byte("overlay page")}}
+	a := newApp(p, &appRuntime{}, page)
+	a.startup(context.Background())
+	if st := a.Overlay.Status(); st.State != overlay.Running {
+		t.Fatalf("status %+v", st)
+	}
+	resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d/", port))
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 || string(body) != "overlay page" {
+		t.Errorf("GET /: %d %q", resp.StatusCode, body)
+	}
+	resp, err = http.Get(fmt.Sprintf("http://127.0.0.1:%d%s", port, media.URL(1)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("unloaded image: %d", resp.StatusCode)
+	}
+	a.shutdown(context.Background())
+	if st := a.Overlay.Status(); st.State != overlay.Stopped {
+		t.Errorf("after shutdown %+v", st)
+	}
+}
+
+// A busy port is logged; the app still starts.
+func TestAppOverlayBusyPort(t *testing.T) {
+	p := tempPaths(t)
+	port, release := listenPort(t)
+	defer release()
+	if err := overlay.Save(p.Overlay, overlay.Settings{Enabled: true, Port: port, Host: "127.0.0.1"}); err != nil {
+		t.Fatal(err)
+	}
+	a := newApp(p, &appRuntime{}, nil)
+	a.startup(context.Background())
+	if st := a.Overlay.Status(); st.State != overlay.Error || st.Error == "" {
+		t.Errorf("status %+v", st)
+	}
+	a.shutdown(context.Background())
 }
 
 // The app pushes events after attach, serves loaded images by ID
@@ -124,7 +194,7 @@ func TestAppFlow(t *testing.T) {
 
 	p := tempPaths(t)
 	rt := &appRuntime{dir: dir}
-	a := newApp(p, rt)
+	a := newApp(p, rt, nil)
 	a.startup(context.Background()) // no Wails runtime: a.wails is nil
 	if _, err := a.Roulette.OpenFolder(); err != nil {
 		t.Fatal(err)
@@ -154,7 +224,7 @@ func TestAppFlow(t *testing.T) {
 	if rt.events != n {
 		t.Error("events after shutdown")
 	}
-	if again := NewApp(p); again.Roulette.State().LastFolder != dir {
+	if again := NewApp(p, nil); again.Roulette.State().LastFolder != dir {
 		t.Errorf("last folder not kept: %q", again.Roulette.State().LastFolder)
 	}
 }

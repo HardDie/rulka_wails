@@ -7,7 +7,7 @@ It shows the same roulette as the app window, in sync.
 | ID | Sub-step | Status |
 |----|----------|--------|
 | P4.1 | ADR for the overlay | Done |
-| P4.2 | HTTP server | Todo |
+| P4.2 | HTTP server | Done |
 | P4.3 | State stream | Todo |
 | P4.4 | Overlay page | Todo |
 | P4.5 | Overlay settings in the app | Todo |

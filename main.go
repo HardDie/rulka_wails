@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"io/fs"
 	"log"
 
 	"github.com/wailsapp/wails/v2"
@@ -20,7 +21,11 @@ func main() {
 	if err != nil {
 		log.Printf("paths: %v", err)
 	}
-	app := NewApp(paths)
+	page, err := fs.Sub(assets, "frontend/dist")
+	if err != nil {
+		log.Printf("overlay page: %v", err)
+	}
+	app := NewApp(paths, page)
 
 	err = wails.Run(&options.App{
 		Title:  WindowTitle,

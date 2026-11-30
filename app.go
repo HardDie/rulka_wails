@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"io/fs"
 	"log"
 	"net/http"
 
@@ -10,14 +11,16 @@ import (
 	"rulka_wails/internal/content"
 	"rulka_wails/internal/global"
 	"rulka_wails/internal/media"
+	"rulka_wails/internal/overlay"
 	"rulka_wails/internal/roulette"
 )
 
-// Paths are the files the app keeps between runs (ADR 003, 004, 013).
+// Paths are the files the app keeps between runs (ADR 003, 004, 013, 015).
 type Paths struct {
 	Config  string
 	Content string
 	Global  string
+	Overlay string
 }
 
 // DefaultPaths are the files under os.UserConfigDir.
@@ -34,7 +37,11 @@ func DefaultPaths() (Paths, error) {
 	if err != nil {
 		return Paths{}, err
 	}
-	return Paths{Config: c, Content: s, Global: g}, nil
+	o, err := overlay.DefaultPath()
+	if err != nil {
+		return Paths{}, err
+	}
+	return Paths{Config: c, Content: s, Global: g, Overlay: o}, nil
 }
 
 // App is the Wails application root: the service and its bindings.
@@ -47,19 +54,23 @@ type App struct {
 	Global   *bindings.Global
 	// Images serves media.Prefix{id} through the Wails AssetServer.
 	Images http.Handler
+	// Overlay is the OBS page server (ADR 015); it shares Images.
+	Overlay         *overlay.Server
+	overlaySettings overlay.Settings
 }
 
-// NewApp loads the config, the last folder and the global settings
-// and builds the service.
+// NewApp loads the config, the last folder, the global and overlay
+// settings and builds the service.
+// page is the frontend build for the overlay server; it may be nil.
 // Broken files fall back to defaults and are logged.
-func NewApp(p Paths) *App {
+func NewApp(p Paths, page fs.FS) *App {
 	w := &bindings.WailsRuntime{}
-	a := newApp(p, w)
+	a := newApp(p, w, page)
 	a.wails = w
 	return a
 }
 
-func newApp(p Paths, rt bindings.Runtime) *App {
+func newApp(p Paths, rt bindings.Runtime, page fs.FS) *App {
 	cfg, err := config.Load(p.Config)
 	if err != nil {
 		log.Printf("config: %v", err)
@@ -72,41 +83,64 @@ func newApp(p Paths, rt bindings.Runtime) *App {
 	if err != nil {
 		log.Printf("global config: %v", err)
 	}
+	ov, err := overlay.Load(p.Overlay)
+	if err != nil {
+		log.Printf("overlay settings: %v", err)
+	}
 	svc := roulette.New(roulette.Options{
 		Config:      cfg,
 		LastFolder:  st.LastFolder,
 		SaveConfig:  func(c config.Config) error { return config.Save(p.Config, c) },
 		SaveContent: func(s content.State) error { return content.SaveState(p.Content, s) },
 	})
+	images := media.Handler(func(id int) (string, bool) {
+		e, ok := svc.Entry(id)
+		return e.Path, ok
+	})
 	return &App{
 		svc:      svc,
 		rt:       rt,
 		Roulette: bindings.NewRoulette(svc, rt),
 		Global:   bindings.NewGlobal(gs),
-		Images: media.Handler(func(id int) (string, bool) {
-			e, ok := svc.Entry(id)
-			return e.Path, ok
+		Images:   images,
+		Overlay: overlay.New(overlay.Options{
+			Host:   ov.Host,
+			Port:   ov.Port,
+			Images: images,
+			Page:   page,
+			Logf:   log.Printf,
 		}),
+		overlaySettings: ov,
 	}
 }
 
-// startup is OnStartup: start the runtime, push state changes.
+// startup is OnStartup: start the runtime, push state changes,
+// start the overlay server if enabled. Its failure is logged only.
 func (a *App) startup(ctx context.Context) {
 	if a.wails != nil {
 		a.wails.Start(ctx)
 	}
 	a.attach()
+	if a.overlaySettings.Enabled {
+		if err := a.Overlay.Start(); err != nil {
+			log.Printf("overlay: %v", err)
+		}
+	}
 }
 
 func (a *App) attach() {
 	a.cancel = bindings.Forward(a.svc, a.rt)
 }
 
-// shutdown is OnShutdown: stop events and the spin timer.
+// shutdown is OnShutdown: stop events, the overlay server and the
+// spin timer.
 // The last folder is already saved after every load.
 func (a *App) shutdown(context.Context) {
 	if a.cancel != nil {
 		a.cancel()
+	}
+	if err := a.Overlay.Stop(); err != nil {
+		log.Printf("overlay stop: %v", err)
 	}
 	a.svc.Close()
 }

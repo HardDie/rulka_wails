@@ -96,6 +96,7 @@ Use options 1, 5, 6, 8, 10 and 12.
    3. `/img/{id}`: the same `media` handler instance as the window.
    4. `/events`: the SSE stream.
    5. Anything else: 404; other methods: 405.
+   6. No `overlay.html` in the build: `/` is 503.
 3. Embedding.
    1. `main.go` already embeds `frontend/dist`.
    2. It passes `fs.Sub(assets, "frontend/dist")` to the server.
@@ -120,6 +121,9 @@ Use options 1, 5, 6, 8, 10 and 12.
    5. App shutdown stops the server.
    6. `bindings.Overlay` exposes status, enable and port (P4.5).
    7. Status changes go to the window as Wails event `overlay:status`.
+   8. `Stop` closes connections that never sent a request.
+      1. Browsers preconnect; `Shutdown` would wait 5 s for them.
+   9. After a failed start, `SetPort` tries the new port at once.
 7. Host binding.
    1. The UI never edits `host`; only the file does.
    2. `0.0.0.0` or a LAN IP is allowed and logged as a warning.

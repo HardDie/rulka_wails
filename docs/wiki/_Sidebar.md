@@ -13,3 +13,4 @@
 * [Content panel](Content-Panel)
 * [Settings panel](Settings-Panel)
 * [Localization](Localization)
+* [Overlay](Overlay)
