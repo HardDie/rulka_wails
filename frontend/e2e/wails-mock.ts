@@ -14,12 +14,17 @@
 // The auto-roll timer follows internal/autoroll as the service ticks it:
 // a tick each second after a start; a period hit is Go's Spin, recorded in
 // `__wailsCalls` as ['Spin', 'timer']; a count-down ends at zero.
+// bindings.Overlay follows overlay.Server without a real listener: the
+// settings live in localStorage like overlay.json; a port in
+// `overlayBusy` fails like a busy one; status changes go out as
+// `overlay:status`. CopyURL puts the URL in `window.__wailsClipboard`.
 export interface MockOptions {
   state: unknown
   folder?: unknown[]
+  overlayBusy?: number[]
 }
 
-export function installWailsMock({state, folder = []}: MockOptions): void {
+export function installWailsMock({state, folder = [], overlayBusy = []}: MockOptions): void {
   const noop = () => {}
   const w = window as any
   const st = state as any
@@ -223,9 +228,60 @@ export function installWailsMock({state, folder = []}: MockOptions): void {
     SetLanguage: (l: string) => (localStorage.setItem(LANGUAGE, l), null),
   }
 
+  // bindings.Overlay: overlay.json and the server status.
+  const OVERLAY = 'wails-mock:overlay'
+  const ov = {enabled: false, port: 4747, host: '127.0.0.1', ...JSON.parse(localStorage.getItem(OVERLAY) ?? '{}')}
+  const pageUrl = (port: number) => `http://127.0.0.1:${port}/`
+  const busyError = (port: number) => `overlay listen 127.0.0.1:${port}: bind: address already in use`
+  const ostatus = {state: 'stopped', host: ov.host, port: ov.port, url: pageUrl(ov.port), error: ''}
+  const setStatus = (state: string, port: number, error = '') => {
+    Object.assign(ostatus, {state, port, url: pageUrl(port), error})
+    for (const cb of listeners.get('overlay:status') ?? []) cb(structuredClone(ostatus))
+  }
+  const start = () => (overlayBusy.includes(ov.port) ? setStatus('error', ov.port, busyError(ov.port)) : setStatus('running', ov.port))
+  if (ov.enabled) start()
+  const saveOverlay = () => localStorage.setItem(OVERLAY, JSON.stringify(ov))
+  w.__wailsClipboard = ''
+  const overlayCalls: Record<string, (...a: any[]) => unknown> = {
+    Settings: () => ({...ov}),
+    Status: () => ({...ostatus}),
+    URL: () => ostatus.url,
+    SetEnabled: (on: boolean) => {
+      ov.enabled = on
+      saveOverlay()
+      if (on && ostatus.state !== 'running') start()
+      if (!on) setStatus('stopped', ov.port)
+      if (ostatus.state === 'error') throw new Error(ostatus.error)
+      return null
+    },
+    SetPort: (p: number) => {
+      if (!Number.isInteger(p) || p < 1024 || p > 65535) throw new Error(`port ${p} outside 1024-65535`)
+      if (ostatus.state === 'running' && overlayBusy.includes(p)) {
+        setStatus('running', ov.port, busyError(p))
+        throw new Error(busyError(p))
+      }
+      ov.port = p
+      saveOverlay()
+      if (ostatus.state === 'stopped') setStatus('stopped', p)
+      else start()
+      return null
+    },
+    CopyURL: () => (w.__wailsClipboard = ostatus.url),
+  }
+
   // bindings.Roulette: the methods above; every other one resolves to null.
   w.go = {
     bindings: {
+      Overlay: new Proxy({}, {
+        get: (_t, name: string) => (...args: unknown[]) => {
+          calls.push([`Overlay.${name}`, ...args])
+          try {
+            return Promise.resolve(overlayCalls[name] ? overlayCalls[name](...args) : null)
+          } catch (e) {
+            return Promise.reject(e)
+          }
+        },
+      }),
       Global: new Proxy({}, {
         get: (_t, name: string) => (...args: unknown[]) => {
           calls.push([`Global.${name}`, ...args])

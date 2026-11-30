@@ -55,6 +55,7 @@ Use options 1 and 5.
    1. Interface: `EventsEmit`, `OpenDirectoryDialog`, `OpenFileDialog`.
    2. `WailsRuntime` gets its context in `OnStartup`.
    3. Before that, events are dropped and dialogs fail.
+   4. `ClipboardSetText` too, for the overlay URL (ADR 016).
 4. Pickers.
    1. They open in the last folder, if it still exists.
    2. Titles as in Rulka: "Select Folder", "Select Image".
@@ -80,6 +81,8 @@ Use options 1 and 5.
 7. Generated `frontend/wailsjs/go/` is committed.
    1. The type check imports it.
 8. Struct `Global` binds `internal/global`: the UI language (ADR 013).
+9. Struct `Overlay` binds the overlay server and `overlay.json` (ADR 016).
+   1. Event `overlay:status`, `bindings.OverlayStatusEvent`.
 
 ## Consequences
 

@@ -8,7 +8,8 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-// Before Start, the Wails runtime drops events and refuses dialogs.
+// Before Start, the Wails runtime drops events and refuses dialogs
+// and the clipboard.
 // After Start it calls Wails, which needs a real app: not tested here.
 func TestWailsRuntimeNotStarted(t *testing.T) {
 	var w WailsRuntime
@@ -18,6 +19,9 @@ func TestWailsRuntimeNotStarted(t *testing.T) {
 	}
 	if _, err := w.OpenFileDialog(runtime.OpenDialogOptions{}); !errors.Is(err, ErrNotStarted) {
 		t.Errorf("OpenFileDialog err = %v", err)
+	}
+	if err := w.ClipboardSetText("x"); !errors.Is(err, ErrNotStarted) {
+		t.Errorf("ClipboardSetText err = %v", err)
 	}
 	ctx := context.Background()
 	w.Start(ctx)

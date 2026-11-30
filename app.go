@@ -52,6 +52,8 @@ type App struct {
 	cancel   func()
 	Roulette *bindings.Roulette
 	Global   *bindings.Global
+	// OverlayUI binds the overlay settings window (ADR 016).
+	OverlayUI *bindings.Overlay
 	// Images serves media.Prefix{id} through the Wails AssetServer.
 	Images http.Handler
 	// Overlay is the OBS page server (ADR 015); it shares Images.
@@ -97,20 +99,23 @@ func newApp(p Paths, rt bindings.Runtime, page fs.FS) *App {
 		e, ok := svc.Entry(id)
 		return e.Path, ok
 	})
-	return &App{
-		svc:      svc,
-		rt:       rt,
-		Roulette: bindings.NewRoulette(svc, rt),
-		Global:   bindings.NewGlobal(gs),
+	srv := overlay.New(overlay.Options{
+		Host:     ov.Host,
+		Port:     ov.Port,
 		Images:   images,
-		Overlay: overlay.New(overlay.Options{
-			Host:   ov.Host,
-			Port:   ov.Port,
-			Images: images,
-			Page:   page,
-			Source: svc,
-			Logf:   log.Printf,
-		}),
+		Page:     page,
+		Source:   svc,
+		OnStatus: bindings.OverlayStatus(rt),
+		Logf:     log.Printf,
+	})
+	return &App{
+		svc:             svc,
+		rt:              rt,
+		Roulette:        bindings.NewRoulette(svc, rt),
+		Global:          bindings.NewGlobal(gs),
+		OverlayUI:       bindings.NewOverlay(srv, ov, p.Overlay, rt),
+		Images:          images,
+		Overlay:         srv,
 		overlaySettings: ov,
 	}
 }

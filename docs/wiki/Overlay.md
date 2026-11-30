@@ -1,6 +1,6 @@
 # Overlay
 
-The HTTP server for the OBS Browser Source page (P4.2), its state stream `/events` (P4.3) and the page `overlay.html` (P4.4). Decision record: ADR 015 (`docs/architecture/015-obs-overlay.md`). Scenario: UC-19. The settings UI (P4.5) comes later.
+The HTTP server for the OBS Browser Source page (P4.2), its state stream `/events` (P4.3) and the page `overlay.html` (P4.4). Decision record: ADR 015 (`docs/architecture/015-obs-overlay.md`). Scenarios: UC-19 (view in OBS), UC-20 (set up from the app). The settings window in tab 2 (P4.5): ADR 016 and [Settings window](#settings-window) below.
 
 ## Files
 
@@ -18,6 +18,10 @@ The HTTP server for the OBS Browser Source page (P4.2), its state stream `/event
 | `frontend/src/Overlay.svelte` | The page: `WorkWindow`, scale, animator, sounds |
 | `frontend/src/components/WorkWindow.svelte` | Background, frame and `RouletteStrip`; shared with the app window ([Screen frame](Screen-Frame)) |
 | `frontend/src/lib/overlay.ts` | Pure helpers: `pageScale`, `placeWindow`, `soundOn`, `Skew`, `followStream` |
+| `bindings/overlay.go` | `bindings.Overlay`: `Settings`, `Status`, `URL`, `SetEnabled`, `SetPort`, `CopyURL`; `OverlayStatus(rt)` sends `overlay:status` |
+| `frontend/src/components/ObsWindow.svelte` | Tab 2: toggle, copy button, status dot, port field, URL |
+| `frontend/src/components/PortField.svelte` | The port input: `NumberField`'s look, commit on Enter or blur |
+| `frontend/src/lib/obs.ts` | Pure: status and settings types, port limits and parsing, buttons, dot colors |
 
 The package has no Wails import.
 
@@ -45,9 +49,9 @@ A build without `overlay.html` (an old `dist/`) answers `/` with 503 "overlay pa
 `New(Options{Host, Port, Images, Page, OnStatus, Logf})` builds a stopped server; a bad host or port becomes the default. `Status()` returns `{state, host, port, url, error}` with state `stopped`, `running` or `error`.
 
 * `Start` listens on `host:port`. Already running: no-op. A busy port gives state `error`, the message in `error`, and the error is returned. No fallback port.
-* `Stop` shuts the `http.Server` down, waiting up to 2 s for open requests. Connections that never sent a request (browser preconnects) are closed at once; `Shutdown` alone would wait 5 s for them.
-* `SetPort(p)`: `p` outside 1024–65535 is an error and changes nothing. Running: the new port opens first, then the old one closes; if the new port fails, the old listener stays and the error is returned. Stopped: the port is kept for the next `Start`. After a failed start: it tries the new port at once.
-* `OnStatus` gets each status change, called outside the lock. P4.5 forwards it as the Wails event `overlay:status`.
+* `Stop` shuts the `http.Server` down, waiting up to 2 s for open requests. Connections that never sent a request (browser preconnects) are closed at once; `Shutdown` alone would wait 5 s for them. A connection accepted just before the listener closed may report `StateNew` after that sweep; it is closed when it does.
+* `SetPort(p)`: `p` outside 1024–65535 is an error and changes nothing. Running: the new port opens first, then the old one closes; if the new port fails, the old listener stays, the error is returned and the status stays `running` with the message in `error` (cleared by the next good start or port change). Stopped: the port is kept for the next `Start`. After a failed start: it tries the new port at once.
+* `OnStatus` gets each status change, called outside the lock. `app.go` passes `bindings.OverlayStatus(rt)`, which forwards it as the Wails event `overlay:status`.
 * `PageURL(host, port)` is the URL for OBS; `0.0.0.0` or `::` show `127.0.0.1`.
 * A host that is not loopback is logged as a warning on start: the page is reachable from the network.
 
@@ -103,7 +107,30 @@ The page imports neither `backend.ts` nor `wailsjs/` (except erased type imports
 * Missing file: defaults. Broken file: defaults, and the error is logged by `app.go`.
 * Fields left out keep their defaults. A port outside 1024–65535 becomes 4747; a host that is not an IP literal becomes `127.0.0.1`.
 * `Save` writes a temp file and renames it, as `global.json` does.
-* P4.2 only reads the file at startup; P4.5 saves it from the UI.
+* The app reads it at startup. `bindings.Overlay` saves it at once on every toggle and port change; the host is never written from the UI.
+
+## Settings window
+
+Tab 2, empty in Rulka, holds the overlay controls (ADR 016). Rulka sprites and text styles only; reference px inside `Windows` (404 × 960):
+
+| `data-el` | Box | What |
+|-----------|-----|------|
+| `ObsToggle` | 0,0 64×64 | `GridButton`; sprite `usersOn` (on, yellow frame) or `usersOff` (off, grey); `aria-pressed` |
+| `CopyUrl` | 68,0 64×64 | `GridButton`, sprite `saveTxt`; Go's `CopyURL` (Wails clipboard) |
+| `ObsStatus` | 136,0 268×64 | 24 px dot and the state name; `data-state`; tooltip: the error text, else the state name |
+| `ObsPort` | 0,80 100×48 | `contorlWindow` sliced input, name "Port" 10 px right (as tab 0's fields) |
+| `ObsUrl` | 0,144 | `status.url`, selectable, 20 px |
+| `ObsCopied` | 0,176 | "Copied" for 1.5 s after a copy |
+| `ObsError` | 0,200 | `status.error` in red |
+
+From y 272 down the window is empty: room for the P4.6 preview.
+
+* **Toggle.** `App.svelte` flips it at once, calls `SetEnabled`, then re-reads `Settings()`. Go saves first, then starts or stops. A start failure (busy port) is returned and shown as status `error`; the setting stays on, so the next app start tries again.
+* **Port.** Digits only, 5 characters, nothing clamped. Text outside 1024–65535 turns red (`data-invalid`) and is never sent; blur shows the current port again. Enter or blur sends a valid, changed port to `SetPort`. Go saves the port the server has afterwards: a busy new port while running keeps the old one.
+* **Status.** `obs.watch` takes `Status()` once, then every `overlay:status` event; an event that arrives first wins over the late snapshot. Dot colors: running `#25b632`, error `#c71f29`, stopped `#848484`.
+* **URL.** `status.url`: `0.0.0.0` and `::` show `127.0.0.1` (`PageURL`).
+* **Strings.** `PORT_*` keys in `frontend/src/i18n/port.json` ([Strings](Strings)).
+* `TestFrontendOverlayLimits` (`app_test.go`) checks the port range and defaults in `obs.ts`; `TestFrontendNames` checks `OVERLAY_STATUS_EVENT`.
 
 ## Tests
 
@@ -114,7 +141,10 @@ The page imports neither `backend.ts` nor `wailsjs/` (except erased type imports
 * `frontend/src/lib/overlay.test.ts`: scale parse and fit, centring, `?sound=`, skew (largest sample, 60 s window), stream client (snapshot, newer-only, accept after reopen with restarted versions, reopen after `CLOSED`, close).
 * `frontend/src/Overlay.test.ts`: the page with a fake stream and audio: no panel, fit, `?scale=`, a spin on a skewed clock, sounds, `?sound=0`. `src/components/WorkWindow.test.ts`: frame, tint, strip, clicks only with `onCellClick`. `src/overlay.test.ts`: import graph.
 * `frontend/e2e/overlay-server.spec.ts` (Playwright project `overlay`): against the real Go server (below). Boxes of `WorkWindow`, `View`, `RouletterBackground`, `Border`, `CellsContainer` equal the app's (from `screen.spec.ts`) moved to the window corner, at 1386 × 1040, at `?scale=0.5` (centred) and fitted into 1920 × 1080; screenshots `overlay-1386x1040.png` and `overlay-scale-0.5.png` are attached to the report. A spin through the control API: the page, and a second page opened mid-spin, stop with the Go winner's cell and item on the centre line.
-* `app_test.go`: an enabled `overlay.json` starts the server with the app and `/events` streams the service; a busy port is logged and the app still starts.
+* `app_test.go`: an enabled `overlay.json` starts the server with the app and `/events` streams the service; a busy port is logged and the app still starts; `OverlayUI` turns the app's server on, its statuses reach the runtime, `overlay.json` follows and the next run starts from it.
+* `bindings/overlay_test.go`: fake runtime, real server on a free port: toggle on, the URL answers 200, toggle off; port change while running moves the page; stopped and invalid ports; busy port gives `error`, a free one starts it, a busy new port while running keeps the old; copy URL with `0.0.0.0`; save errors; concurrent changes leave the file equal to memory.
+* `frontend/src/lib/obs.test.ts`, `src/components/ObsWindow.test.ts`, `backend.test.ts` (`obs`), `App.test.ts` (tab 2 from Go).
+* `frontend/e2e/obs.spec.ts` (Wails mock, no real listener): tab 2, layout boxes, toggle on and reload, port validation, copy URL, busy port. "The URL responds" is covered by `bindings/overlay_test.go`, since the mocked app starts no server.
 
 ## E2E harness
 

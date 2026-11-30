@@ -211,11 +211,19 @@ func TestServerSetPortBusy(t *testing.T) {
 	if err := s.SetPort(busy); err == nil {
 		t.Fatal("no error on a busy port")
 	}
-	if st := s.Status(); st.State != Running || st.Port != a || st.Error != "" {
+	if st := s.Status(); st.State != Running || st.Port != a || !strings.Contains(st.Error, "listen") {
 		t.Fatalf("status %+v", st)
 	}
 	if code, _ := get(t, url(a, "/")); code != 200 {
 		t.Errorf("old port closed: %d", code)
+	}
+	// A good port change clears the message.
+	b := freePort(t)
+	if err := s.SetPort(b); err != nil {
+		t.Fatal(err)
+	}
+	if st := s.Status(); st.State != Running || st.Port != b || st.Error != "" {
+		t.Fatalf("after a good port %+v", st)
 	}
 }
 

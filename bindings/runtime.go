@@ -16,6 +16,8 @@ type Runtime interface {
 	OpenDirectoryDialog(runtime.OpenDialogOptions) (string, error)
 	// OpenFileDialog returns "" and no error on cancel.
 	OpenFileDialog(runtime.OpenDialogOptions) (string, error)
+	// ClipboardSetText puts text on the system clipboard.
+	ClipboardSetText(text string) error
 }
 
 // ErrNotStarted reports a dialog call before Start.
@@ -64,4 +66,13 @@ func (w *WailsRuntime) OpenFileDialog(o runtime.OpenDialogOptions) (string, erro
 		return "", ErrNotStarted
 	}
 	return runtime.OpenFileDialog(ctx, o)
+}
+
+// ClipboardSetText is runtime.ClipboardSetText.
+func (w *WailsRuntime) ClipboardSetText(text string) error {
+	ctx := w.context()
+	if ctx == nil {
+		return ErrNotStarted
+	}
+	return runtime.ClipboardSetText(ctx, text)
 }

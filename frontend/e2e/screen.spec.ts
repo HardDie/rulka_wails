@@ -21,7 +21,7 @@ const BOXES: [string, number, number, number, number][] = [
   ['TabController', 1432, 12, 411, 68],
   ['TabMask', 1433, 12, 410, 58],
   ...tabs.map((t, i): [string, number, number, number, number] => [t, 1433 + 66 * i, 12, 64, 68]),
-  ...[0, 1, 5].map((i): [string, number, number, number, number] => [`${tabs[i]}/TabIcon`, 1433 + 66 * i, 14, 64, 64]),
+  ...[0, 1, 2, 5].map((i): [string, number, number, number, number] => [`${tabs[i]}/TabIcon`, 1433 + 66 * i, 14, 64, 64]),
 ]
 
 async function box(page: Page, name: string) {
@@ -50,8 +50,10 @@ test.describe('screen frame at 1920x1080', () => {
     await expect(open).toHaveAttribute('data-el', 'MainTab')
     await page.locator('[data-el="Tab1"]').click()
     await expect(open).toHaveAttribute('data-el', 'Tab1')
-    await page.locator('[data-el="Tab2"]').click()
+    await page.locator('[data-el="Tab3"]').click()
     await expect(open).toHaveAttribute('data-el', 'Tab1')
+    await page.locator('[data-el="Tab2"]').click()
+    await expect(open).toHaveAttribute('data-el', 'Tab2')
   })
 })
 

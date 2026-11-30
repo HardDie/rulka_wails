@@ -2,6 +2,7 @@
 import iconImageRoulette from '../assets/icons/iconImageRoulette.png'
 import iconImageViewer from '../assets/icons/iconImageViewer.png'
 import iconCustomization from '../assets/icons/iconCustomization.png'
+import iconViewersCount from '../assets/icons/iconViewersCount.png'
 
 export interface Tab {
   // GameObject name in Rulka.
@@ -11,13 +12,14 @@ export interface Tab {
   // i18n key of the tooltip.
   tooltip?: string
   // Window it opens; none for the empty bookmarks.
-  window?: 'main' | 'content' | 'customization'
+  window?: 'main' | 'content' | 'obs' | 'customization'
 }
 
 export const TABS: Tab[] = [
   {name: 'MainTab', icon: iconImageRoulette, tooltip: 'TOOLTIP_MODULE_IMAGES', window: 'main'},
   {name: 'Tab1', icon: iconImageViewer, tooltip: 'TOOLTIP_CONTENT_VIEWER', window: 'content'},
-  {name: 'Tab2'},
+  // Empty in Rulka; the port's OBS overlay window (ADR 016).
+  {name: 'Tab2', icon: iconViewersCount, tooltip: 'PORT_TOOLTIP_OBS_TAB', window: 'obs'},
   {name: 'Tab3'},
   {name: 'Tab4'},
   {name: 'CustomizationTab', icon: iconCustomization, tooltip: 'TOOLTIP_CUSTOMISATION', window: 'customization'},

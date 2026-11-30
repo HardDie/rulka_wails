@@ -5,6 +5,9 @@
 import {derived, get, writable} from 'svelte/store'
 import en from '../i18n/en.json'
 import ru from '../i18n/ru.json'
+// Strings the port adds (the OBS overlay window). Not from Rulka, so
+// `make re-strings` does not touch this file; keys start with PORT_.
+import port from '../i18n/port.json'
 
 // Rulka's Localization.Language order: EN = 0, RU = 1.
 export const LANGUAGES = ['en', 'ru'] as const
@@ -13,7 +16,10 @@ export type Language = (typeof LANGUAGES)[number]
 // Rulka's default (GlobalConfig.currentLanguage = RU).
 export const DEFAULT_LANGUAGE: Language = 'ru'
 
-export const TABLES: Record<Language, Record<string, string>> = {en, ru}
+export const TABLES: Record<Language, Record<string, string>> = {
+  en: {...en, ...port.en},
+  ru: {...ru, ...port.ru},
+}
 
 export function isLanguage(x: unknown): x is Language {
   return (LANGUAGES as readonly unknown[]).includes(x)

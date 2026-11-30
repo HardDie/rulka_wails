@@ -316,6 +316,47 @@ export namespace fit {
 
 }
 
+export namespace overlay {
+	
+	export class Settings {
+	    enabled: boolean;
+	    port: number;
+	    host: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Settings(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.enabled = source["enabled"];
+	        this.port = source["port"];
+	        this.host = source["host"];
+	    }
+	}
+	export class Status {
+	    state: string;
+	    host: string;
+	    port: number;
+	    url: string;
+	    error: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Status(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.state = source["state"];
+	        this.host = source["host"];
+	        this.port = source["port"];
+	        this.url = source["url"];
+	        this.error = source["error"];
+	    }
+	}
+
+}
+
 export namespace roulette {
 	
 	export class Cell {

@@ -106,6 +106,7 @@ icons/iconImageViewer.png                 Sprite iconImageViewer
 icons/iconKinamania.png                   Sprite iconKinamania
 icons/iconLineEditor.png                  Sprite iconLineEditor
 icons/iconLog.png                         Sprite iconLog
+icons/iconViewersCount.png                Sprite iconViewersCount
 icons/imageFillFull.png                   Sprite imageFillFull
 icons/imageFillNative.png                 Sprite imageFillNative
 icons/imageFillPreserve.png               Sprite imageFillPreserve
@@ -133,8 +134,11 @@ icons/rightArrowOn.png                    Sprite rightArrowOn
 icons/rollButton.png                      Sprite rollButton
 icons/saveButton.png                      Sprite saveButton
 icons/saveSettingsIcon.png                Sprite saveSettingsIcon
+icons/saveTxt.png                         Sprite saveTxt
 icons/stop.png                            Sprite stop
 icons/textColor.png                       Sprite textColor
+icons/usersOff.png                        Sprite usersOff
+icons/usersOn.png                         Sprite usersOn
 sounds/arrowImpact.mp3                    AudioClip arrowImpact
 sounds/buttonClick.mp3                    AudioClip buttonClick
 sounds/rollMusic.mp3                      AudioClip rollMusic

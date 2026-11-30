@@ -13,10 +13,10 @@ describe('Screen', () => {
     expect(container.querySelectorAll('.tab')).toHaveLength(6)
   })
 
-  it('shows icons only on the three working tabs', () => {
+  it('shows icons only on the four working tabs', () => {
     const {container} = render(Screen)
     const icons = [...container.querySelectorAll('.tab-icon')].map((i) => i.getAttribute('data-el'))
-    expect(icons).toEqual(['MainTab/TabIcon', 'Tab1/TabIcon', 'CustomizationTab/TabIcon'])
+    expect(icons).toEqual(['MainTab/TabIcon', 'Tab1/TabIcon', 'Tab2/TabIcon', 'CustomizationTab/TabIcon'])
   })
 
   it('opens tab 0 and switches on click, ignoring empty bookmarks', async () => {

@@ -36,6 +36,7 @@ Rulka's `UIDataReader.ConfigValueChanged`, applied on every keystroke:
 * Arrow fields show percent; the config stores value / 100.
 * "Cell count" is not stored: it shows `state.layout.count` and calls `SetCellCount`, which rewrites the cell height.
 * `LIMITS` in `settings.ts` mirrors `internal/config/clamp.go`; `TestFrontendLimits` in `app_test.go` checks the numbers.
+* The OBS port field (tab 2) looks the same but works differently: no clamping, sent on Enter or blur only ([Overlay](Overlay), ADR 016).
 
 | Field | Chars | Range | Config |
 |-------|-------|-------|--------|

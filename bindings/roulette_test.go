@@ -60,6 +60,8 @@ func (f *fakeRuntime) OpenFileDialog(o runtime.OpenDialogOptions) (string, error
 	return f.file(o)
 }
 
+func (f *fakeRuntime) ClipboardSetText(string) error { return nil }
+
 func (f *fakeRuntime) lastOpts() runtime.OpenDialogOptions {
 	f.mu.Lock()
 	defer f.mu.Unlock()

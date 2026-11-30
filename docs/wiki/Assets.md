@@ -78,6 +78,7 @@ Wine Tahoma has Tahoma's metrics, so text keeps its size and line breaks. CSS sh
 | `icons/iconKinamania.png` | Sprite `iconKinamania` | `sharedassets0.assets` #308 | 64×64 |  | ControlPanel/TabController/TabMask/Tab3/TabIcon |
 | `icons/iconLineEditor.png` | Sprite `iconLineEditor` | `sharedassets0.assets` #323 | 64×64 |  | ControlPanel/TabController/TabMask/Tab2/TabIcon |
 | `icons/iconLog.png` | Sprite `iconLog` | `sharedassets0.assets` #407 | 64×64 |  | ControlPanel/TabController/TabMask/Tab4/TabIcon |
+| `icons/iconViewersCount.png` | Sprite `iconViewersCount` | `sharedassets0.assets` #408 | 64×64 |  | Not in the module (Rulka: viewers-count widget). Port: Tab2/TabIcon (ADR 016) |
 | `icons/imageFillFull.png` | Sprite `imageFillFull` | `sharedassets0.assets` #446 | 64×64 |  | MainWindow/ImageFillSwitcher |
 | `icons/imageFillNative.png` | Sprite `imageFillNative` | `sharedassets0.assets` #479 | 64×64 |  | MainWindow/ImageFillSwitcher; MainWindow/ImageFillSwitcher/Background |
 | `icons/imageFillPreserve.png` | Sprite `imageFillPreserve` | `sharedassets0.assets` #318 | 64×64 |  | MainWindow/ImageFillSwitcher |
@@ -105,8 +106,11 @@ Wine Tahoma has Tahoma's metrics, so text keeps its size and line breaks. CSS sh
 | `icons/rollButton.png` | Sprite `rollButton` | `sharedassets0.assets` #430 | 64×64 |  | MainWindow/RollButton; MainWindow/Period (+15) |
 | `icons/saveButton.png` | Sprite `saveButton` | `sharedassets0.assets` #330 | 64×64 |  | ContentViewerWindow/SaveButton; CustomizationWindowPrefab/SaveTheme (+1) |
 | `icons/saveSettingsIcon.png` | Sprite `saveSettingsIcon` | `sharedassets0.assets` #493 | 64×64 |  | SaveButton/Icon |
+| `icons/saveTxt.png` | Sprite `saveTxt` | `sharedassets0.assets` #365 | 64×64 |  | Not in the module. Port: ObsWindow/CopyUrl (ADR 016) |
 | `icons/stop.png` | Sprite `stop` | `sharedassets0.assets` #442 | 64×64 |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/BACKGROUND_MUSIC; CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/ARROW_SOUND (+4) |
 | `icons/textColor.png` | Sprite `textColor` | `sharedassets0.assets` #364 | 64×64 |  | CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor (5)/TextColor; CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor (6)/TextColor |
+| `icons/usersOff.png` | Sprite `usersOff` | `sharedassets0.assets` #294 | 64×64 |  | Not in the module. Port: ObsWindow/ObsToggle, off (ADR 016) |
+| `icons/usersOn.png` | Sprite `usersOn` | `sharedassets0.assets` #383 | 64×64 |  | Not in the module. Port: ObsWindow/ObsToggle, on (ADR 016) |
 | `sounds/arrowImpact.mp3` | AudioClip `arrowImpact` | `sharedassets0.assets` #270 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/ARROW_SOUND |
 | `sounds/buttonClick.mp3` | AudioClip `buttonClick` | `sharedassets0.assets` #274 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/BUTTON_CLICK |
 | `sounds/rollMusic.mp3` | AudioClip `rollMusic` | `sharedassets0.assets` #273 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/BACKGROUND_MUSIC |

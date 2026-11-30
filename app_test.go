@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"testing/fstest"
 
@@ -42,15 +43,23 @@ func TestDefaultPaths(t *testing.T) {
 	}
 }
 
-// appRuntime is a fake Wails runtime: one folder picker, events counted.
+// appRuntime is a fake Wails runtime: one folder picker, events counted,
+// overlay statuses kept.
 type appRuntime struct {
-	dir    string
-	events int
+	mu       sync.Mutex
+	dir      string
+	events   int
+	statuses []overlay.Status
 }
 
-func (r *appRuntime) EventsEmit(name string, _ ...any) {
-	if name == bindings.StateEvent {
+func (r *appRuntime) EventsEmit(name string, data ...any) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	switch name {
+	case bindings.StateEvent:
 		r.events++
+	case bindings.OverlayStatusEvent:
+		r.statuses = append(r.statuses, data[0].(overlay.Status))
 	}
 }
 
@@ -61,6 +70,8 @@ func (r *appRuntime) OpenDirectoryDialog(runtime.OpenDialogOptions) (string, err
 func (r *appRuntime) OpenFileDialog(runtime.OpenDialogOptions) (string, error) {
 	return "", nil
 }
+
+func (r *appRuntime) ClipboardSetText(string) error { return nil }
 
 func tempPaths(t *testing.T) Paths {
 	home := t.TempDir()
@@ -174,6 +185,52 @@ func TestAppOverlay(t *testing.T) {
 	}
 }
 
+// The settings window's binding drives the app's server: its statuses
+// reach the window and overlay.json follows.
+func TestAppOverlayBinding(t *testing.T) {
+	p := tempPaths(t)
+	port, release := listenPort(t)
+	release()
+	rt := &appRuntime{}
+	a := newApp(p, rt, fstest.MapFS{overlay.PageFile: {Data: []byte("overlay page")}})
+	a.startup(context.Background())
+	defer a.shutdown(context.Background())
+	if err := a.OverlayUI.SetPort(port); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.OverlayUI.SetEnabled(true); err != nil {
+		t.Fatal(err)
+	}
+	if a.Overlay.Status().State != overlay.Running {
+		t.Fatalf("status %+v", a.Overlay.Status())
+	}
+	rt.mu.Lock()
+	last := rt.statuses[len(rt.statuses)-1]
+	rt.mu.Unlock()
+	if last.State != overlay.Running || last.Port != port {
+		t.Errorf("last event %+v", last)
+	}
+	resp, err := http.Get(a.OverlayUI.URL())
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Errorf("GET %s: %d", a.OverlayUI.URL(), resp.StatusCode)
+	}
+	if s, err := overlay.Load(p.Overlay); err != nil || !s.Enabled || s.Port != port {
+		t.Errorf("saved %+v, %v", s, err)
+	}
+	// The next run starts it from the file.
+	a.shutdown(context.Background())
+	b := newApp(p, &appRuntime{}, nil)
+	b.startup(context.Background())
+	defer b.shutdown(context.Background())
+	if st := b.Overlay.Status(); st.State != overlay.Running || st.Port != port {
+		t.Errorf("next run %+v", st)
+	}
+}
+
 // A busy port is logged; the app still starts.
 func TestAppOverlayBusyPort(t *testing.T) {
 	p := tempPaths(t)
@@ -242,16 +299,17 @@ func TestAppFlow(t *testing.T) {
 
 // frontend/src/lib/backend.ts and model.ts repeat the Go names.
 func TestFrontendNames(t *testing.T) {
-	for file, want := range map[string]string{
-		"backend.ts": "STATE_EVENT = '" + bindings.StateEvent + "'",
-		"model.ts":   "IMAGE_PREFIX = '" + media.Prefix + "'",
+	for _, c := range []struct{ file, want string }{
+		{"backend.ts", "STATE_EVENT = '" + bindings.StateEvent + "'"},
+		{"backend.ts", "OVERLAY_STATUS_EVENT = '" + bindings.OverlayStatusEvent + "'"},
+		{"model.ts", "IMAGE_PREFIX = '" + media.Prefix + "'"},
 	} {
-		src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", file))
+		src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", c.file))
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(string(src), want) {
-			t.Errorf("%s lacks %q", file, want)
+		if !strings.Contains(string(src), c.want) {
+			t.Errorf("%s lacks %q", c.file, c.want)
 		}
 	}
 }
@@ -284,6 +342,26 @@ func TestFrontendLimits(t *testing.T) {
 		want := fmt.Sprintf("%s: [%g, %g],", name, lim[0], lim[1])
 		if !strings.Contains(string(src), want) {
 			t.Errorf("settings.ts lacks %q", want)
+		}
+	}
+}
+
+// frontend/src/lib/obs.ts repeats the port range and default of internal/overlay.
+func TestFrontendOverlayLimits(t *testing.T) {
+	src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", "obs.ts"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := overlay.Default()
+	for _, want := range []string{
+		fmt.Sprintf("port: [%d, %d],", overlay.PortMin, overlay.PortMax),
+		fmt.Sprintf("PORT_CHARS = %d", len(fmt.Sprint(overlay.PortMax))),
+		fmt.Sprintf("port: %d,", d.Port),
+		fmt.Sprintf("host: '%s',", d.Host),
+		fmt.Sprintf("url: '%s',", overlay.PageURL(d.Host, d.Port)),
+	} {
+		if !strings.Contains(string(src), want) {
+			t.Errorf("obs.ts lacks %q", want)
 		}
 	}
 }

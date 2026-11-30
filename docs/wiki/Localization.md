@@ -21,6 +21,7 @@ Russian and English UI text, the language buttons and Rulka's ALT tooltips (P3.7
 * Russian is the default, as in Rulka (`GlobalConfig.currentLanguage = RU`); Rulka does not read the system locale.
 * `App.svelte` asks Go for the stored language on start, so the first frame is Russian.
 * Not localized, as in Rulka: `Default Sprite`, `Default Sound` and the picker titles.
+* Port-only text (the OBS overlay window) comes from `i18n/port.json`, merged over Rulka's tables ([Strings](Strings)).
 
 ## Language buttons
 

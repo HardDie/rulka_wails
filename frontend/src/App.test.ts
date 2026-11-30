@@ -6,7 +6,7 @@ import {refState, spinState} from '../test/states'
 function mockWails(state: unknown) {
   const w = window as any
   let push: (s: unknown) => void = () => {}
-  w.runtime = {EventsOnMultiple: (_n: string, cb: (s: unknown) => void) => ((push = cb), () => {})}
+  w.runtime = {EventsOnMultiple: (n: string, cb: (s: unknown) => void) => (n === 'roulette:state' && (push = cb), () => {})}
   w.go = {bindings: {Roulette: {State: () => Promise.resolve(state)}}}
   return (s: unknown) => push(s)
 }
@@ -40,6 +40,23 @@ describe('App', () => {
     const next = {...refState(90), version: 2}
     push(next)
     await vi.waitFor(() => expect(container.querySelectorAll('[data-el="ImageCell"]')).toHaveLength(7))
+  })
+
+  it('shows the overlay settings and status from Go in tab 2', async () => {
+    mockWails(null)
+    const w = window as any
+    w.go.bindings.Overlay = {
+      Settings: () => Promise.resolve({enabled: true, port: 4800, host: '127.0.0.1'}),
+      Status: () => Promise.resolve({state: 'running', host: '127.0.0.1', port: 4800, url: 'http://127.0.0.1:4800/', error: ''}),
+      SetEnabled: vi.fn(() => Promise.resolve(null)),
+    }
+    const {container} = render(App)
+    const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)!
+    await vi.waitFor(() => expect(el('ObsUrl').textContent).toBe('http://127.0.0.1:4800/'))
+    expect(el('ObsStatus').dataset.state).toBe('running')
+    await vi.waitFor(() => expect(el('ObsToggle').getAttribute('aria-pressed')).toBe('true'))
+    el('ObsToggle').click()
+    await vi.waitFor(() => expect(w.go.bindings.Overlay.SetEnabled).toHaveBeenCalledWith(false))
   })
 
   it('starts the music and animates a spin from the state', async () => {

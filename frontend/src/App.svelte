@@ -3,12 +3,14 @@
   import MainWindow from './components/MainWindow.svelte'
   import ContentPanel from './components/ContentPanel.svelte'
   import CustomizationWindow from './components/CustomizationWindow.svelte'
+  import ObsWindow from './components/ObsWindow.svelte'
   import Tooltip from './components/Tooltip.svelte'
-  import {content, language, roulette, timer, watchState, type State} from './lib/backend'
+  import {content, language, obs, roulette, timer, watchState, type State} from './lib/backend'
   import {language as currentLanguage} from './lib/i18n'
   import {Animator, type Frame} from './lib/animator'
   import {defaultAudio, Preview, Sound, spinSounds, type SoundId} from './lib/sound'
   import {TimerSounds} from './lib/timer'
+  import {OBS_DEFAULT, type ObsStatus} from './lib/obs'
 
   // Raw: each state replaces the last; lib functions clone the config.
   let st = $state.raw<State | null>(null)
@@ -17,6 +19,21 @@
   // Created with the window; buttons use them for click sounds and previews.
   let sound: Sound | null = null
   let preview: Preview | null = null
+
+  // OBS overlay (tab 2): Go keeps overlay.json and the server status.
+  let obsStatus = $state.raw<ObsStatus>(OBS_DEFAULT)
+  let obsEnabled = $state(false)
+  const syncObs = () => obs.settings().then((s) => s && (obsEnabled = s.enabled))
+  // The toggle flips at once; Go's answer settles it.
+  function toggleObs() {
+    obsEnabled = !obsEnabled
+    obs.setEnabled(obsEnabled).then(syncObs)
+  }
+
+  $effect(() => {
+    syncObs()
+    return obs.watch((s) => (obsStatus = s))
+  })
 
   // Stop button: Rulka's ClickSound plays on every click.
   function stop() {
@@ -92,6 +109,9 @@
           onClear={content.clear}
           onRemove={content.remove}
         />
+      </div>
+      <div class="tab-window" hidden={t.window !== 'obs'}>
+        <ObsWindow enabled={obsEnabled} status={obsStatus} onToggle={toggleObs} onPort={obs.setPort} onCopy={obs.copyUrl} />
       </div>
       <div class="tab-window" hidden={t.window !== 'customization'}>
         <CustomizationWindow

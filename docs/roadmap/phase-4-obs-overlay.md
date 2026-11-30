@@ -10,7 +10,7 @@ It shows the same roulette as the app window, in sync.
 | P4.2 | HTTP server | Done |
 | P4.3 | State stream | Done |
 | P4.4 | Overlay page | Done |
-| P4.5 | Overlay settings in the app | Todo |
+| P4.5 | Overlay settings in the app | Done |
 | P4.6 | In-app preview | Todo |
 
 ## P4.1. ADR for the overlay

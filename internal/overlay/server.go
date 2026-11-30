@@ -140,7 +140,8 @@ func (s *Server) Stop() error {
 // SetPort changes the port.
 //   - Stopped: the port is kept for the next Start.
 //   - Running: the new port opens first, then the old one closes.
-//     If the new port fails, the old listener keeps running.
+//     If the new port fails, the old listener keeps running; the
+//     status stays Running with the failure in Error.
 //   - Error (start failed): it tries to start on the new port.
 //
 // A port outside PortMin..PortMax is an error and changes nothing.
@@ -158,8 +159,8 @@ func (s *Server) SetPort(port int) error {
 	case s.srv != nil:
 		old = s.srv
 		if err = s.startLocked(port); err != nil {
-			old = nil // keep the old listener
-			s.status = s.snapshot(Running, "")
+			old = nil // keep the old listener; the message stays for the UI
+			s.status = s.snapshot(Running, err.Error())
 		}
 	case s.status.State == Error:
 		s.port = port
@@ -223,6 +224,7 @@ func (s *Server) notify(st Status) {
 func newHTTPServer(h http.Handler) *http.Server {
 	var mu sync.Mutex
 	fresh := map[net.Conn]bool{}
+	closing := false
 	base, cancel := context.WithCancel(context.Background())
 	srv := &http.Server{
 		Handler:           h,
@@ -231,18 +233,25 @@ func newHTTPServer(h http.Handler) *http.Server {
 		ConnState: func(c net.Conn, st http.ConnState) {
 			mu.Lock()
 			defer mu.Unlock()
-			if st == http.StateNew {
+			switch {
+			case st == http.StateNew && closing:
+				// Accepted just before the listener closed, reported
+				// after the hook ran: Shutdown would wait for it.
+				c.Close()
+			case st == http.StateNew:
 				fresh[c] = true
-			} else {
+			default:
 				delete(fresh, c)
 			}
 		},
 	}
-	// Runs after Shutdown closed the listener: no new conns appear.
+	// Runs after Shutdown closed the listener; a conn accepted just
+	// before may still report StateNew later (see ConnState).
 	srv.RegisterOnShutdown(func() {
 		cancel()
 		mu.Lock()
 		defer mu.Unlock()
+		closing = true
 		for c := range fresh {
 			c.Close()
 		}

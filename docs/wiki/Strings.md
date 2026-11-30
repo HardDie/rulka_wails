@@ -17,6 +17,20 @@ Needs `re/layout/image-roulette.json` from `make re-layout`.
 
 Key names are Rulka's, unchanged. A Vitest test checks both files have the same keys and no empty strings.
 
+## Port-only strings
+
+The OBS overlay window (tab 2, ADR 016) has no Rulka text. Its strings live in `frontend/src/i18n/port.json`, one object per language:
+
+```json
+{"en": {"PORT_OBS_PORT": "Port", ...}, "ru": {"PORT_OBS_PORT": "Порт", ...}}
+```
+
+* `make re-strings` writes only `ru.json` and `en.json`, so this file survives a regeneration.
+* Keys start with `PORT_`, so they can never shadow a Rulka key.
+* `lib/i18n.ts` merges it over each Rulka table (`TABLES`).
+* `src/i18n/i18n.test.ts` checks: same keys in both languages, the prefix, no clash with Rulka's keys, no empty strings.
+* Add a new port-only string here, in both languages.
+
 The tooltips of the language buttons, `TOOLTIP_EN` and `TOOLTIP_RU`, are added to the code keys too: the buttons live in Rulka's main-menu settings window, which the module scene does not include. How the tables are used at run time: [Localization](Localization).
 
 ## Notes

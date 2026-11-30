@@ -11,7 +11,7 @@ The empty module screen in Svelte (P3.1): work window, save button, control pane
 | `frontend/src/lib/sprites.ts` | 9-slice sprites and their borders (Unity l b r t → CSS t r b l) |
 | `frontend/src/lib/tint.ts` | `Image.color` multiply: baked once into a canvas image (`tinted`), `feColorMatrix` filter until then |
 | `frontend/src/lib/theme.ts` | Default theme tints and the fixed colors (panel, save button; `saveBorder(unsaved)`) |
-| `frontend/src/lib/tabs.ts` | The six tabs, their icons and windows, click rule |
+| `frontend/src/lib/tabs.ts` | The six tabs, their icons and windows (tab 2: OBS overlay), click rule |
 | `frontend/src/components/Sliced.svelte` | A sliced Unity Image filling its parent |
 | `frontend/src/components/Screen.svelte` | The frame; mounted by `App.svelte` |
 | `frontend/src/components/WorkWindow.svelte` | Work window: `RouletterBackground`, tinted `View/Border`, `RouletteStrip`; also mounted by the OBS page |
@@ -24,6 +24,7 @@ The empty module screen in Svelte (P3.1): work window, save button, control pane
 * Closed tabs are clipped 10 px at the bottom (`TabMask`); the open tab is not, so it covers the panel's top edge.
 * The work window is `WorkWindow.svelte` (P4.4, ADR 015 §14). `Screen` places it (centre anchors, −247 px shift) and passes `state`, `frame` and `onCellClick` from `App.svelte`; `WorkWindow` draws the background and frame tinted from `SPRITE_BACKGROUND_IMG` (default theme before the first state) and [Roulette strip](Roulette-Strip) over them. The [Overlay](Overlay) page mounts the same component without `onCellClick`, so both cannot drift. The box checks of `screen.spec.ts` are unchanged.
 * The `window` snippet renders the open tab's window inside `Windows` (P3.4, P3.5).
+* Tab 2 is empty in Rulka; the port gives it the icon `iconViewersCount` and the OBS overlay window (P4.5, ADR 016, [Overlay](Overlay)). Tabs 3 and 4 stay empty bookmarks.
 
 ## Versus the reference
 

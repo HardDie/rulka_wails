@@ -1,5 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {IMAGE_PREFIX, STATE_EVENT, content, imageUrl, language, onState, roulette, timer, watchState} from './backend'
+import {
+  IMAGE_PREFIX, OVERLAY_STATUS_EVENT, STATE_EVENT, content, imageUrl, language, obs, onState, roulette, timer, watchState,
+} from './backend'
 import {get} from 'svelte/store'
 import {language as current} from './i18n'
 import {makeState} from '../../test/states'
@@ -169,5 +171,66 @@ describe('language actions', () => {
     expect(SetLanguage).toHaveBeenCalledWith('en')
     await language.set('de' as any)
     expect(SetLanguage).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('obs', () => {
+  afterEach(() => {
+    delete (window as any).runtime
+    delete (window as any).go
+  })
+
+  const running = {state: 'running', host: '127.0.0.1', port: 4800, url: 'http://127.0.0.1:4800/', error: ''}
+
+  it('names the status event as Go does', () => {
+    expect(OVERLAY_STATUS_EVENT).toBe('overlay:status')
+  })
+
+  it('watch: the snapshot, then events; an event beats a late snapshot', async () => {
+    let push: (s: unknown) => void = () => {}
+    let resolve: (s: unknown) => void = () => {}
+    ;(window as any).runtime = {EventsOnMultiple: (n: string, cb: any) => (expect(n).toBe(OVERLAY_STATUS_EVENT), (push = cb), () => {})}
+    ;(window as any).go = {bindings: {Overlay: {Status: () => new Promise((r) => (resolve = r))}}}
+    const cb = vi.fn()
+    obs.watch(cb)
+    push(running)
+    resolve({...running, state: 'stopped'})
+    await new Promise((r) => setTimeout(r))
+    expect(cb.mock.calls.map(([s]) => s.state)).toEqual(['running'])
+  })
+
+  it('watch: the snapshot when no event came first; bad payloads keep the last', async () => {
+    let push: (s: unknown) => void = () => {}
+    ;(window as any).runtime = {EventsOnMultiple: (_n: string, cb: any) => ((push = cb), () => {})}
+    ;(window as any).go = {bindings: {Overlay: {Status: () => Promise.resolve(running)}}}
+    const cb = vi.fn()
+    obs.watch(cb)
+    await new Promise((r) => setTimeout(r))
+    push({state: 'weird'})
+    expect(cb.mock.calls.map(([s]) => s.port)).toEqual([4800, 4800])
+  })
+
+  it('calls the bindings and swallows errors', async () => {
+    const calls: unknown[][] = []
+    const fn = (name: string, ok: unknown) => (...a: unknown[]) => (calls.push([name, ...a]), ok === 'fail' ? Promise.reject(new Error(name)) : Promise.resolve(ok))
+    ;(window as any).go = {
+      bindings: {
+        Overlay: {
+          Settings: fn('Settings', {enabled: true, port: 4800, host: '127.0.0.1'}),
+          SetEnabled: fn('SetEnabled', 'fail'),
+          SetPort: fn('SetPort', null),
+          CopyURL: fn('CopyURL', 'http://127.0.0.1:4800/'),
+        },
+      },
+    }
+    expect(await obs.settings()).toEqual({enabled: true, port: 4800, host: '127.0.0.1'})
+    await obs.setEnabled(true)
+    await obs.setPort(5000)
+    expect(await obs.copyUrl()).toBe(true)
+    expect(calls).toEqual([['Settings'], ['SetEnabled', true], ['SetPort', 5000], ['CopyURL']])
+    ;(window as any).go.bindings.Overlay.CopyURL = fn('CopyURL', 'fail')
+    ;(window as any).go.bindings.Overlay.Settings = fn('Settings', 'fail')
+    expect(await obs.copyUrl()).toBe(false)
+    expect(await obs.settings()).toBeNull()
   })
 })

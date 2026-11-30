@@ -41,6 +41,7 @@ func main() {
 		Bind: []interface{}{
 			app.Roulette,
 			app.Global,
+			app.OverlayUI,
 		},
 	})
 	if err != nil {

@@ -109,6 +109,7 @@ Use options 1, 5, 6, 8, 10 and 12.
    5. `host` must be an IP literal; else `127.0.0.1`.
    6. Saved at once on a change; temp file, then rename.
    7. Code: `internal/overlay`, `Load` / `Save`.
+   8. The app saves it from `bindings.Overlay` (ADR 016).
 5. Port.
    1. Default 4747: fixed, so the OBS URL stays the same.
    2. No random port and no fallback to another port.
@@ -126,6 +127,12 @@ Use options 1, 5, 6, 8, 10 and 12.
    9. After a failed start, `SetPort` tries the new port at once.
    10. Shutdown cancels every request context of that listener.
        1. Streams end at once, on `Stop` and on the old port of `SetPort`.
+   11. New port fails while running: status stays Running, `error` has the message.
+       1. A later good start or port change clears it.
+   12. A connection reported new after `Stop` began is closed at once.
+       1. Else `Shutdown` waits for it; a rare race in tests.
+   13. The window shows the status in tab 2 (ADR 016).
+       1. `bindings.Overlay` also has `CopyURL` (Wails clipboard).
 7. Host binding.
    1. The UI never edits `host`; only the file does.
    2. `0.0.0.0` or a LAN IP is allowed and logged as a warning.

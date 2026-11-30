@@ -2,8 +2,10 @@
 import {EventsOn} from '../../wailsjs/runtime/runtime'
 import * as Roulette from '../../wailsjs/go/bindings/Roulette'
 import * as Global from '../../wailsjs/go/bindings/Global'
+import * as Overlay from '../../wailsjs/go/bindings/Overlay'
 import {isLanguage, setLanguage, type Language} from './i18n'
 import {newer, type State} from './model'
+import {OBS_DEFAULT, asStatus, type ObsSettings, type ObsStatus} from './obs'
 
 export type {State} from './model'
 export {IMAGE_PREFIX, imageUrl} from './model'
@@ -83,4 +85,39 @@ export const language = {
     setLanguage(l)
     return drop(Promise.resolve().then(() => Global.SetLanguage(l)))
   },
+}
+
+// Wails event with every overlay server status (bindings.OverlayStatusEvent).
+export const OVERLAY_STATUS_EVENT = 'overlay:status'
+
+// OBS overlay server (bindings.Overlay, ADR 016). Go saves overlay.json.
+export const obs = {
+  // Calls `cb` with the current status and every change.
+  // Returns the unsubscribe function.
+  watch(cb: (st: ObsStatus) => void): () => void {
+    let cur = OBS_DEFAULT
+    let pushed = false
+    const off = EventsOn(OVERLAY_STATUS_EVENT, (x: unknown) => {
+      pushed = true
+      cb((cur = asStatus(x, cur)))
+    })
+    Promise.resolve()
+      .then(() => Overlay.Status())
+      .then((x) => !pushed && cb((cur = asStatus(x, cur))), () => {})
+    return off
+  },
+  // overlay.json now; null when the call fails.
+  settings: (): Promise<ObsSettings | null> =>
+    Promise.resolve()
+      .then(() => Overlay.Settings())
+      .then((s) => s as ObsSettings, () => null),
+  // The toggle. Failures show in the status.
+  setEnabled: (on: boolean) => drop(Promise.resolve().then(() => Overlay.SetEnabled(on))),
+  // The port field. Failures show in the status.
+  setPort: (p: number) => drop(Promise.resolve().then(() => Overlay.SetPort(p))),
+  // Go puts the URL on the clipboard; true when it did.
+  copyUrl: (): Promise<boolean> =>
+    Promise.resolve()
+      .then(() => Overlay.CopyURL())
+      .then(() => true, () => false),
 }

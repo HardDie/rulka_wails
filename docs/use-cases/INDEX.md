@@ -21,3 +21,4 @@
 | UC-17 | Roll on a timer | `internal/autoroll` | Implemented | [uc-17-auto-roll.md](desktop-ui/uc-17-auto-roll.md) |
 | UC-18 | Count down to a roll | `internal/autoroll` | Implemented | [uc-18-count-down.md](desktop-ui/uc-18-count-down.md) |
 | UC-19 | View the roulette in OBS | `frontend/src/Overlay.svelte` | Implemented | [uc-19-view-in-obs.md](obs-overlay/uc-19-view-in-obs.md) |
+| UC-20 | Set up the OBS overlay | `frontend/src/components/ObsWindow.svelte` | Implemented | [uc-20-set-up-obs.md](obs-overlay/uc-20-set-up-obs.md) |
