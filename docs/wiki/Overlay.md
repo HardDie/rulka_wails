@@ -1,6 +1,6 @@
 # Overlay
 
-The HTTP server for the OBS Browser Source page (P4.2) and its state stream `/events` (P4.3). Decision record: ADR 015 (`docs/architecture/015-obs-overlay.md`). The page `overlay.html` (P4.4) and the settings UI (P4.5) come later.
+The HTTP server for the OBS Browser Source page (P4.2), its state stream `/events` (P4.3) and the page `overlay.html` (P4.4). Decision record: ADR 015 (`docs/architecture/015-obs-overlay.md`). Scenario: UC-19. The settings UI (P4.5) comes later.
 
 ## Files
 
@@ -13,6 +13,11 @@ The HTTP server for the OBS Browser Source page (P4.2) and its state stream `/ev
 | `internal/overlay/settings.go` | `overlay.json`: `Settings`, `Default`, `Load`, `Save`, `DefaultPath` |
 | `app.go` | Loads `overlay.json`, builds the server with the window's image handler and the service as `Source`, starts it if enabled, stops it on shutdown |
 | `main.go` | Passes `fs.Sub(assets, "frontend/dist")` as the page files |
+| `internal/overlay/e2eserver` | Test-only command for Playwright: the real server plus a control API (below) |
+| `frontend/overlay.html`, `src/overlay.ts` | Second Vite entry; mounts `Overlay.svelte` |
+| `frontend/src/Overlay.svelte` | The page: `WorkWindow`, scale, animator, sounds |
+| `frontend/src/components/WorkWindow.svelte` | Background, frame and `RouletteStrip`; shared with the app window ([Screen frame](Screen-Frame)) |
+| `frontend/src/lib/overlay.ts` | Pure helpers: `pageScale`, `placeWindow`, `soundOn`, `Skew`, `followStream` |
 
 The package has no Wails import.
 
@@ -33,7 +38,7 @@ Every request first passes two checks:
 
 The router is a plain `switch` on the path, not `http.ServeMux`: the mux answers `..` paths with a 301 to the cleaned path, while the overlay answers 404. Names go through `fs.ValidPath`, so `..`, `.`, empty elements and backslashes are refused. All responses carry `X-Content-Type-Options: nosniff`; no CORS headers.
 
-Until P4.4 adds the second Vite entry, a running server answers `/` with 503 "overlay page not built".
+A build without `overlay.html` (an old `dist/`) answers `/` with 503 "overlay page not built"; `npm run build` emits it.
 
 ## Server
 
@@ -69,6 +74,20 @@ data: {"at":1700000015123.456}
 * A stream ends when the client leaves or its request context is cancelled. Each `http.Server` gets a `BaseContext` that its `RegisterOnShutdown` hook cancels, so `Stop` and the old port of `SetPort` end their streams at once instead of waiting `ShutdownTimeout`. A write stuck on a slow client is cut by a write deadline set on cancel.
 * `Options.Now` and `Options.Tick` replace the clock and the keep-alive ticker in tests.
 
+## Page
+
+`npm run build` has two inputs (`vite.config.ts`): `index.html` for the app and `overlay.html` for OBS. Both land in `frontend/dist/` and reference `/assets/*`; the server serves `/` from `overlay.html` and `/assets/*` from the same folder. Shared code (strip, animator, sounds) is one chunk. `wails build` embeds both pages; the window never loads `overlay.html`.
+
+The page imports neither `backend.ts` nor `wailsjs/` (except erased type imports); `src/overlay.test.ts` walks the import graph from `src/overlay.ts` and fails if it reaches them.
+
+* **Layout.** Only `WorkWindow`, 1386 × 1040 reference px, in a box with `transform: scale(s)` from its top-left corner, placed at `((W − 1386 s) / 2, (H − 1040 s) / 2)`. The rest of the viewport is `--color-bg`; overflow is clipped. `data-el="OverlayWindow"` is the scaled box.
+* **Scale.** `?scale=n`: `Number(n)`, valid when finite and `0 < n ≤ 10`. Otherwise the fit `min(W / 1386, H / 1040)`, and a console warning if the parameter was present.
+* **Stream.** `followStream('/events')`: on every `open` the next `state` is taken as is (the app may have restarted with lower versions); later states must pass `newer()` from `model.ts`. `EventSource` reconnects by itself after `retry: 1000`; when it gives up (readyState `CLOSED`, e.g. the server answered 503), the client opens a new one after 1 s.
+* **Clock.** Every `state` and `time` event's `at` goes to `Skew.add`: sample `at − Date.now()`; the estimate is the largest sample of the last 60 s (least network delay), 0 before the first. The `Animator` gets `Skew.clock()`: `Date.now() + skew`. A page joining mid-spin draws `offset(plan, now − startedAt)` at once.
+* **Clicks.** `RouletteStrip` gets no `onCellClick`: no `CellHit` buttons, nothing changes state.
+* **Sounds.** `Sound` with `defaultAudio()` (Web Audio), the same clips and `customSounds` volumes; `spinSounds` for roll, ticks and winner; `TimerSounds` for the auto-roll clips; background music from the start. A `pointerdown` calls `Sound.unlock` for a browser tab that blocked autoplay. `?sound=0`: no `Sound` at all.
+* **Not on the page.** Tooltips, i18n text, fonts in use, the panel, the Save button.
+
 ## Settings file
 
 `<UserConfigDir>/rulka_wails/overlay.json`:
@@ -92,4 +111,11 @@ data: {"at":1700000015123.456}
 * `server_test.go`: real listeners on free ports: start, stop, restart, busy port, port change while running / stopped / after an error, busy new port keeps the old one, invalid ports, concurrency under `-race`.
 * `settings_test.go`: defaults, validation, load and save errors.
 * `stream_test.go`: `Sanitize` (no paths, every other key kept), exact SSE lines, mailbox; real listener: two clients get the same events, the real service, reconnect and restart give a fresh snapshot, `Stop` and `SetPort` close streams within a second, keep-alive with a fake ticker, a non-reading client does not block 300 large changes and then gets the newest, encode errors are skipped.
+* `frontend/src/lib/overlay.test.ts`: scale parse and fit, centring, `?sound=`, skew (largest sample, 60 s window), stream client (snapshot, newer-only, accept after reopen with restarted versions, reopen after `CLOSED`, close).
+* `frontend/src/Overlay.test.ts`: the page with a fake stream and audio: no panel, fit, `?scale=`, a spin on a skewed clock, sounds, `?sound=0`. `src/components/WorkWindow.test.ts`: frame, tint, strip, clicks only with `onCellClick`. `src/overlay.test.ts`: import graph.
+* `frontend/e2e/overlay-server.spec.ts` (Playwright project `overlay`): against the real Go server (below). Boxes of `WorkWindow`, `View`, `RouletterBackground`, `Border`, `CellsContainer` equal the app's (from `screen.spec.ts`) moved to the window corner, at 1386 × 1040, at `?scale=0.5` (centred) and fitted into 1920 × 1080; screenshots `overlay-1386x1040.png` and `overlay-scale-0.5.png` are attached to the report. A spin through the control API: the page, and a second page opened mid-spin, stop with the Go winner's cell and item on the centre line.
 * `app_test.go`: an enabled `overlay.json` starts the server with the app and `/events` streams the service; a busy port is logged and the app still starts.
+
+## E2E harness
+
+`go run ./internal/overlay/e2eserver -dist frontend/dist -port 47470 -control 47471` writes ten PNGs to a temp folder, loads them into a `roulette.Service` (seeded RNG, a fast spin of about 2 s), and starts `overlay.Server` with `os.DirFS(dist)` as the page. A second listener on `-control` answers `GET /state` (the full state) and `POST /spin` (`Service.Spin`). It is not part of the app; the overlay server itself still has no write route. Playwright's second `webServer` runs `npm run build` and then this command, so `make test-e2e` always tests a fresh `overlay.html`. Ports are in `frontend/e2e/ports.ts`.

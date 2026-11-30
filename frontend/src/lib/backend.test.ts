@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {IMAGE_PREFIX, STATE_EVENT, content, imageUrl, language, newer, onState, roulette, timer, watchState} from './backend'
+import {IMAGE_PREFIX, STATE_EVENT, content, imageUrl, language, onState, roulette, timer, watchState} from './backend'
 import {get} from 'svelte/store'
 import {language as current} from './i18n'
 import {makeState} from '../../test/states'
@@ -31,18 +31,6 @@ describe('onState', () => {
     expect(on).toHaveBeenCalledWith(STATE_EVENT, cb, -1)
     cancel()
     expect(off).toHaveBeenCalled()
-  })
-})
-
-describe('newer', () => {
-  const v = (version: number) => Object.assign(makeState(), {version})
-
-  it('takes the first state and never an older one', () => {
-    expect(newer(null, v(1))).toBe(true)
-    expect(newer(null, null)).toBe(false)
-    expect(newer(v(2), v(1))).toBe(false)
-    expect(newer(v(2), v(2))).toBe(true)
-    expect(newer(v(2), v(3))).toBe(true)
   })
 })
 

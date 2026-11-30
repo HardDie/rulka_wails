@@ -1,6 +1,5 @@
 <script lang="ts">
   import Screen from './components/Screen.svelte'
-  import RouletteStrip from './components/RouletteStrip.svelte'
   import MainWindow from './components/MainWindow.svelte'
   import ContentPanel from './components/ContentPanel.svelte'
   import CustomizationWindow from './components/CustomizationWindow.svelte'
@@ -9,9 +8,7 @@
   import {language as currentLanguage} from './lib/i18n'
   import {Animator, type Frame} from './lib/animator'
   import {defaultAudio, Preview, Sound, spinSounds, type SoundId} from './lib/sound'
-  import {spriteColors} from './lib/strip'
   import {TimerSounds} from './lib/timer'
-  import {DEFAULT_THEME} from './lib/theme'
 
   // Raw: each state replaces the last; lib functions clone the config.
   let st = $state.raw<State | null>(null)
@@ -57,21 +54,12 @@
 <!-- Rulka shows a loading cursor while images load (AssetsLoader.LoadingStart). -->
 <main id="root" style:cursor={st?.loading ? 'progress' : null}>
   <Screen
-    background={st ? spriteColors(st.config, 'SPRITE_BACKGROUND_IMG', DEFAULT_THEME.background) : undefined}
+    state={st}
+    {frame}
+    onCellClick={roulette.toggleCover}
     unsaved={st?.unsaved ?? false}
     onSave={roulette.saveConfig}
   >
-    {#snippet cells()}
-      {#if st}
-        <RouletteStrip
-          state={st}
-          offset={frame?.offset ?? st.strip.offset}
-          swing={frame?.swing ?? 0}
-          covers={frame?.covers}
-          onCellClick={roulette.toggleCover}
-        />
-      {/if}
-    {/snippet}
     {#snippet window(t)}
       <!-- Windows stay mounted and are hidden, like Unity's SetActive(false). -->
       <div class="tab-window" hidden={t.window !== 'main'}>

@@ -3,7 +3,7 @@ import {EventsOn} from '../../wailsjs/runtime/runtime'
 import * as Roulette from '../../wailsjs/go/bindings/Roulette'
 import * as Global from '../../wailsjs/go/bindings/Global'
 import {isLanguage, setLanguage, type Language} from './i18n'
-import type {State} from './model'
+import {newer, type State} from './model'
 
 export type {State} from './model'
 export {IMAGE_PREFIX, imageUrl} from './model'
@@ -15,12 +15,6 @@ export const STATE_EVENT = 'roulette:state'
 // Get the first state with the `State()` binding.
 export function onState(cb: (st: State) => void): () => void {
   return EventsOn(STATE_EVENT, cb)
-}
-
-// Reports whether `next` should replace `cur`: snapshots and events can
-// arrive out of order, and `version` grows with every change.
-export function newer(cur: State | null, next: State | null | undefined): next is State {
-  return !!next && (!cur || next.version >= cur.version)
 }
 
 // Calls `cb` with the first snapshot and every newer state.

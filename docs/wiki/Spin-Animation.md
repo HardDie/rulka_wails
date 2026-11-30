@@ -61,11 +61,11 @@ At full speed a cell passes every 206 / 2000 s ≈ 6 frames, so the swing restar
 
 ## Clock skew
 
-`startedAt` is Go's wall clock. In the app the webview reads the same clock, so `Date.now()` works. The OBS page (P4) may run on another machine: it should pass a clock corrected by the skew, e.g. `now = () => Date.now() + skew` with `skew` estimated from `state.at` on receipt. A skew of `s` ms shifts the whole spin by `s`; the stop point and winner do not change.
+`startedAt` is Go's wall clock. In the app the webview reads the same clock, so `Date.now()` works. The OBS page may run on another machine: it passes `Skew.clock()` from `lib/overlay.ts`, `Date.now() + skew`, with `skew` the largest `at − Date.now()` sample of the last 60 s, taken on receipt of each `state` and `time` event (ADR 015 §12, [Overlay](Overlay)). A skew of `s` ms shifts the whole spin by `s`; the stop point and winner do not change.
 
 ## Autoplay
 
-The Wails webview plays audio without a gesture. If a browser refuses (`play()` rejects), the clip counts as ended, and the music retries on the next pointer down (`Sound.unlock`). OBS Browser Sources allow autoplay; a plain browser tab does not. P4 decides (sounds are off by default there).
+The Wails webview plays audio without a gesture. If a browser refuses (`play()` rejects), the clip counts as ended, and the music retries on the next pointer down (`Sound.unlock`). OBS Browser Sources allow autoplay; a plain browser tab does not. The OBS page plays sounds by default and unlocks on the first pointer down, like the window; `?sound=0` mutes it (ADR 015 §17).
 
 ## Versus the references
 

@@ -14,6 +14,7 @@ The empty module screen in Svelte (P3.1): work window, save button, control pane
 | `frontend/src/lib/tabs.ts` | The six tabs, their icons and windows, click rule |
 | `frontend/src/components/Sliced.svelte` | A sliced Unity Image filling its parent |
 | `frontend/src/components/Screen.svelte` | The frame; mounted by `App.svelte` |
+| `frontend/src/components/WorkWindow.svelte` | Work window: `RouletterBackground`, tinted `View/Border`, `RouletteStrip`; also mounted by the OBS page |
 
 ## How it works
 
@@ -21,7 +22,8 @@ The empty module screen in Svelte (P3.1): work window, save button, control pane
 * Elements carry `data-el` with Rulka's GameObject name; the Playwright test (`frontend/e2e/screen.spec.ts`) finds them by it and compares boxes with [Layout spec](Layout-Spec).
 * Tooltips: `data-tooltip` holds the i18n key; `Tooltip.svelte` shows it while left ALT is held (see [Localization](Localization)).
 * Closed tabs are clipped 10 px at the bottom (`TabMask`); the open tab is not, so it covers the panel's top edge.
-* Snippet props leave room for later steps: `cells` renders inside `WorkWindow`, over the frame; `App.svelte` puts [Roulette strip](Roulette-Strip) there, which draws `CellsContainer` and the arrows. `window` renders the open tab's window inside `Windows` (P3.4, P3.5).
+* The work window is `WorkWindow.svelte` (P4.4, ADR 015 §14). `Screen` places it (centre anchors, −247 px shift) and passes `state`, `frame` and `onCellClick` from `App.svelte`; `WorkWindow` draws the background and frame tinted from `SPRITE_BACKGROUND_IMG` (default theme before the first state) and [Roulette strip](Roulette-Strip) over them. The [Overlay](Overlay) page mounts the same component without `onCellClick`, so both cannot drift. The box checks of `screen.spec.ts` are unchanged.
+* The `window` snippet renders the open tab's window inside `Windows` (P3.4, P3.5).
 
 ## Versus the reference
 

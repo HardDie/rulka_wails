@@ -24,7 +24,7 @@
 * `swing`: arrow swing 0..1 (default 0). Each arrow turns by its `maxAngle` (left +25°, right −25°, Unity counter-clockwise) times `swing`, after the left arrow's mirror (`arrowTransform`).
 * `covers`: Closed-mode cover slide per cell index, 0 = covering, 1 = slid away. A missing cell uses its `open` flag. The cover moves by `coverShift`: 2 × the view width, left at 0°, down at 90°, right at 180°, up at 270° (Rulka's `Translate` in `Space.Self` turns `transform.right` twice).
 * `onCellClick`: optional; called with the cell index on a click in Closed mode. The app window passes `roulette.toggleCover` (`ToggleCover`); the OBS page omits it, and then no cell takes clicks.
-* No timers, no Wails calls. The parent places it over the `WorkWindow` box (Screen's `cells` snippet).
+* No timers, no Wails calls. The parent places it over the `WorkWindow` box (`WorkWindow.svelte`).
 
 ## How it works
 

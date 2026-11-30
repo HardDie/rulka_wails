@@ -1,30 +1,35 @@
 <!--
   The Image Roulette screen frame: work window, save button, control panel and tabs.
   Laid out in reference px (Layout-Spec.md), then scaled like Unity's Canvas Scaler.
-  `cells` renders inside WorkWindow (RouletteStrip); `window` inside Windows.
+  The work window is WorkWindow.svelte, shared with the OBS page; `window` renders inside Windows.
 -->
 <script lang="ts">
   import type {Snippet} from 'svelte'
   import Sliced from './Sliced.svelte'
+  import WorkWindow from './WorkWindow.svelte'
   import {scaleCanvas} from '../lib/scaler'
   import {COMMON_BORDER, BOOKMARK} from '../lib/sprites'
   import {clickTab, START_TAB, TABS, type Tab} from '../lib/tabs'
-  import {DEFAULT_THEME, PANEL_BORDER, SAVE_FILL, saveBorder, type BorderColors} from '../lib/theme'
+  import {PANEL_BORDER, SAVE_FILL, saveBorder} from '../lib/theme'
+  import type {State} from '../lib/model'
+  import type {Frame} from '../lib/animator'
   import saveSettingsIcon from '../assets/icons/saveSettingsIcon.png'
 
   interface Props {
     tab?: number
-    cells?: Snippet
+    // Roulette state and animator frame for the work window.
+    state?: State | null
+    frame?: Frame | null
+    // Click on a Closed-mode cell (ToggleCover).
+    onCellClick?: (cell: number) => void
     window?: Snippet<[Tab]>
-    // Work window colors (SPRITE_BACKGROUND_IMG); default theme if missing.
-    background?: BorderColors
     // Config changed since the last save: the Save button frame turns red.
     unsaved?: boolean
     onSave?: () => void
   }
 
   let {
-    tab = $bindable(START_TAB), cells, window: win, background = DEFAULT_THEME.background, unsaved = false, onSave,
+    tab = $bindable(START_TAB), state: st = null, frame = null, onCellClick, window: win, unsaved = false, onSave,
   }: Props = $props()
 
   let innerWidth = $state(0)
@@ -42,13 +47,8 @@
     style:height="{canvas.height}px"
     style:transform="scale({canvas.scale})"
   >
-    <div class="work" data-el="WorkWindow">
-      <div class="fill" data-el="View">
-        <div class="work-inner" data-el="RouletterBackground" style:background={background.inner}></div>
-        <Sliced sprite={COMMON_BORDER} tint={background.outer} el="Border" />
-      </div>
-      <!-- RouletteStrip (P3.2) draws CellsContainer and the arrows here. -->
-      {@render cells?.()}
+    <div class="work">
+      <WorkWindow state={st} {frame} {onCellClick} />
     </div>
 
     <!-- SaveSettings; HighlightedButton: red frame while unsaved. -->
@@ -127,11 +127,6 @@
     top: calc(50% - var(--work-height) / 2);
     width: var(--work-width);
     height: var(--work-height);
-  }
-
-  .work-inner {
-    position: absolute;
-    inset: var(--work-inner-inset);
   }
 
   /* SaveButton: top-right anchor and pivot, pos -12,-12. */

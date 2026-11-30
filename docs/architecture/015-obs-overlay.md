@@ -167,6 +167,9 @@ Use options 1, 5, 6, 8, 10 and 12.
     4. The roll clip starts from its beginning at join.
     5. On every `EventSource` open the page accepts the first state.
        1. Versions restart with the app; `newer()` alone would reject.
+    6. The browser gives up on a non-stream reply (e.g. 503).
+       1. The page then opens a new `EventSource` after 1 s.
+    7. Code: `followStream` in `lib/overlay.ts`.
 12. Clock skew.
     1. The server sets `at` to its now just before it writes an event.
        1. The snapshot's own `at` is not streamed.
@@ -182,11 +185,23 @@ Use options 1, 5, 6, 8, 10 and 12.
     4. No `wailsjs/runtime` or `backend.ts` import; a test checks it.
     5. `newer()` moves from `backend.ts` to `model.ts`.
     6. Pure helpers in `lib/overlay.ts`: stream client, skew, scale.
+    7. `model.ts`: `Entry.path` and `lastFolder` are optional.
+       1. The stream leaves them out; the window still gets them.
+    8. `vite.config.ts` has two inputs: `index.html`, `overlay.html`.
+       1. Shared code is one chunk under `/assets/`.
+    9. Test harness: `internal/overlay/e2eserver`, a test-only command.
+       1. Real service, generated images, the built `frontend/dist`.
+       2. Its control API (`/state`, `/spin`) has its own port.
+       3. The overlay server keeps its read-only routes.
+       4. Playwright project `overlay` starts it after `npm run build`.
 14. Shared work window.
     1. `components/WorkWindow.svelte`: background, frame, `RouletteStrip`.
     2. Props only, no Wails.
     3. `Screen.svelte` mounts it; so does `Overlay.svelte`.
     4. Extracted in P4.4; the window's e2e boxes must not move.
+    5. Props: `state`, `frame`, `onCellClick`.
+       1. It takes the background tint from `state.config`.
+       2. `Screen` passes them on; its `cells` snippet is gone.
 15. Page content.
     1. Only `WorkWindow`, 1386 × 1040 reference px.
     2. `RouletteStrip` without `onCellClick`: clicks do nothing.
@@ -210,6 +225,7 @@ Use options 1, 5, 6, 8, 10 and 12.
        1. `Sound.unlock` on the first `pointerdown`, as in the app.
        2. That listener changes no state.
     5. `?sound=0` mutes the page; the in-app preview (P4.6) uses it.
+    6. Auto-roll timer clips play too, as in the window (UC-18).
 
 ## Consequences
 
