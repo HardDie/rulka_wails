@@ -3,6 +3,7 @@
 // overlay.json; bindings.Overlay is called from backend.ts.
 import type {GridButton} from './contentList'
 import {SAVE_BORDER_HOT, VIEWER_BORDER} from './theme'
+import {WORK_HEIGHT, WORK_WIDTH} from './overlay'
 import usersOn from '../assets/icons/usersOn.png'
 import usersOff from '../assets/icons/usersOff.png'
 import saveTxt from '../assets/icons/saveTxt.png'
@@ -99,4 +100,28 @@ export function asStatus(x: unknown, cur: ObsStatus): ObsStatus {
   const s = x as ObsStatus | null
   if (!s || typeof s !== 'object' || !['stopped', 'running', 'error'].includes(s.state)) return cur
   return {state: s.state, host: s.host ?? '', port: s.port ?? cur.port, url: s.url ?? '', error: s.error ?? ''}
+}
+
+// In-app preview (P4.6, ADR 016): the OBS page under the controls, in
+// reference px of Windows. The work window's aspect at the window's width,
+// so the page fits it as into a 1386 x 1040 OBS source (ADR 015 §16).
+export const PREVIEW = {
+  top: 272,
+  width: 404,
+  height: (404 * WORK_HEIGHT) / WORK_WIDTH,
+} as const
+
+// The page URL for the preview iframe, or null for the placeholder.
+// Only while the server runs and tab 2 is open; `?sound=0` so the
+// window does not play every clip twice (ADR 015 §17.5).
+export function previewUrl(s: ObsStatus, open: boolean): string | null {
+  if (!open || s.state !== 'running' || !s.url) return null
+  try {
+    const u = new URL(s.url)
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null
+    u.searchParams.set('sound', '0')
+    return u.href
+  } catch {
+    return null
+  }
 }

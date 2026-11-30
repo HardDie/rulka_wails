@@ -93,6 +93,57 @@ test.describe('OBS overlay window', () => {
   })
 })
 
+// The preview (P4.6). No Go server here: the page URL answers a stub;
+// overlay-server.spec.ts loads the real page into the same iframe.
+test.describe('OBS overlay preview', () => {
+  test.use({viewport: {width: 1920, height: 1080}, overlayBusy: [4800]})
+
+  test.beforeEach(async ({page}) => {
+    await page.route('http://127.0.0.1:*/**', (route) =>
+      route.fulfill({contentType: 'text/html', body: '<body style="margin:0;background:#121212"><p id="stub">page</p>'}),
+    )
+  })
+
+  const frame = (page: Page) => el(page, 'ObsPreviewFrame')
+
+  test('placeholder while off; the muted page while running; nothing loads in other tabs', async ({page}) => {
+    await openObs(page)
+    await expect(frame(page)).toHaveCount(0)
+    await expect(el(page, 'ObsPreviewOff')).toHaveText(/./)
+    const pane = (await el(page, 'ObsPreview').boundingBox())!
+    expect([pane.x, pane.y, pane.width].map(Math.round)).toEqual([1435, 85 + 272, 404])
+    expect(Math.abs(pane.height - (404 * 1040) / 1386)).toBeLessThanOrEqual(1)
+
+    await el(page, 'ObsToggle').click()
+    await expect(frame(page)).toHaveAttribute('src', 'http://127.0.0.1:4747/?sound=0')
+    await expect(el(page, 'ObsPreviewOff')).toHaveCount(0)
+    await expect(page.frameLocator('[data-el="ObsPreviewFrame"]').locator('#stub')).toBeVisible()
+    const b = (await frame(page).boundingBox())!
+    expect([b.x, b.y, b.width, b.height]).toEqual([pane.x, pane.y, pane.width, pane.height])
+
+    // Another tab: the iframe is gone with its stream.
+    await el(page, 'MainTab').click()
+    await expect(frame(page)).toHaveCount(0)
+    await el(page, 'Tab2').click()
+    await expect(frame(page)).toHaveCount(1)
+
+    // A new port moves the preview with the URL.
+    await input(page).fill('5000')
+    await input(page).press('Enter')
+    await expect(frame(page)).toHaveAttribute('src', 'http://127.0.0.1:5000/?sound=0')
+
+    // A busy new port while running: the old page stays in the preview.
+    await input(page).fill('4800')
+    await input(page).press('Enter')
+    await expect(el(page, 'ObsError')).toContainText('4800')
+    await expect(frame(page)).toHaveAttribute('src', 'http://127.0.0.1:5000/?sound=0')
+
+    await el(page, 'ObsToggle').click()
+    await expect(frame(page)).toHaveCount(0)
+    await expect(el(page, 'ObsPreviewOff')).toBeVisible()
+  })
+})
+
 test.describe('OBS overlay on a busy port', () => {
   test.use({viewport: {width: 1920, height: 1080}, overlayBusy: [4747, 4800]})
 
@@ -104,6 +155,9 @@ test.describe('OBS overlay on a busy port', () => {
     await expect(el(page, 'ObsError')).toContainText('4747')
     // The setting stays on: the next app start tries again.
     await expect(el(page, 'ObsToggle')).toHaveAttribute('aria-pressed', 'true')
+    // Error: the placeholder, no page.
+    await expect(el(page, 'ObsPreviewOff')).toBeVisible()
+    await expect(el(page, 'ObsPreviewFrame')).toHaveCount(0)
     await input(page).fill('4900')
     await input(page).press('Enter')
     await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'running')

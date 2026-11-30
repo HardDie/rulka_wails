@@ -87,4 +87,28 @@ describe('ObsWindow', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(el(container, 'ObsCopied')).toBeNull()
   })
+
+  it('preview: the page with sound off while running, else the placeholder', async () => {
+    language.set('en')
+    const {container, rerender} = render(ObsWindow, {status: running})
+    const frame = el(container, 'ObsPreviewFrame') as HTMLIFrameElement
+    expect(frame.getAttribute('src')).toBe('http://127.0.0.1:4800/?sound=0')
+    expect(frame.title).toBe('OBS page preview')
+    expect(frame.tabIndex).toBe(-1)
+    expect(el(container, 'ObsPreviewOff')).toBeNull()
+    const box = el(container, 'ObsPreview')
+    expect([box.style.top, box.style.width]).toEqual(['272px', '404px'])
+    expect(parseFloat(box.style.height)).toBeCloseTo((404 * 1040) / 1386, 3)
+
+    for (const props of [{status: OBS_DEFAULT}, {status: {...running, state: 'error' as const, error: 'busy'}}, {status: running, open: false}]) {
+      await rerender(props)
+      expect(el(container, 'ObsPreviewFrame'), JSON.stringify(props)).toBeNull()
+      expect(el(container, 'ObsPreviewOff').textContent!.trim()).toBe(
+        'The preview shows here while the OBS page is running',
+      )
+      expect(el(container, 'ObsPreviewBorder')).not.toBeNull()
+    }
+    await rerender({status: running, open: true})
+    expect(el(container, 'ObsPreviewFrame')).not.toBeNull()
+  })
 })

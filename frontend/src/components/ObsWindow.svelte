@@ -2,12 +2,13 @@
   Tab 2 (port only, ADR 016): the OBS overlay server.
   Toggle and copy buttons on the 68 px grid, status dot, port field, the page URL.
   Rulka sprites and text styles only. Rules: lib/obs.ts; Go saves overlay.json.
-  The window below 272 px stays free for the in-app preview (P4.6).
+  Below 272 px: the in-app preview of the page (P4.6), only while tab 2 is open.
 -->
 <script lang="ts">
   import GridButton from './GridButton.svelte'
   import PortField from './PortField.svelte'
-  import {DOT_COLORS, OBS_BUTTONS, OBS_DEFAULT, statusKey, toggleButton, type ObsStatus} from '../lib/obs'
+  import ObsPreview from './ObsPreview.svelte'
+  import {DOT_COLORS, OBS_BUTTONS, OBS_DEFAULT, previewUrl, statusKey, toggleButton, type ObsStatus} from '../lib/obs'
   import {t} from '../lib/i18n'
 
   interface Props {
@@ -17,9 +18,11 @@
     onPort?: (p: number) => void
     // Resolves true when the URL is on the clipboard.
     onCopy?: () => Promise<boolean>
+    // Tab 2 is shown; a hidden window drops the preview and its stream.
+    open?: boolean
   }
 
-  let {enabled = false, status = OBS_DEFAULT, onToggle, onPort, onCopy}: Props = $props()
+  let {enabled = false, status = OBS_DEFAULT, onToggle, onPort, onCopy, open = true}: Props = $props()
 
   // "Copied" for a moment after a successful copy.
   let copied = $state(false)
@@ -62,6 +65,8 @@
   {#if status.error}
     <div class="note error" data-el="ObsError" style:color={DOT_COLORS.error}>{status.error}</div>
   {/if}
+
+  <ObsPreview url={previewUrl(status, open)} />
 </div>
 
 <style>

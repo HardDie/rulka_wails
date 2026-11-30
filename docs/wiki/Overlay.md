@@ -1,6 +1,6 @@
 # Overlay
 
-The HTTP server for the OBS Browser Source page (P4.2), its state stream `/events` (P4.3) and the page `overlay.html` (P4.4). Decision record: ADR 015 (`docs/architecture/015-obs-overlay.md`). Scenarios: UC-19 (view in OBS), UC-20 (set up from the app). The settings window in tab 2 (P4.5): ADR 016 and [Settings window](#settings-window) below.
+The HTTP server for the OBS Browser Source page (P4.2), its state stream `/events` (P4.3) and the page `overlay.html` (P4.4). Decision record: ADR 015 (`docs/architecture/015-obs-overlay.md`). Scenarios: UC-19 (view in OBS), UC-20 (set up from the app), UC-21 (preview in the app). The settings window in tab 2 (P4.5): ADR 016 and [Settings window](#settings-window) below.
 
 ## Files
 
@@ -21,7 +21,8 @@ The HTTP server for the OBS Browser Source page (P4.2), its state stream `/event
 | `bindings/overlay.go` | `bindings.Overlay`: `Settings`, `Status`, `URL`, `SetEnabled`, `SetPort`, `CopyURL`; `OverlayStatus(rt)` sends `overlay:status` |
 | `frontend/src/components/ObsWindow.svelte` | Tab 2: toggle, copy button, status dot, port field, URL |
 | `frontend/src/components/PortField.svelte` | The port input: `NumberField`'s look, commit on Enter or blur |
-| `frontend/src/lib/obs.ts` | Pure: status and settings types, port limits and parsing, buttons, dot colors |
+| `frontend/src/lib/obs.ts` | Pure: status and settings types, port limits and parsing, buttons, dot colors, preview box and URL |
+| `frontend/src/components/ObsPreview.svelte` | Tab 2 below the controls: the page in an iframe, or a placeholder (P4.6) |
 
 The package has no Wails import.
 
@@ -123,7 +124,7 @@ Tab 2, empty in Rulka, holds the overlay controls (ADR 016). Rulka sprites and t
 | `ObsCopied` | 0,176 | "Copied" for 1.5 s after a copy |
 | `ObsError` | 0,200 | `status.error` in red |
 
-From y 272 down the window is empty: room for the P4.6 preview.
+From y 272 down: the preview ([Preview](#preview) below).
 
 * **Toggle.** `App.svelte` flips it at once, calls `SetEnabled`, then re-reads `Settings()`. Go saves first, then starts or stops. A start failure (busy port) is returned and shown as status `error`; the setting stays on, so the next app start tries again.
 * **Port.** Digits only, 5 characters, nothing clamped. Text outside 1024–65535 turns red (`data-invalid`) and is never sent; blur shows the current port again. Enter or blur sends a valid, changed port to `SetPort`. Go saves the port the server has afterwards: a busy new port while running keeps the old one.
@@ -131,6 +132,21 @@ From y 272 down the window is empty: room for the P4.6 preview.
 * **URL.** `status.url`: `0.0.0.0` and `::` show `127.0.0.1` (`PageURL`).
 * **Strings.** `PORT_*` keys in `frontend/src/i18n/port.json` ([Strings](Strings)).
 * `TestFrontendOverlayLimits` (`app_test.go`) checks the port range and defaults in `obs.ts`; `TestFrontendNames` checks `OVERLAY_STATUS_EVENT`.
+
+## Preview
+
+Tab 2 shows the OBS page itself under the controls (P4.6, ADR 016 §10, UC-21).
+
+| `data-el` | Box | What |
+|-----------|-----|------|
+| `ObsPreview` | 0,272 404×303.2 | The pane: `PREVIEW` in `obs.ts`, the work window's 1386:1040 aspect at the window's width |
+| `ObsPreviewFrame` | the pane | `<iframe>` of `previewUrl(status, open)`: `status.url` with `sound=0`; `pointer-events: none`, `tabindex=-1` |
+| `ObsPreviewOff` | the pane | Placeholder: `#121212` fill, `View/Border` tinted `#848484`, text `PORT_OBS_PREVIEW_OFF` |
+
+* **When.** `previewUrl` returns the URL only for state `running` (an `error` text with it is fine: the old port still serves) and only while tab 2 is open. `App.svelte` passes `open={t.window === 'obs'}`: the windows stay mounted when hidden, so without it the iframe and its `/events` stream would run behind every tab.
+* **Size.** The page fits its window into the iframe viewport (`fitScale(404, 303.2)` = 404 / 1386), so the pane is the picture of a 1386 × 1040 OBS source, scaled. No `?scale=` is passed. The app's own canvas scale applies on top, as for every window.
+* **Why an iframe works in the built app.** The app page is `wails://wails/` on macOS and Linux and `http://wails.localhost/` on Windows (Wails v2.17.1 `internal/frontend/desktop/*/frontend.go`). None is a secure context, so an `http://127.0.0.1` frame is not mixed content. Wails sets no CSP or frame headers; the overlay server sends no `X-Frame-Options`, and its Host check passes `127.0.0.1:<port>`. ATS does not cover IP-literal hosts. Checked in a `wails build` on macOS: with an enabled `overlay.json` under a temp `HOME` and tab 2 open, the WebKit networking process loaded the page and kept `/events` open (a 15 s `time` event went out on it). Linux and Windows were not run.
+* **Fallback.** If a webview blocks the iframe, render `WorkWindow` from the app's own state at the same box (ADR 016 option 12).
 
 ## Tests
 
@@ -144,7 +160,9 @@ From y 272 down the window is empty: room for the P4.6 preview.
 * `app_test.go`: an enabled `overlay.json` starts the server with the app and `/events` streams the service; a busy port is logged and the app still starts; `OverlayUI` turns the app's server on, its statuses reach the runtime, `overlay.json` follows and the next run starts from it.
 * `bindings/overlay_test.go`: fake runtime, real server on a free port: toggle on, the URL answers 200, toggle off; port change while running moves the page; stopped and invalid ports; busy port gives `error`, a free one starts it, a busy new port while running keeps the old; copy URL with `0.0.0.0`; save errors; concurrent changes leave the file equal to memory.
 * `frontend/src/lib/obs.test.ts`, `src/components/ObsWindow.test.ts`, `backend.test.ts` (`obs`), `App.test.ts` (tab 2 from Go).
-* `frontend/e2e/obs.spec.ts` (Wails mock, no real listener): tab 2, layout boxes, toggle on and reload, port validation, copy URL, busy port. "The URL responds" is covered by `bindings/overlay_test.go`, since the mocked app starts no server.
+* `frontend/e2e/obs.spec.ts` (Wails mock, no real listener): tab 2, layout boxes, toggle on and reload, port validation, copy URL, busy port; the preview pane box, placeholder when stopped or failed, iframe `src` with `sound=0` while running, unloaded in other tabs, following a port change (the page URL answers a stub).
+* `frontend/e2e/overlay-server.spec.ts`, "in-app preview": the mocked app from Vite with its status on the real Go server's port; the iframe shows the strip, its `WorkWindow`, `View`, `RouletterBackground`, `Border`, `CellsContainer` boxes equal the OBS page's at 404 / 1386 inside the pane, and after a spin the preview and a separate OBS page stop on the Go winner.
+* `src/lib/obs.test.ts` (`PREVIEW`, `previewUrl`), `src/components/ObsWindow.test.ts` (iframe or placeholder), `App.test.ts` (iframe only while tab 2 is open). "The URL responds" is covered by `bindings/overlay_test.go`, since the mocked app starts no server.
 
 ## E2E harness
 

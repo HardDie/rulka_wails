@@ -111,7 +111,14 @@
         />
       </div>
       <div class="tab-window" hidden={t.window !== 'obs'}>
-        <ObsWindow enabled={obsEnabled} status={obsStatus} onToggle={toggleObs} onPort={obs.setPort} onCopy={obs.copyUrl} />
+        <ObsWindow
+          enabled={obsEnabled}
+          status={obsStatus}
+          open={t.window === 'obs'}
+          onToggle={toggleObs}
+          onPort={obs.setPort}
+          onCopy={obs.copyUrl}
+        />
       </div>
       <div class="tab-window" hidden={t.window !== 'customization'}>
         <CustomizationWindow

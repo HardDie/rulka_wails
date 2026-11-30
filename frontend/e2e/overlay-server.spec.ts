@@ -1,5 +1,7 @@
-import {expect, test, type Page} from '@playwright/test'
-import {CONTROL_PORT} from './ports'
+import {expect, test, type Frame, type FrameLocator, type Page} from '@playwright/test'
+import {APP_PORT, CONTROL_PORT, OVERLAY_PORT} from './ports'
+import {installWailsMock} from './wails-mock'
+import {makeState} from '../test/states'
 
 // The OBS page (P4.4) against the real Go server: internal/overlay/e2eserver
 // serves the built overlay.html, /img and /events from a roulette service
@@ -24,7 +26,7 @@ async function spin(page: Page): Promise<GoState> {
 
 // The cell on the centre line of CellsContainer (the arrow line; Rulka draws
 // no winner highlight): its strip index and entry ID.
-function centreCell(page: Page): Promise<{cell: number; item: number} | null> {
+function centreCell(page: Page | Frame): Promise<{cell: number; item: number} | null> {
   return page.evaluate(() => {
     const field = document.querySelector('[data-el="CellsContainer"]')!.getBoundingClientRect()
     const y = field.top + field.height / 2
@@ -36,7 +38,7 @@ function centreCell(page: Page): Promise<{cell: number; item: number} | null> {
   })
 }
 
-async function box(page: Page, name: string) {
+async function box(page: Page | FrameLocator, name: string) {
   const b = await page.locator(`[data-el="${name}"]`).first().boundingBox()
   if (!b) throw new Error(`no box: ${name}`)
   return b
@@ -53,7 +55,7 @@ const APP_BOXES: [string, number, number, number, number][] = [
 const APP_WORK = {x: 20, y: 20}
 
 // Each app box moved to the overlay window's corner (x0, y0) and scaled by s.
-async function expectBoxes(page: Page, x0: number, y0: number, s: number) {
+async function expectBoxes(page: Page | FrameLocator, x0: number, y0: number, s: number) {
   for (const [name, x, y, w, h] of APP_BOXES) {
     const b = await box(page, name)
     const want = [x0 + (x - APP_WORK.x) * s, y0 + (y - APP_WORK.y) * s, w * s, h * s]
@@ -142,5 +144,63 @@ test.describe('overlay page on the Go server', () => {
     expect(await centreCell(page)).toEqual(done.winner)
     expect(await centreCell(late)).toEqual(done.winner)
     await late.close()
+  })
+})
+
+// The in-app preview (P4.6): the app window from Vite with the Wails mock,
+// its overlay status pointing at the real Go server. The iframe loads the
+// page from 127.0.0.1 like the built app does from wails://wails.
+test.describe('in-app preview of the Go server page', () => {
+  test.use({viewport: {width: 1920, height: 1080}})
+
+  async function openPreview(page: Page) {
+    await page.addInitScript((port) => {
+      localStorage.setItem('wails-mock:overlay', JSON.stringify({enabled: true, port}))
+    }, OVERLAY_PORT)
+    await page.addInitScript(installWailsMock, {state: makeState(), folder: [], overlayBusy: []})
+    await page.goto(`http://localhost:${APP_PORT}/`)
+    await page.locator('[data-el="Tab2"]').click()
+    await expect(page.locator('[data-el="ObsStatus"]')).toHaveAttribute('data-state', 'running')
+    const frame = page.frameLocator('[data-el="ObsPreviewFrame"]')
+    await expect(frame.locator('[data-el="ImageCell"] [data-el="ImageContent"]').first()).toBeVisible()
+    return frame
+  }
+
+  test('shows the strip from the Go server, muted, fitted as in OBS', async ({page}, info) => {
+    const frame = await openPreview(page)
+    await expect(page.locator('[data-el="ObsPreviewFrame"]')).toHaveAttribute(
+      'src',
+      `http://127.0.0.1:${OVERLAY_PORT}/?sound=0`,
+    )
+    // Windows starts at 1435,85 (screen.spec.ts); the preview 272 px lower.
+    const pane = await box(page, 'ObsPreview')
+    expect([pane.x, pane.y, pane.width].map(Math.round)).toEqual([1435, 85 + 272, 404])
+    // The page's boxes at the preview scale: the same ratios as the OBS page
+    // at 1386 x 1040 (the tests above), the whole window inside the pane.
+    const s = 404 / 1386
+    await expectBoxes(frame, pane.x, pane.y, s)
+    expect(Math.abs(pane.height - 1040 * s)).toBeLessThanOrEqual(1)
+    // The preview is view only and plays nothing.
+    for (const name of ['CellHit', 'ControlPanel']) await expect(frame.locator(`[data-el="${name}"]`)).toHaveCount(0)
+    const shot = await page.screenshot({path: info.outputPath('preview.png')})
+    await info.attach('in-app preview', {body: shot, contentType: 'image/png'})
+  })
+
+  test('a spin: preview and OBS page stop on the Go winner', async ({page, browser}) => {
+    await openPreview(page)
+    const obs = await browser.newPage({viewport: {width: 1386, height: 1040}})
+    await ready(obs, `http://127.0.0.1:${OVERLAY_PORT}/?sound=0`)
+    const preview = page.frame({url: new RegExp(`127\\.0\\.0\\.1:${OVERLAY_PORT}`)})!
+    expect(preview).not.toBeNull()
+    const started = await spin(page)
+    const ms = started.spin!.plan.duration * 1000
+    await expect.poll(async () => {
+      const st = await goState(page)
+      return st.winner !== null && !st.spinning
+    }, {timeout: ms + 5000}).toBe(true)
+    const done = await goState(page)
+    await expect.poll(() => centreCell(preview), {timeout: 3000}).toEqual(done.winner)
+    await expect.poll(() => centreCell(obs), {timeout: 3000}).toEqual(done.winner)
+    await obs.close()
   })
 })

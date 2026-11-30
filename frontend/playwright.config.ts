@@ -1,7 +1,7 @@
 import {defineConfig, devices} from '@playwright/test'
-import {CONTROL_PORT, OVERLAY_PORT} from './e2e/ports'
+import {APP_PORT, CONTROL_PORT, OVERLAY_PORT} from './e2e/ports'
 
-const port = 5199
+const port = APP_PORT
 const OVERLAY_SPEC = /overlay-server\.spec\.ts/
 
 export default defineConfig({

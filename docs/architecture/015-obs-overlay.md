@@ -233,6 +233,8 @@ Use options 1, 5, 6, 8, 10 and 12.
        2. That listener changes no state.
     5. `?sound=0` mutes the page; the in-app preview (P4.6) uses it.
     6. Auto-roll timer clips play too, as in the window (UC-18).
+    7. The preview is an iframe of the page in tab 2 (ADR 016 §10).
+       1. Host `127.0.0.1` passes §8.4; no frame headers are sent.
 
 ## Consequences
 

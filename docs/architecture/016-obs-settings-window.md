@@ -55,10 +55,25 @@
    3. Clamping 80 to 1024 would bind a port the user never chose.
 10. **Port input: `NumberField` as is (clamp per keystroke)**
     1. Lost: see option 9.
+11. **Preview: iframe of the page URL with `?sound=0`**
+    1. Won.
+    2. Shows exactly what OBS loads: same server, page, stream.
+    3. Verified in a `wails build` app on macOS (WKWebView, `wails://wails`).
+       1. The iframe loaded `overlay.html` and held `/events` open.
+    4. Wails v2 sets no CSP and no frame headers; neither does the server.
+    5. Host `127.0.0.1:<port>` passes the server's Host check.
+    6. No mixed-content block: no app origin is HTTPS.
+       1. `wails://` and `http://wails.localhost` are not secure contexts.
+       2. Linux and Windows: from the Wails source, not run.
+12. **Preview: `WorkWindow` in the app, fed by the app's own state**
+    1. Lost.
+    2. Matches the page only by construction, not by test.
+    3. Hides server faults: a dead page would still preview fine.
+    4. Kept as the fallback if a webview blocks the iframe.
 
 ## Decision
 
-Use options 1, 4, 7 and 9.
+Use options 1, 4, 7, 9 and 11.
 
 1. Tab.
    1. `Tab2`: icon `iconViewersCount`, tooltip `PORT_TOOLTIP_OBS_TAB`.
@@ -75,7 +90,7 @@ Use options 1, 4, 7 and 9.
    5. y 144: `ObsUrl`, the URL as selectable text, 20 px.
    6. y 176: `ObsCopied`, "Copied" for 1.5 s after a copy.
    7. y 200: `ObsError`, the error text in red.
-   8. From y 272 down: free for the P4.6 preview.
+   8. From y 272 down: the P4.6 preview (§10).
 3. Colors.
    1. Dot running: `#25b632`, tab 1's green frame.
    2. Dot error and error text: `#c71f29`, the unsaved Save frame.
@@ -115,6 +130,18 @@ Use options 1, 4, 7 and 9.
    1. Port-only keys in `frontend/src/i18n/port.json`, prefix `PORT_`.
    2. `make re-strings` does not write that file.
    3. `lib/i18n.ts` merges it over Rulka's tables.
+10. Preview (P4.6).
+    1. `components/ObsPreview.svelte`, `data-el="ObsPreview"`.
+    2. Box: y 272, 404 wide, 404 · 1040 / 1386 high (`PREVIEW`).
+       1. The work window's aspect: the page's fit fills it exactly.
+       2. Same picture as a 1386 × 1040 OBS source, scaled.
+    3. `previewUrl(status, open)` in `lib/obs.ts`.
+       1. `status.url` with `sound=0`; http(s) only.
+       2. Only while `running` and tab 2 is open; else null.
+    4. URL: `ObsPreviewFrame`, an iframe; no clicks, no focus.
+    5. Null: `ObsPreviewOff`, a grey `View/Border` frame and text.
+       1. Key `PORT_OBS_PREVIEW_OFF`; iframe title `PORT_OBS_PREVIEW`.
+    6. `App.svelte` passes `open`; a hidden tab 2 unloads the iframe.
 
 ## Consequences
 
@@ -132,8 +159,12 @@ Use options 1, 4, 7 and 9.
 3. Port-only strings are not Rulka's translations.
 4. The toggle is set before Go answers.
    1. A save error is not shown; the call rejects and is dropped.
+5. The iframe preview is verified in a built app on macOS only.
+   1. WebView2 and WebKitGTK: assumed from source, not run.
+   2. If one blocks it, switch to option 12.
 
 ### Neutral
 
 1. Tabs 3 and 4 stay empty, as in Rulka.
 2. The host stays file-only (ADR 015 §7.1).
+3. The preview is one more `/events` client while tab 2 is open.

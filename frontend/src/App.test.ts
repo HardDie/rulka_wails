@@ -54,6 +54,13 @@ describe('App', () => {
     const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)!
     await vi.waitFor(() => expect(el('ObsUrl').textContent).toBe('http://127.0.0.1:4800/'))
     expect(el('ObsStatus').dataset.state).toBe('running')
+    // The preview loads only while tab 2 is open.
+    expect(el('ObsPreviewFrame')).toBeNull()
+    el('Tab2').click()
+    await vi.waitFor(() => expect(el('ObsPreviewFrame').getAttribute('src')).toBe('http://127.0.0.1:4800/?sound=0'))
+    el('MainTab').click()
+    await vi.waitFor(() => expect(el('ObsPreviewFrame')).toBeNull())
+    el('Tab2').click()
     await vi.waitFor(() => expect(el('ObsToggle').getAttribute('aria-pressed')).toBe('true'))
     el('ObsToggle').click()
     await vi.waitFor(() => expect(w.go.bindings.Overlay.SetEnabled).toHaveBeenCalledWith(false))
