@@ -1,6 +1,6 @@
 # Reference captures
 
-Screenshots of the original Rulka (v2.1.0) Image Roulette, taken on 2026-11-29 under Whisky on macOS. They are the ground truth for the visual checks in P3 and P5.2.
+Screenshots of the original Rulka (v2.1.0) Image Roulette, taken on 2026-11-29 under Whisky on macOS. They are the ground truth for the visual checks in P3 and P5.2. The P5.2 pixel diffs, their limits and results: [Visual regression](Visual-Regression).
 
 ## Conditions
 

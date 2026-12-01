@@ -5,7 +5,7 @@ Goal: tested builds for Windows, Linux and macOS.
 | ID | Sub-step | Status |
 |----|----------|--------|
 | P5.1 | Full e2e scenario | Done |
-| P5.2 | Visual regression | Todo |
+| P5.2 | Visual regression | Done |
 | P5.3 | Use cases | Done |
 | P5.4 | Release builds | Todo |
 | P5.5 | README | Todo |
@@ -26,6 +26,10 @@ Goal: tested builds for Windows, Linux and macOS.
 4. Tests: pixel diff below an agreed threshold.
 5. Done when: all reference states pass.
 6. Scope: only the work window is compared with Rulka (ADR 017).
+7. Result: `frontend/e2e/visual.spec.ts`.
+   1. Eleven reference states, limits per state.
+   2. Panel-only captures are skipped.
+   3. Limits and results: `docs/wiki/Visual-Regression.md`.
 
 ## P5.3. Use cases
 

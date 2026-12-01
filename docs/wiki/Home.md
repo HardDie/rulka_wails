@@ -22,3 +22,4 @@ These pages do not replace the ADRs in `docs/architecture/`.
 * [Settings panel](Settings-Panel) — the Settings page, the draft and one Save (`SettingsPage.svelte`, `lib/form.ts`, `bindings/settings.go`).
 * [Localization](Localization) — `lib/i18n.ts`, the language buttons, `global.json`, ALT tooltips (`Tooltip.svelte`).
 * [Overlay](Overlay) — OBS page HTTP server, routes, `overlay.json` (`internal/overlay`), the OBS page of the panel.
+* [Visual regression](Visual-Regression) — the work window against the reference captures (P5.2): states, limits, results.

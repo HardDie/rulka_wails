@@ -141,3 +141,13 @@ licensed under the GNU General Public License v2.0 or later.
 The OBS name and logo are trademarks of the OBS Project.
 This project is not affiliated with or endorsed by the OBS Project.
 The logo is used only to label the button that opens the OBS page.
+
+
+8. Test images
+==============
+
+frontend/test/ref-images/img01.png ... img10.png are test images made
+for this project by scripts/re/ref-images.py (Pillow 11.3.0).
+They are the pictures shown in the Rulka screenshots of section 6.
+Their digits are drawn with Pillow's built-in default font,
+Aileron Regular (https://dotcolon.net/fonts/aileron).
