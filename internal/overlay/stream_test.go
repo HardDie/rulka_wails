@@ -3,6 +3,7 @@ package overlay
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"io"
 	"math"
@@ -111,6 +112,8 @@ type sseEvent struct {
 type sseClient struct {
 	body io.Closer
 	ch   chan sseEvent
+	// wait bounds the time for one event; 0 means 3 s.
+	wait time.Duration
 }
 
 // readSSE parses events from r until EOF; then ch is closed.
@@ -170,7 +173,7 @@ func (c *sseClient) next(t *testing.T) sseEvent {
 			t.Fatal("stream closed")
 		}
 		return ev
-	case <-time.After(3 * time.Second):
+	case <-time.After(cmp.Or(c.wait, 3*time.Second)):
 		t.Fatal("no event")
 	}
 	return sseEvent{}
@@ -500,6 +503,9 @@ func TestStreamSlowClient(t *testing.T) {
 	if d := time.Since(start); d > 2*time.Second {
 		t.Errorf("source blocked for %v", d)
 	}
+	// Back-pressure is proven; now read fast. On Linux a 4 KB window with
+	// delayed ACKs moves a 200 KB event in 40 ms steps, past the 3 s wait.
+	conn.(*net.TCPConn).SetReadBuffer(1 << 20)
 
 	resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
 	if err != nil {
@@ -508,6 +514,7 @@ func TestStreamSlowClient(t *testing.T) {
 	// Not c.close: a raw chunked body drains to EOF on Close; the
 	// deferred conn.Close ends it.
 	c := readSSE(resp.Body)
+	c.wait = 15 * time.Second // slow CI runners
 	if ev := c.next(t); ev.retry != "1000" {
 		t.Fatalf("first %+v", ev)
 	}

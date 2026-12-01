@@ -54,7 +54,8 @@ jobs:
 
       - name: Playwright browser
         working-directory: frontend
-        run: npx playwright install --with-deps chromium webkit
+        # No WebKit project on Windows (playwright.config.ts).
+        run: npx playwright install --with-deps chromium $([ "$RUNNER_OS" = Windows ] || echo webkit)
 
       # One step per layer, so the failing one is named in the run.
       - name: Test Go

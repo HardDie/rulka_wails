@@ -18,7 +18,12 @@ export default defineConfig({
   projects: [
     // The app window in Vite with the Wails mock.
     {name: 'chromium', testIgnore: OVERLAY_SPEC, use: {...devices['Desktop Chrome']}},
-    {name: 'webkit', testMatch: WEBKIT_SPEC, use: {...devices['Desktop Safari']}},
+    // WebKit is the engine of the macOS and Linux windows. The Windows
+    // window is WebView2 (Chromium), and Playwright's WebKit for Windows
+    // never finishes loading the page in CI, so it runs elsewhere only.
+    ...(process.platform === 'win32'
+      ? []
+      : [{name: 'webkit', testMatch: WEBKIT_SPEC, use: {...devices['Desktop Safari']}}]),
     // The OBS page served by the real Go server from a fresh build.
     {
       name: 'overlay',
