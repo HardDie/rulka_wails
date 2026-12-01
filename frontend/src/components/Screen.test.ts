@@ -20,12 +20,17 @@ describe('Screen', () => {
     }
   })
 
-  it('has four text nav buttons, no icons', () => {
+  it('has four icon nav buttons with accessible names, no text (P7.4)', () => {
     const {container} = render(Screen)
     const buttons = [...el(container, 'PanelNav').querySelectorAll('button')]
-    expect(buttons.map((b) => b.textContent)).toEqual(['Главная', 'Картинки', 'Настройки', 'OBS'])
     expect(buttons.map((b) => b.dataset.el)).toEqual(['NavHome', 'NavImages', 'NavSettings', 'NavObs'])
-    expect(el(container, 'Panel').querySelector('img')).toBeNull()
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Главная', 'Картинки', 'Настройки', 'OBS'])
+    expect(buttons.map((b) => b.title)).toEqual(['Главная', 'Картинки', 'Настройки', 'OBS'])
+    expect(buttons.map((b) => b.textContent!.trim())).toEqual(['', '', '', ''])
+    const imgs = buttons.map((b) => b.querySelector('img')!)
+    expect(imgs.map((i) => i.alt)).toEqual(['', '', '', ''])
+    expect(imgs.map((i) => i.classList.contains('pixel'))).toEqual([true, true, true, false])
+    expect(imgs.map((i) => i.getAttribute('width'))).toEqual(['64', '64', '64', '40'])
   })
 
   it('opens Home and mounts only the open page', async () => {

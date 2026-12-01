@@ -9,14 +9,14 @@
 ## Main scenario (happy path)
 
 1. The panel opens on the Home page.
-2. The user clicks a text button in the nav row.
+2. The user clicks an icon button in the nav row.
    1. Home: roll, stop, delete winner, shuffle.
    2. Images: the image list.
    3. Settings: the settings.
    4. OBS: the OBS page (UC-20, UC-21).
 3. That page opens below the nav row.
-   1. Its button is white, with a green underline.
-   2. The other buttons are grey.
+   1. Its icon is bright, with a green underline.
+   2. The other icons are dimmed.
 4. The previous page is unmounted.
 5. The work window keeps its place and size.
 
@@ -30,6 +30,8 @@
   * "Discard": the draft returns to the saved form, then go.
   * "Stay" or Escape: nothing changes.
 * **2c. Unsaved edits, between Settings and OBS:** No dialog; they share the draft.
+* **2d. The user hovers a nav icon:** Its page name shows as a tooltip.
+  * Screen readers read the same name.
 
 ## Postconditions
 

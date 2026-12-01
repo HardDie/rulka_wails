@@ -2,14 +2,14 @@
   The Image Roulette screen: Rulka's work window and the port's plain panel (ADR 017).
   Laid out in reference px, then scaled like Unity's Canvas Scaler (ADR 008).
   The work window is WorkWindow.svelte, shared with the OBS page.
-  The panel: a row of text buttons (lib/nav.ts), then the open page from the `panel` snippet.
+  The panel: a row of icon buttons (lib/nav.ts), then the open page from the `panel` snippet.
   `dialog` renders over the panel (the leave dialog, ADR 017 §7.6).
 -->
 <script lang="ts">
   import type {Snippet} from 'svelte'
   import WorkWindow from './WorkWindow.svelte'
   import {scaleCanvas} from '../lib/scaler'
-  import {ariaCurrent, go, PAGES, START_PAGE, type PageId} from '../lib/nav'
+  import {ariaCurrent, go, iconSize, PAGES, START_PAGE, type PageId} from '../lib/nav'
   import {t} from '../lib/i18n'
   import type {State} from '../lib/model'
   import type {Frame} from '../lib/animator'
@@ -64,8 +64,17 @@
             data-el={p.el}
             data-i18n={p.label}
             aria-current={ariaCurrent(page, p.id)}
+            aria-label={$t(p.label)}
+            title={$t(p.label)}
             onclick={() => click(p.id)}
-          >{$t(p.label)}</button>
+          ><img
+              src={p.icon}
+              alt=""
+              class:pixel={p.pixel}
+              width={iconSize(p)}
+              height={iconSize(p)}
+              draggable="false"
+            /></button>
         {/each}
       </nav>
       {#key page}
@@ -132,26 +141,42 @@
     box-sizing: border-box;
   }
 
+  /* Icon buttons (P7.4). The underline is an inset shadow, so the 64 px
+     icon keeps its full box; its transparent margin covers the line. */
   .nav button {
-    flex: 1 1 auto;
-    padding: 0 4px;
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     border: 0;
-    border-bottom: 4px solid transparent;
+    overflow: hidden;
     background: none;
-    color: var(--ui-muted);
-    font: inherit;
-    font-size: var(--ui-font-title);
-    white-space: nowrap;
     cursor: pointer;
   }
 
-  .nav button:hover {
-    color: var(--ui-text);
+  .nav img {
+    flex: none;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  /* Rulka's pixel art stays sharp; the OBS logo is a vector. */
+  .nav img.pixel {
+    image-rendering: pixelated;
+  }
+
+  .nav img:not(.pixel) {
+    image-rendering: auto;
+  }
+
+  .nav button:hover img,
+  .nav button[aria-current='page'] img {
+    opacity: 1;
   }
 
   .nav button[aria-current='page'] {
-    color: var(--ui-text);
-    border-bottom-color: var(--ui-accent);
+    box-shadow: inset 0 -4px 0 var(--ui-accent);
   }
 
   .nav button:focus-visible {

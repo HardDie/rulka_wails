@@ -120,9 +120,9 @@ describe('App', () => {
     el('Language/en').querySelector('input')!.click()
     await vi.waitFor(() => expect(save.disabled).toBe(false))
     // Not applied before Save.
-    expect(el('NavHome').textContent).toBe('Главная')
+    expect(el('NavHome').getAttribute('aria-label')).toBe('Главная')
     save.click()
-    await vi.waitFor(() => expect(el('NavHome').textContent).toBe('Home'))
+    await vi.waitFor(() => expect(el('NavHome').getAttribute('aria-label')).toBe('Home'))
     expect(saved[0].language).toBe('en')
     expect(save.disabled).toBe(true)
   })

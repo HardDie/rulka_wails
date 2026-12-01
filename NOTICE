@@ -93,11 +93,20 @@ sounds/wrongGuess.mp3                     AudioClip wrongGuess
 sprites/arrowLeft.png                     Sprite arrowLeft
 sprites/arrowNew.png                      Sprite arrowNew
 sprites/commonBorder.png                  Sprite commonBorder
+icons/iconImageRoulette.png               Sprite iconImageRoulette
+icons/iconImageViewer.png                 Sprite iconImageViewer
+icons/iconSettings.png                    Sprite iconSettings
 
 Test fixture outside frontend/src/assets/:
 
 internal/config/testdata/rulka-module-default.json
                                           ImageRouletteConfigurator.defaultConfig
+
+Application icon outside frontend/src/assets/:
+
+build/appicon.png                         Rulka.exe icon group 103 (256x256),
+                                          scaled 4x nearest-neighbour
+build/windows/icon.ico                    made by Wails from build/appicon.png
 
 
 5. Fonts
@@ -117,3 +126,18 @@ Rulka itself uses Microsoft Tahoma, which is not included here.
 docs/wiki/images/ref-*.png are screenshots of Rulka by Amanwaf,
 taken as visual references for the port (see docs/wiki/Reference-Captures.md).
 All rights in what they show remain with Amanwaf.
+
+
+7. OBS Studio logo
+==================
+
+frontend/src/assets/icons/obs-logo.svg is the OBS Studio logo, unchanged.
+Source: https://github.com/obsproject/obs-studio
+File:   frontend/cmake/linux/icons/obs-logo-scalable.svg
+Commit: 6b658101861d406e6e5c0e2d3c99fa094a0bfde4
+URL:    https://raw.githubusercontent.com/obsproject/obs-studio/6b658101861d406e6e5c0e2d3c99fa094a0bfde4/frontend/cmake/linux/icons/obs-logo-scalable.svg
+OBS Studio is Copyright (C) the OBS Project and contributors,
+licensed under the GNU General Public License v2.0 or later.
+The OBS name and logo are trademarks of the OBS Project.
+This project is not affiliated with or endorsed by the OBS Project.
+The logo is used only to label the button that opens the OBS page.

@@ -184,9 +184,10 @@ test.describe('settings page', () => {
   test('language: applies on Save, persists after reload', async ({page}) => {
     await openSettings(page)
     await radio(page, 'Language', 'en').check()
-    await expect(el(page, 'NavHome')).toHaveText('Главная')
+    await expect(el(page, 'NavHome')).toHaveAccessibleName('Главная')
     await save(page).click()
-    await expect(el(page, 'PanelNav').locator('button')).toHaveText(['Home', 'Images', 'Settings', 'OBS'])
+    await expect(el(page, 'NavHome')).toHaveAccessibleName('Home')
+    expect(await el(page, 'PanelNav').locator('button').evaluateAll((b) => b.map((x) => x.title))).toEqual(['Home', 'Images', 'Settings', 'OBS'])
     await expect(el(page, 'SetSpin').locator('h2')).toHaveText('Spin')
     expect((await saves(page)).map((f) => f.language)).toEqual(['en'])
     await page.reload()

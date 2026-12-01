@@ -11,7 +11,7 @@
 | P4 | OBS overlay | [phase-4-obs-overlay.md](phase-4-obs-overlay.md) | Done |
 | P5 | Polish and release | [phase-5-release.md](phase-5-release.md) | Todo |
 | P6 | Simple settings | [phase-6-simple-settings.md](phase-6-simple-settings.md) | Done |
-| P7 | Review fixes | [phase-7-review-fixes.md](phase-7-review-fixes.md) | In progress |
+| P7 | Review fixes | [phase-7-review-fixes.md](phase-7-review-fixes.md) | Done |
 
 ## 2. Order
 

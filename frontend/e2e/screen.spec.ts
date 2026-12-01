@@ -1,4 +1,5 @@
-import {readFileSync} from 'node:fs'
+import {mkdirSync, readFileSync} from 'node:fs'
+import {dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {expect, test} from './fixtures'
 import type {Page} from '@playwright/test'
@@ -19,6 +20,9 @@ const BOXES: [string, number, number, number, number][] = [
   // P6.3: Home is the new page; it fills the page box.
   ['HomePage', 1421, 85, 478, 974],
 ]
+
+// P7.4: set NAV_SHOT to a PNG path for a shot of the nav row.
+const NAV_SHOT = process.env.NAV_SHOT
 
 const NAV: [string, string, string][] = [
   ['NavHome', 'Главная', 'HomePage'],
@@ -47,11 +51,26 @@ test.describe('screen frame at 1920x1080', () => {
     })
   }
 
-  test('nav: four text buttons in one row, Home open', async ({page}) => {
+  test('nav: four icon buttons in one row, Home open', async ({page}) => {
     await page.goto('/')
     const buttons = page.locator('[data-el="PanelNav"] button')
-    await expect(buttons).toHaveText(NAV.map(([, label]) => label))
-    await expect(page.locator('[data-el="PanelNav"] img')).toHaveCount(0)
+    await expect(buttons).toHaveCount(4)
+    // Icon only: no visible text; the name is aria-label and the hover title.
+    await expect(buttons).toHaveText(['', '', '', ''])
+    for (const [name, label] of NAV) {
+      await expect(page.getByRole('button', {name: label, exact: true}), name).toHaveAttribute('data-el', name)
+      await expect(page.locator(`[data-el="${name}"]`), name).toHaveAttribute('title', label)
+      const img = page.locator(`[data-el="${name}"] img`)
+      await expect(img, name).toBeVisible()
+      // Loaded, not a broken image.
+      expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), name).toBe(true)
+    }
+    // Rulka's icons: 64 x 64, sharp pixels; the OBS logo is smaller and smooth.
+    const icons = page.locator('[data-el="PanelNav"] img')
+    const looks = await icons.evaluateAll((list) =>
+      list.map((i) => [i.getBoundingClientRect().width, getComputedStyle(i).imageRendering]),
+    )
+    expect(looks).toEqual([[64, 'pixelated'], [64, 'pixelated'], [64, 'pixelated'], [40, 'auto']])
     await expect(page.locator('[aria-current="page"]')).toHaveAttribute('data-el', 'NavHome')
     const nav = await box(page, 'PanelNav')
     for (const [name] of NAV) {
@@ -63,6 +82,34 @@ test.describe('screen frame at 1920x1080', () => {
     for (const name of ['ControlPanel', 'SaveButton', 'TabController', 'PanelBorder']) {
       await expect(page.locator(`[data-el="${name}"]`)).toHaveCount(0)
     }
+  })
+
+  test('nav icons fit the row; the open page keeps the accent underline', async ({page}) => {
+    await page.goto('/')
+    const nav = await box(page, 'PanelNav')
+    for (const [name] of NAV) {
+      const b = await box(page, name)
+      expect(b.height, name).toBeLessThanOrEqual(nav.height)
+      const img = await page.locator(`[data-el="${name}"] img`).boundingBox()
+      expect(img!.x, name).toBeGreaterThanOrEqual(b.x)
+      expect(img!.x + img!.width, name).toBeLessThanOrEqual(b.x + b.width)
+    }
+    const shadow = (name: string) => page.locator(`[data-el="${name}"]`).evaluate((e) => getComputedStyle(e).boxShadow)
+    // --ui-accent #26b633.
+    expect(await shadow('NavHome')).toContain('rgb(38, 182, 51)')
+    expect(await shadow('NavImages')).toBe('none')
+    await page.locator('[data-el="NavImages"]').click()
+    expect(await shadow('NavImages')).toContain('rgb(38, 182, 51)')
+    expect(await shadow('NavHome')).toBe('none')
+  })
+
+  test('nav screenshot (set NAV_SHOT)', async ({page}) => {
+    test.skip(!NAV_SHOT, 'set NAV_SHOT to a PNG path')
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    await expect(page.locator('[data-el="PanelNav"] img')).toHaveCount(4)
+    mkdirSync(dirname(NAV_SHOT!), {recursive: true})
+    await page.locator('[data-el="PanelNav"]').screenshot({path: NAV_SHOT!})
   })
 
   test('each page opens; only it is mounted; the work window stays put', async ({page}) => {

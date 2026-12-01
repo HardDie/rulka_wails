@@ -29,9 +29,13 @@ re-code:
 	scripts/re/decompile.sh "$(RULKA_DIR)"
 	scripts/re/check-rea.sh "$(RULKA_DIR)"
 
-.PHONY: re-assets re-layout
+.PHONY: re-assets re-layout re-appicon
 re-assets:
 	scripts/re/assets.sh "$(RULKA_DIR)"
+
+# Rulka's app icon from Rulka.exe (read as data) to build/appicon.png.
+re-appicon:
+	re/.venv/bin/python -I scripts/re/appicon.py "$(RULKA_DIR)/Rulka.exe" build/appicon.png
 
 re-layout:
 	re/.venv/bin/python -I scripts/re/layout.py "$(RULKA_DIR)" re/layout/image-roulette.json \

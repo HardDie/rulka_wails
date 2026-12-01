@@ -7,3 +7,6 @@ sounds/wrongGuess.mp3	AudioClip	wrongGuess	268
 sprites/arrowLeft.png	Sprite	arrowLeft	350
 sprites/arrowNew.png	Sprite	arrowNew	410
 sprites/commonBorder.png	Sprite	commonBorder	527
+icons/iconImageRoulette.png	Sprite	iconImageRoulette	342
+icons/iconImageViewer.png	Sprite	iconImageViewer	525
+icons/iconSettings.png	Sprite	iconSettings	397

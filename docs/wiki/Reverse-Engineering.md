@@ -59,6 +59,10 @@ REA 6.10.1 does not list `ilspycmd` among its providers in `doctor`; its managed
 
 REA does not read Unity asset bundles. Assets are extracted with UnityPy; see [Assets](Assets).
 
+## App icon
+
+The Unity data has no player icon texture: Unity writes the Windows app icon only into `Rulka.exe`'s PE resources. `make re-appicon` runs `scripts/re/appicon.py` (venv Python, `-I`), which reads the exe as plain bytes (it is never run), walks the resource tree to the first `RT_GROUP_ICON` (group 103, nine images from 16 to 256 px, all 32-bit BMP with alpha), takes the 256 × 256 image and scales it 4× nearest-neighbour to the 1024 × 1024 `build/appicon.png` Wails wants. The icon is pixel art, so nearest-neighbour keeps its edges; transparency is kept. See [Assets](Assets#app-icon).
+
 ## Rules
 
 * Run Python on game files with `-I`: the bundles are not ours.

@@ -21,7 +21,7 @@ Owner decisions (2026-12-01):
 | P7.1 | Save bar layout and live volume | Done |
 | P7.2 | Remove Home loading and the timer | Done |
 | P7.3 | Arrow size setting | Done |
-| P7.4 | Nav icons and app icon | Todo |
+| P7.4 | Nav icons and app icon | Done |
 
 ## P7.1. Save bar layout and live volume
 

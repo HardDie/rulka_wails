@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {ariaCurrent, go, isPage, PAGES, START_PAGE} from './nav'
+import {ariaCurrent, go, ICON_SIZE, iconSize, isPage, OBS_SIZE, PAGES, START_PAGE} from './nav'
 import {TABLES} from './i18n'
 
 describe('nav', () => {
@@ -15,6 +15,19 @@ describe('nav', () => {
       expect(TABLES.ru[p.label], p.label).toBeTruthy()
     }
     expect(PAGES.map((p) => TABLES.en[p.label])).toEqual(['Home', 'Images', 'Settings', 'OBS'])
+  })
+
+  it('gives every page its icon (P7.4)', () => {
+    expect(PAGES.map((p) => p.icon.split('/').pop())).toEqual([
+      'iconImageRoulette.png',
+      'iconImageViewer.png',
+      'iconSettings.png',
+      'obs-logo.svg',
+    ])
+    expect(PAGES.map((p) => p.pixel)).toEqual([true, true, true, false])
+    expect(PAGES.map(iconSize)).toEqual([ICON_SIZE, ICON_SIZE, ICON_SIZE, OBS_SIZE])
+    expect(ICON_SIZE).toBe(64)
+    expect(OBS_SIZE).toBeLessThan(ICON_SIZE)
   })
 
   it('opens a known page', () => {

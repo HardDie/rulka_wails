@@ -1,6 +1,6 @@
 # Screen frame
 
-The module screen in Svelte: Rulka's work window and the port's plain panel with text navigation and the Home page. Decision records: ADR 008 (`docs/architecture/008-canvas-scaling.md`, scaling) and ADR 017 (`docs/architecture/017-simple-settings.md`, panel). The work window came in P3.1; the panel shell in P6.2; the Home page in P6.3; the Settings page in P6.5; the OBS page in P6.6.
+The module screen in Svelte: Rulka's work window and the port's plain panel with icon navigation (text until P7.4) and the Home page. Decision records: ADR 008 (`docs/architecture/008-canvas-scaling.md`, scaling) and ADR 017 (`docs/architecture/017-simple-settings.md`, panel). The work window came in P3.1; the panel shell in P6.2; the Home page in P6.3; the Settings page in P6.5; the OBS page in P6.6.
 
 ## Files
 
@@ -11,7 +11,7 @@ The module screen in Svelte: Rulka's work window and the port's plain panel with
 | `frontend/src/lib/sprites.ts` | 9-slice sprites and their borders (Unity l b r t → CSS t r b l) |
 | `frontend/src/lib/tint.ts` | `Image.color` multiply: baked once into a canvas image (`tinted`), `feColorMatrix` filter until then |
 | `frontend/src/lib/theme.ts` | Fixed tints of the work window (colors are not configurable, ADR 017 §12) |
-| `frontend/src/lib/nav.ts` | The four panel pages, their i18n labels and `data-el`, the start page and the click rule |
+| `frontend/src/lib/nav.ts` | The four panel pages, their i18n labels, icons and `data-el`, the start page and the click rule |
 | `frontend/src/components/Sliced.svelte` | A sliced Unity Image filling its parent |
 | `frontend/src/components/Screen.svelte` | Canvas, work window, panel box, nav row and the open page; mounted by `App.svelte` |
 | `frontend/src/components/WorkWindow.svelte` | Work window: `RouletterBackground`, tinted `View/Border`, `RouletteStrip`; also mounted by the OBS page |
@@ -30,7 +30,8 @@ The module screen in Svelte: Rulka's work window and the port's plain panel with
 * Elements carry `data-el`; the Playwright test (`frontend/e2e/screen.spec.ts`) finds them by it and compares boxes. Work window boxes come from [Layout spec](Layout-Spec) and did not change in P6.
 * The work window is `WorkWindow.svelte` (P4.4, ADR 015 §14). `Screen` places it (centre anchors, −247 px shift) and passes `state`, `frame` and `onCellClick` from `App.svelte`; `WorkWindow` draws the background and frame in the fixed `SPRITE_BACKGROUND_IMG` colors of `lib/theme.ts` and [Roulette strip](Roulette-Strip) over them. The [Overlay](Overlay) page mounts the same component without `onCellClick`, so both cannot drift.
 * The panel (`data-el="Panel"`) is plain CSS in reference px inside the canvas: `right 20, width 480, top 20, bottom 20`, so x 1420–1900 and y 20–1060 at 16:9, the same top and bottom as the work window. It has a 1 px `--ui-line` border and `--ui-radius` corners. Rulka's `ControlPanel` sprite, the six icon tabs and the top-right Save button are gone.
-* `PanelNav` is one row of four text buttons, 64 px high (its bottom line included): Home, Images, Settings, OBS (`PORT_NAV_*` in `port.json`). The open one has `aria-current="page"`, white text and a 4 px `--ui-accent` underline; the others are `--ui-muted`. Labels follow the language at once.
+* `PanelNav` is one row of four icon buttons, 64 px high (its bottom line included): Home, Images, Settings, OBS. Since P7.4 (owner decision 2026-12-01) they show icons, no text: Rulka's `iconImageRoulette`, `iconImageViewer`, `iconSettings`, and the OBS Studio logo (`assets/icons/`, see [Assets](Assets)). The page name (`PORT_NAV_*` in `port.json`) is the button's `aria-label` and hover `title`; it follows the language at once.
+* Rulka's icons are drawn at their sprite size, 64 × 64 (transparent margin included), with `image-rendering: pixelated`; the button clips the half pixel that does not fit. The OBS logo is an SVG drawn at 40 × 40, the size of the icons' drawn part. The open button has `aria-current="page"`, a full-opacity icon and a 4 px `--ui-accent` underline (an inset `box-shadow`, so the icon keeps its box); the others are at 0.7 opacity until hovered.
 * `PanelPage` fills the rest (y 85–1059, 478 wide) and scrolls (`overflow-y: auto`). `Screen` renders the `panel` snippet for the open page inside a `{#key}`, so only that page is mounted; switching drops the others' local state.
 * Page state lives in `Screen` (`page`, bindable); the rules are in `lib/nav.ts` (`go` ignores unknown pages).
 * Since P6.5 `App.svelte` owns `page` and passes `onNavigate`: a nav click asks it first, so leaving Settings or OBS with unsaved edits opens the leave dialog ([Settings panel](Settings-Panel#leaving-a-page)). The `dialog` snippet renders over the panel.

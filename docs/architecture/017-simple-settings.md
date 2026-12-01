@@ -100,7 +100,7 @@ Use options 1, 4, 6, 10 and 12.
    6. A 1 px `--ui-line` border and `--ui-radius` corners.
       1. Nav y 21–85; the page y 85–1059, 478 px wide.
 3. Navigation.
-   1. `data-el="PanelNav"`: one row of four text buttons, 64 px high.
+   1. `data-el="PanelNav"`: one row of four buttons, 64 px high; icons since P7.4 (§3.10).
    2. Home, Images, Settings, OBS; start page Home.
    3. The current page has `aria-current="page"` and the accent underline.
    4. Below it, `data-el="PanelPage"`: the open page, `overflow-y: auto`.
@@ -110,12 +110,23 @@ Use options 1, 4, 6, 10 and 12.
       1. RU: Главная, Картинки, Настройки, OBS.
    8. Nav buttons: `data-el` `NavHome`, `NavImages`, `NavSettings`, `NavObs`.
    9. The page is `{#key}`-ed on the open page; switching unmounts the last one.
+   10. Icon nav (owner decision 2026-12-01, P7.4).
+       1. Buttons show an icon, no text.
+       2. Home `iconImageRoulette`, Images `iconImageViewer`, Settings `iconSettings`.
+       3. OBS: the OBS Studio logo, an SVG from its repo (`NOTICE`).
+       4. `PORT_NAV_*` is each button's `aria-label` and hover `title`.
+       5. Rulka icons: 64 × 64 sprites, `image-rendering: pixelated`.
+       6. OBS logo: 40 × 40, the size of the icons' drawn part.
+       7. Open page: full opacity, accent underline as an inset shadow.
+       8. Other buttons: 0.7 opacity until hovered.
+       9. `lib/nav.ts`: `icon`, `pixel`, `iconSize`.
+       10. App icon: Rulka's own, from `Rulka.exe` (`build/appicon.png`).
 4. Visual style.
    1. Tokens in `styles/tokens.css`, prefix `--ui-`.
    2. Font: `--font-ui` (Tahoma, then Wine Tahoma; ADR 002).
-   3. No Rulka sprites or icons in the panel.
+   3. No Rulka sprites or icons in the panel, except the nav icons (§3.10).
    4. Cards: one per group, title, then fields.
-   5. Buttons: text only; primary uses the accent fill.
+   5. Buttons: text only, except the nav (§3.10); primary uses the accent fill.
    6. Fields: label, control, hint below in the muted color.
    7. Focus: 2 px accent outline.
 
@@ -502,6 +513,7 @@ Use options 1, 4, 6, 10 and 12.
        8. Kept: 2 fonts, 7 sounds, `arrowLeft`, `arrowNew`, `commonBorder`.
        9. No `PORT_*` key was unused; none went.
        10. `TestAssetsAreReferenced` fails on an asset no source references.
+       11. P7.4 brought `assets/icons/` back for the nav icons (§3.10).
 14. Storage, unchanged.
     1. `config.json` (ADR 003), `content.json` (ADR 004).
     2. `global.json`: `{"currentLanguage": 0|1}`, default RU (from ADR 013).
