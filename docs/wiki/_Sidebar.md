@@ -16,3 +16,4 @@
 * [Overlay](Overlay)
 * [E2E](E2E)
 * [Visual regression](Visual-Regression)
+* [Release](Release)

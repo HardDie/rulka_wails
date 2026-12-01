@@ -1,0 +1,132 @@
+name: Release
+
+# P5.4, ADR 019.
+# Tag vX.Y.Z: build, smoke test, publish a GitHub Release.
+# Branch release-test/**: the same build and smoke test, artifacts only.
+on:
+  push:
+    tags: ['v*']
+    branches: ['release-test/**']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux
+          - os: windows-latest
+            target: windows
+          - os: macos-latest
+            target: darwin
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      WAILS_VERSION: v2.17.1
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        # xvfb: a display for the smoke test.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb
+
+      - name: Install Wails CLI
+        run: go install "github.com/wailsapp/wails/v2/cmd/wails@${WAILS_VERSION}"
+
+      - name: Frontend dependencies
+        run: make frontend-deps
+
+      - name: Version
+        id: version
+        run: |
+          # v0.1.0 -> 0.1.0; a dry run gets 0.0.<run number>.
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="0.0.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version: $version"
+
+      - name: Build and package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: scripts/release/build.sh "${{ matrix.target }}" "$VERSION" dist
+
+      - name: Smoke test
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          case "${{ matrix.target }}" in
+            linux)   xvfb-run -a scripts/release/smoke.sh build/bin/rulka_wails "$VERSION" ;;
+            windows) scripts/release/smoke.sh build/bin/rulka_wails.exe "$VERSION" ;;
+            darwin)  scripts/release/smoke.sh build/bin/rulka_wails.app "$VERSION" ;;
+          esac
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: package-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        run: scripts/release/checksums.sh dist
+
+      - name: Check packages
+        run: |
+          ls -l dist
+          n=$(find dist -maxdepth 1 \( -name '*.zip' -o -name '*.tar.gz' \) | wc -l)
+          test "$n" -eq 3
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: release-${{ github.run_number }}
+          path: dist/
+          if-no-files-found: error
+
+      - name: GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

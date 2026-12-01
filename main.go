@@ -2,8 +2,10 @@ package main
 
 import (
 	"embed"
+	"fmt"
 	"io/fs"
 	"log"
+	"os"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -16,7 +18,21 @@ var assets embed.FS
 // WindowTitle is the title of the main window.
 const WindowTitle = "Rulka Image Roulette"
 
+// AppVersion is stamped at link time by the release build:
+// -ldflags "-X main.AppVersion=0.1.0" (scripts/release/build.sh).
+var AppVersion = "dev"
+
+// versionArg reports whether the command line only asks for the version.
+func versionArg(args []string) bool {
+	return len(args) == 2 && (args[1] == "--version" || args[1] == "-version")
+}
+
 func main() {
+	if versionArg(os.Args) {
+		fmt.Println(AppVersion)
+		return
+	}
+	log.Printf("rulka_wails %s", AppVersion)
 	paths, err := DefaultPaths()
 	if err != nil {
 		log.Printf("paths: %v", err)

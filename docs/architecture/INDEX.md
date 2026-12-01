@@ -20,3 +20,4 @@
 | [016](016-obs-settings-window.md) | OBS overlay settings window in tab 2 | Superseded by [017](017-simple-settings.md) |
 | [017](017-simple-settings.md) | Simple settings: plain panel, draft and one Save | Accepted |
 | [018](018-short-home.md) | Short Home: no loading, no auto-roll timer | Accepted |
+| [019](019-release-builds.md) | Release builds: unsigned packages from a tag | Accepted |

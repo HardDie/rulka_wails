@@ -8,5 +8,12 @@
   "frontend:dev:serverUrl": "auto",
   "author": {
     "name": "HardDie"
+  },
+  "info": {
+    "companyName": "HardDie",
+    "productName": "Rulka Image Roulette",
+    "productVersion": "0.0.0",
+    "copyright": "Copyright (C) 2026 HardDie. GPLv3.",
+    "comments": "Port of the Image Roulette of Rulka by Amanwaf"
   }
 }
