@@ -11,7 +11,7 @@
 1. The user clicks "Roll" (`Roll`) on Home.
 2. The frontend calls `Spin`.
 3. Go plans the spin and sends the new state.
-4. The strip accelerates, rolls for "Roll time", then slows down.
+4. The strip accelerates, rolls for "Spin time", then slows down.
 5. The arrows tick; the winner sound plays at the end.
 
 ## Alternative scenarios and errors

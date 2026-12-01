@@ -7,7 +7,7 @@
 | UC-03 | Load a folder of images | `frontend/src/components/ImagesPage.svelte` | Implemented | [uc-03-load-folder.md](desktop-ui/uc-03-load-folder.md) |
 | UC-04 | Load a single image | `frontend/src/components/ImagesPage.svelte` | Implemented | [uc-04-load-image.md](desktop-ui/uc-04-load-image.md) |
 | UC-05 | Remove an image from the list | `frontend/src/components/ImagesPage.svelte` | Implemented | [uc-05-remove-image.md](desktop-ui/uc-05-remove-image.md) |
-| UC-06 | Cancel an image picker | `internal/bindings` | Implemented | [uc-06-cancel-picker.md](desktop-ui/uc-06-cancel-picker.md) |
+| UC-06 | Cancel an image picker | `bindings/roulette.go` | Implemented | [uc-06-cancel-picker.md](desktop-ui/uc-06-cancel-picker.md) |
 | UC-07 | Roll the roulette | `frontend/src/components/HomePage.svelte` | Implemented | [uc-07-roll.md](desktop-ui/uc-07-roll.md) |
 | UC-08 | Stop the roulette early | `frontend/src/components/HomePage.svelte` | Implemented | [uc-08-stop.md](desktop-ui/uc-08-stop.md) |
 | UC-09 | Rotate the roulette | `frontend/src/components/SettingsPage.svelte` | Implemented | [uc-09-rotate.md](desktop-ui/uc-09-rotate.md) |
@@ -23,3 +23,7 @@
 | UC-19 | View the roulette in OBS | `frontend/src/Overlay.svelte` | Implemented | [uc-19-view-in-obs.md](obs-overlay/uc-19-view-in-obs.md) |
 | UC-20 | Set up the OBS overlay | `frontend/src/components/ObsPage.svelte` | Implemented | [uc-20-set-up-obs.md](obs-overlay/uc-20-set-up-obs.md) |
 | UC-21 | Preview the OBS page in the app | `frontend/src/components/ObsPreview.svelte` | Implemented | [uc-21-preview-obs.md](obs-overlay/uc-21-preview-obs.md) |
+| UC-22 | Clear the image list | `frontend/src/components/ImagesPage.svelte` | Implemented | [uc-22-clear-list.md](desktop-ui/uc-22-clear-list.md) |
+| UC-23 | Shuffle the cells | `frontend/src/components/HomePage.svelte` | Implemented | [uc-23-shuffle.md](desktop-ui/uc-23-shuffle.md) |
+| UC-24 | Leave a page with unsaved changes | `frontend/src/components/LeaveDialog.svelte` | Implemented | [uc-24-leave-unsaved.md](desktop-ui/uc-24-leave-unsaved.md) |
+| UC-25 | Set the sound volumes | `frontend/src/components/SettingsPage.svelte` | Implemented | [uc-25-sound-volumes.md](desktop-ui/uc-25-sound-volumes.md) |

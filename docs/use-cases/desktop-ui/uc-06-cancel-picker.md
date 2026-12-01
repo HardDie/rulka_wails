@@ -1,6 +1,6 @@
 # UC-06: Cancel an image picker
 
-**Module:** `internal/bindings`
+**Module:** `bindings/roulette.go`
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** Same result as in Rulka when no file is chosen

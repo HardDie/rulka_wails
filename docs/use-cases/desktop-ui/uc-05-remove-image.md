@@ -18,6 +18,7 @@
 ## Alternative scenarios and errors
 
 * **1a. The user clicks "Clear":** Every row goes; the cells empty.
+  * Details: UC-22.
 * **1b. The list empties:** One line of text, "No images loaded"; Clear is disabled.
 
 ## Postconditions

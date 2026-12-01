@@ -19,7 +19,7 @@
 5. Background music starts, as in the app.
 6. The streamer clicks Roll in the app (UC-07).
 7. The page spins on the same plan as the window.
-   1. Roll sound, arrow ticks, winner sound, as in the app.
+   1. Arrow ticks and the winner sound, as in the app.
 8. Both stop on the same cell.
 
 ## Alternative scenarios and errors

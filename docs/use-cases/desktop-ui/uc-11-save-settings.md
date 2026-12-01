@@ -28,6 +28,7 @@
 * **4a. The OBS port is busy:** Not a Save error; the OBS status shows it.
 * **5a. A write fails:** The error text shows in the bar.
   * The draft stays; "Save changes" retries.
+  * Go has already applied the form; the windows show it.
 * **8a. The app is closed with unsaved edits:** They are lost; nothing asks.
 
 ## Postconditions

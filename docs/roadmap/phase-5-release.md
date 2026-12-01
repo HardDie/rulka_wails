@@ -6,7 +6,7 @@ Goal: tested builds for Windows, Linux and macOS.
 |----|----------|--------|
 | P5.1 | Full e2e scenario | Done |
 | P5.2 | Visual regression | Todo |
-| P5.3 | Use cases | Todo |
+| P5.3 | Use cases | Done |
 | P5.4 | Release builds | Todo |
 | P5.5 | README | Todo |
 
@@ -39,6 +39,10 @@ Goal: tested builds for Windows, Linux and macOS.
    5. Show on OBS.
 4. Tests: none.
 5. Done when: `INDEX.md` lists them all.
+6. Areas: the existing `desktop-ui/` and `obs-overlay/` folders.
+   1. `image-roulette/` in item 3 predates them; it is not used.
+   2. Files and IDs stay put, so links stay stable.
+7. Check: `usecases_doc_test.go`, INDEX rows against the files.
 
 ## P5.4. Release builds
 

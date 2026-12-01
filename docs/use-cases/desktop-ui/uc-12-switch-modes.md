@@ -22,6 +22,7 @@
 * **1a. "Smooth scaling" checkbox:** Images switch between pixelated and smooth.
 * **1b. A stored Alternate mode (1):** Go loads it as Open (ADR 017 §12); Open is checked.
 * **1c. "Shuffle" on Home:** The cells refill; the mode stays.
+  * Details: UC-23.
 * **5a. Cell mode during a spin:** Go cancels the spin and rebuilds.
 
 ## Postconditions

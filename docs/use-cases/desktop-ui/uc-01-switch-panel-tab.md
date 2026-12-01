@@ -29,6 +29,7 @@
   * "Save": save (UC-11), then go; on an error it stays and shows it.
   * "Discard": the draft returns to the saved form, then go.
   * "Stay" or Escape: nothing changes.
+  * Details: UC-24.
 * **2c. Unsaved edits, between Settings and OBS:** No dialog; they share the draft.
 * **2d. The user hovers a nav icon:** Its page name shows as a tooltip.
   * Screen readers read the same name.

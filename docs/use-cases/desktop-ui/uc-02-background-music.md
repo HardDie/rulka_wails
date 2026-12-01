@@ -18,14 +18,14 @@
 
 * **2a. The webview blocks autoplay:** No music yet.
   * The next pointer down starts it.
-* **3a. A spin has a roll sound:** The music pauses.
-  * It resumes when the winner sound ends.
-  * The default roll sound is silent, so this needs a custom clip.
+* **3a. A spin runs:** The music keeps playing.
+  * Rulka's roll sound has no clip; own clips are removed (ADR 017).
 * **3b. The user saves a new music volume:** The playing loop takes it at once.
   * Volume 0 silences it; a higher volume later makes it audible.
   * The OBS page follows the same config.
+  * Details: UC-25.
 
 ## Postconditions
 
 * The music loops until the app closes.
-* Spin sounds come with the Spin button (later sub-step).
+* Spin sounds: arrow ticks and the winner sound (UC-07).
