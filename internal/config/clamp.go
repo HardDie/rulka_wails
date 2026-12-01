@@ -12,6 +12,9 @@ const (
 	EvenMoveTimerMin, EvenMoveTimerMax = 0, 999
 	DecelerationMin, DecelerationMax   = 1, 9999
 
+	// Arrow size (arrowConfig.cellCoverage): 1–100 % of the cell height.
+	ArrowCoverageMin, ArrowCoverageMax = 0.01, 1
+
 	FieldSideMax, FieldTopMax     = 800, 500
 	PaddingSideMax, PaddingTopMax = 500, 250
 
@@ -58,8 +61,9 @@ func NormalizeRotation(deg float64) float64 {
 // Missing default sounds are appended.
 //
 // It also forces the fields of removed features (ADR 017 §12):
-// Alternate cell mode becomes Default, arrow geometry and sprites
-// are the module defaults, and sound files are cleared (volumes kept).
+// Alternate cell mode becomes Default, arrow pivot and attach point
+// and sprites are the module defaults, and sound files are cleared
+// (volumes kept). The arrow size is kept and clamped (P7.3).
 func (c Config) Clamp() Config {
 	d := Default()
 	c = c.Clone()
@@ -82,7 +86,12 @@ func (c Config) Clamp() Config {
 		p.ImageFill = d.ImageParameters.ImageFill
 	}
 
-	c.ArrowConfig = d.ArrowConfig
+	c.ArrowConfig = ArrowConfig{
+		CellCoverage:    clamp(c.ArrowConfig.CellCoverage, ArrowCoverageMin, ArrowCoverageMax),
+		Pivot:           d.ArrowConfig.Pivot,
+		CellAttachPoint: d.ArrowConfig.CellAttachPoint,
+		IsOn:            d.ArrowConfig.IsOn,
+	}
 
 	presence := Constructor().ArrowsPresence
 	copy(presence, c.ArrowsPresence)

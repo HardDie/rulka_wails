@@ -122,6 +122,10 @@
           onchange={(on) => change(withArrow(draft!, 1, on))} />
         <div class="hint" data-i18n="PORT_SET_ARROWS_HINT">{$t('PORT_SET_ARROWS_HINT')}</div>
       </div>
+      <UiField el="arrowSizeField" label="PORT_SET_ARROW_SIZE" hint="PORT_SET_ARROW_SIZE_HINT">
+        <UiNumber el={FIELDS.arrowSize.id} value={value(FIELDS.arrowSize)} error={errors[FIELDS.arrowSize.id]} unit="%"
+          oninput={(v) => set(FIELDS.arrowSize, v)} />
+      </UiField>
     </UiCard>
 
     <UiCard el="SetField" heading="PORT_SET_GROUP_FIELD">

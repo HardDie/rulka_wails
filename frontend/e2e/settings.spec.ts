@@ -32,7 +32,7 @@ test.describe('settings page', () => {
     const values = await el(page, 'SettingsPage').locator('input[inputmode="numeric"]').evaluateAll(
       (els) => els.map((e) => (e as HTMLInputElement).value))
     expect(values).toEqual([
-      '2000', '800', '300', '2', '1000', '196', '10', '5', '15', '15', '15', '15', '10', '10', '10', '10',
+      '2000', '800', '300', '2', '1000', '196', '10', '5', '15', '15', '15', '15', '50', '10', '10', '10', '10',
       '100', '100', '100', '100',
     ])
     for (const gone of ['CustomizationWindowPrefab', 'MainSettings', 'PlainSave', 'Windows']) {
@@ -103,6 +103,39 @@ test.describe('settings page', () => {
     const [sent] = await saves(page)
     expect(sent.config.moveSpeed).toBe(123)
     expect(sent.config.customSounds.find((s: any) => s.elementID === 'ROLL_WINNER_IMG').volume).toBe(0.5)
+  })
+
+  test('arrow size: percent of the cell height; Save redraws the arrow', async ({page}) => {
+    await openSettings(page)
+    const arrow = async () => (await el(page, 'ArrowRight').boundingBox())!
+    // Default 50 % of the 196 px cell (ADR 009, SetupArrow).
+    const before = await arrow()
+    expect(before.height).toBeCloseTo(98, 1)
+    await expect(field(page, 'arrowSize')).toHaveValue('50')
+    await expect(el(page, 'arrowSize')).toContainText('%')
+
+    await field(page, 'arrowSize').fill('101')
+    await expect(el(page, 'arrowSize/Error')).toHaveText('Допустимо: 1–100')
+    await expect(save(page)).toBeDisabled()
+    await field(page, 'arrowSize').fill('0')
+    await expect(el(page, 'arrowSize/Error')).toHaveText('Допустимо: 1–100')
+
+    await field(page, 'arrowSize').fill('100')
+    // A draft: the arrow keeps its size until Save.
+    expect((await arrow()).height).toBeCloseTo(98, 1)
+    await save(page).click()
+    await expect(save(page)).toBeDisabled()
+    expect((await saves(page)).map((f) => f.config.arrowConfig.cellCoverage)).toEqual([1])
+    await expect.poll(async () => (await arrow()).height).toBeCloseTo(196, 1)
+    const after = await arrow()
+    expect(after.width).toBeCloseTo((133 * 196) / 99, 1)
+    // Centred on the same line: the box grows up and down by half each.
+    expect(after.y + after.height / 2).toBeCloseTo(before.y + before.height / 2, 1)
+
+    await page.reload()
+    await el(page, 'NavSettings').click()
+    await expect(field(page, 'arrowSize')).toHaveValue('100')
+    expect((await arrow()).height).toBeCloseTo(196, 1)
   })
 
   test('cell count rewrites the height; height changes the count', async ({page}) => {

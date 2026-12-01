@@ -140,6 +140,21 @@ describe('fields', () => {
     expect(SOUNDS.map((s) => s.id)).toEqual(['BACKGROUND_MUSIC_IMG', 'ARROW_SOUND_IMG', 'ROLL_WINNER_IMG', 'SOUND_BUTTON_STOP_CLICK_IMG'])
   })
 
+  it('arrow size shows percent of the cell height and stores 0.01–1', () => {
+    const f = FIELDS.arrowSize
+    expect(f.get(draftOf(form()))).toBe(50)
+    const d = f.set(draftOf(form()), 37)
+    expect(d.config.arrowConfig).toEqual({...form().config.arrowConfig, cellCoverage: 0.37})
+    expect(f.get(d)).toBe(37)
+    expect(validate(d)).toEqual({})
+    expect(validate(f.set(d, 1))).toEqual({})
+    expect(validate(f.set(d, 100))).toEqual({})
+    expect(validate(f.set(d, 0))).toEqual({arrowSize: [1, 100]})
+    expect(validate(f.set(d, 101))).toEqual({arrowSize: [1, 100]})
+    expect(validate(f.set(d, NaN))).toEqual({arrowSize: [1, 100]})
+    expect(LIMITS.arrowSize).toEqual([1, 100])
+  })
+
   it('the port is never clamped; out of range blocks Save', () => {
     const d = PORT.set(draftOf(form()), 80)
     expect(PORT.get(d)).toBe(80)

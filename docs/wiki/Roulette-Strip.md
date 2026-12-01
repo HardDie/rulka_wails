@@ -41,7 +41,7 @@
 * `filtation`: `image-rendering: pixelated` when off, `auto` when on.
 * Cell modes: Closed draws `CoverMask` + `CellCover` (odd tints) unless `cells[].open`. The cover sits outside the view, like in the prefab.
 * Clicks (Closed mode, with `onCellClick`): Rulka's `CellCover` component sits on `ImageContent`, whose image is the raycast target; the cover and its mask are not. So the port puts a transparent `CellHit` button on the image rect (`placeImage`), or on the padded box when the cell is empty, and the cover mask has `pointer-events: none`. Rulka's empty `ImageContent` keeps the size of its last image; the port uses the padded box.
-* Arrows: `arrows(config, field)` ports `SetupArrow`. They sit in the local frame outside the mask, so they turn with the work window and can overhang its frame. The left one is mirrored around its pivot.
+* Arrows: `arrows(config, field)` ports `SetupArrow`. The height is `arrowConfig.cellCoverage` × the cell height, read from the applied config (the Settings "Arrow size" field, P7.3); pivot and attach point are always the defaults. They sit in the local frame outside the mask, so they turn with the work window and can overhang its frame. The left one is mirrored around its pivot.
 * Tints are the fixed `DEFAULT_THEME` of `lib/theme.ts` (ADR 017 §12): cells `cellEven`, the cover `cellOdd`. The arrows' default tint is white, so they are drawn untinted; `config.customSprites` is not read.
 * Each cell with an image carries `data-tooltip-text` with the entry name, like `ImageCell`'s `Tooltip` with `contentName`. The app's `Tooltip` shows it while ALT is held (see [Localization](Localization)); the OBS page mounts no tooltip. As in Rulka, a covered cell still shows its name.
 

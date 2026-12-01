@@ -219,6 +219,18 @@ describe('arrows', () => {
     expect(a.mirror).toBe(false)
   })
 
+  it('draws the stored size: height is cellCoverage of the cell height', () => {
+    const c = config()
+    c.arrowConfig.cellCoverage = 1
+    const [a] = arrows(c, field)
+    expect(a.rect.h).toBe(196)
+    expect(a.rect.w).toBeCloseTo((133 * 196) / 99, 9)
+    expect(a.rect.y).toBe(520 - 98)
+    expect(a.rect.x).toBeCloseTo(693 + 500 + a.rect.w * 0.25 - 0.85 * a.rect.w, 9)
+    c.arrowConfig.cellCoverage = 0.25
+    expect(arrows(c, field)[0].rect.h).toBe(49)
+  })
+
   it('mirrors the left arrow and follows arrowsPresence', () => {
     const c = config()
     c.arrowsPresence = [true, false]

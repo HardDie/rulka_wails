@@ -219,6 +219,24 @@ func TestClampArrowsPresence(t *testing.T) {
 	}
 }
 
+// Arrow size (P7.3): kept inside 1–100 %, clamped outside; the other
+// arrow fields are always the module defaults.
+func TestClampArrowSize(t *testing.T) {
+	for _, tc := range []struct{ in, want float64 }{
+		{0.5, 0.5}, {0.01, 0.01}, {1, 1}, {0.37, 0.37},
+		{0, 0.01}, {-2, 0.01}, {math.NaN(), 0.01}, {math.Inf(-1), 0.01},
+		{1.5, 1}, {math.Inf(1), 1},
+	} {
+		c := Default()
+		c.ArrowConfig = ArrowConfig{CellCoverage: tc.in, Pivot: 0.1, CellAttachPoint: 7, IsOn: true}
+		got := c.Clamp().ArrowConfig
+		want := ArrowConfig{CellCoverage: tc.want, Pivot: 0.85, CellAttachPoint: 0.6}
+		if got != want {
+			t.Errorf("%v -> %+v, want %+v", tc.in, got, want)
+		}
+	}
+}
+
 func TestClampCustomElements(t *testing.T) {
 	c := Constructor()
 	c.CustomSounds = []Sound{
@@ -274,8 +292,9 @@ func TestDecodeForcesRemovedFeatures(t *testing.T) {
 	if c.CellMode != CellDefault {
 		t.Errorf("cellMode = %v, want Default", c.CellMode)
 	}
-	if c.ArrowConfig != Default().ArrowConfig {
-		t.Errorf("arrowConfig = %+v", c.ArrowConfig)
+	// The size is kept (P7.3); pivot, attach point and isOn are forced.
+	if want := (ArrowConfig{CellCoverage: 0.2, Pivot: 0.85, CellAttachPoint: 0.6}); c.ArrowConfig != want {
+		t.Errorf("arrowConfig = %+v, want %+v", c.ArrowConfig, want)
 	}
 	if !reflect.DeepEqual(c.CustomSprites, DefaultSprites()) {
 		t.Errorf("sprites = %+v", c.CustomSprites)

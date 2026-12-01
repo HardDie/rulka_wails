@@ -298,6 +298,7 @@ Use options 1, 4, 6, 10 and 12.
     | | Padding top, bottom / Отступ сверху, снизу | `imageParameters.padding` | num ×2 | 0–250 | 15 |
     | Arrows / Стрелки | Left arrow / Левая стрелка | `arrowsPresence[0]` | cb | | off |
     | | Right arrow / Правая стрелка | `arrowsPresence[1]` | cb | | on |
+    | | Arrow size / Размер стрелок | `arrowConfig.cellCoverage` | num % | 1–100 | 50 |
     | Field / Поле | Padding left, right / Отступ слева, справа | `fieldSize` | num ×2 | 0–800 | 10 |
     | | Padding top, bottom / Отступ сверху, снизу | `fieldSize` | num ×2 | 0–500 | 10 |
     | Sounds / Звуки | Background music / Фоновая музыка | `BACKGROUND_MUSIC_IMG` | num % | 0–100 | 100 |
@@ -325,6 +326,7 @@ Use options 1, 4, 6, 10 and 12.
     | Smooth scaling | Off: sharp pixels, for pixel art. | Выкл.: чёткие пиксели, для пиксель-арта. |
     | Image padding | Space between the image and the cell edge, px. | Расстояние от картинки до края ячейки, пикселей. |
     | Arrows | Mark the winner line; they turn with the roulette. | Отмечают линию победителя; поворачиваются с рулеткой. |
+    | Arrow size | Arrow height in percent of the cell height. | Высота стрелки в процентах от высоты ячейки. |
     | Field padding | Space between the window edge and the cells, px. Changes the cell height. | Расстояние от края окна до ячеек, пикселей. Меняет высоту ячейки. |
     | Sounds | Volume in percent; the OBS page uses it too. | Громкость в процентах; страница OBS тоже её использует. |
     | Language | Applies after saving. | Применяется после сохранения. |
@@ -349,7 +351,9 @@ Use options 1, 4, 6, 10 and 12.
     11. Built in P6.5.
         1. Number fields' `data-el` is the field id: `moveSpeed`, `fieldTop`, `volume:<sound ID>`.
         2. Two-input rows show one range text below the row.
-        3. Arrows and Sounds show their group hint once, after the last field.
+        3. Arrows and Sounds show their group hint once.
+           1. Arrows: after the checkboxes; Arrow size has its own hint.
+           2. Sounds: after the last field.
         4. Also `PORT_SET_ALLOWED`, `PORT_SAVE_INVALID`, `PORT_SAVE_FAILED`, `PORT_LEAVE_*`.
         5. Volumes show a "%" after the field.
 11. OBS page (P6.6).
@@ -398,23 +402,29 @@ Use options 1, 4, 6, 10 and 12.
     | Colors and themes | `customSprites` (colors, text params) | `DefaultSprites()` |
     | Own sprite files | `customSprites[].filePath` | `""` |
     | Own sound files | `customSounds[].filePath` | `""`; volumes kept |
-    | Arrow size and position | `arrowConfig` | 0.5, 0.85, 0.6, `isOn` false |
+    | Arrow position | `arrowConfig` pivot, attach, `isOn` | 0.85, 0.6, false |
     | Alternate cell mode | `cellMode` 1 | 0 Default |
 
     3. `cellMode` 3 already becomes 0; 2 (Closed) stays.
     4. Theme buttons (`.rcf`) were inert; they go with tab 5.
     5. A Rulka theme's colors are lost on the next Save.
-    6. Go test: an old file with colors, Alternate, arrows loads as defaults.
+    6. Go test: an old file with colors, Alternate, arrow position loads as defaults.
     7. Built in P6.7.
        1. Any `cellMode` but 2 becomes 0: Alternate, 3 and out of range.
        2. Sounds keep `showElement` and unknown IDs; only `filePath` clears.
        3. Test: `TestDecodeForcesRemovedFeatures` in `internal/config`.
-       4. Gone from Go: the arrow and color limits, `clampColor`, `Config.Sprite`.
+       4. Gone from Go: the arrow position and color limits, `clampColor`, `Config.Sprite`.
        5. Gone from `internal/roulette`: `Cell.odd` and the Alternate counter.
     8. The frontend no longer reads `customSprites`.
        1. Tints are the constants of `lib/theme.ts`.
        2. The arrows' default tint is white: no arrow tint code.
        3. Cells and the frame still bake their green tint (`Sliced`).
+    9. Arrow size is back (owner decision 2026-12-01, P7.3).
+       1. Field "Arrow size" in group Arrows, percent of the cell height.
+       2. Range 1–100 %, default 50, as Rulka's `ArrowSize` field.
+       3. `Clamp()` keeps `cellCoverage`, clamped to 0.01–1.
+       4. Pivot, attach point and `isOn` stay forced.
+       5. The app window and the OBS page draw the stored size.
 13. Code and assets removed.
     1. Each sub-step deletes what it replaces.
        1. P6.2: `Screen`'s tabs, panel sprite, Save button; `lib/tabs.ts`.
@@ -515,7 +525,7 @@ Use options 1, 4, 6, 10 and 12.
 
 1. The panel no longer looks like Rulka (CLAUDE.md §1.7).
 2. Settings no longer preview while typing; Save shows the result.
-3. Rulka themes lose colors, files and arrow geometry on the next Save.
+3. Rulka themes lose colors, files and arrow position on the next Save.
 4. Closing the app with a dirty draft drops it silently.
 5. Text in reference px gets small in small windows.
    1. 18 px hints are 12 screen px at 1280 × 720.

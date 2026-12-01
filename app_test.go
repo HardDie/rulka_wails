@@ -316,7 +316,7 @@ func TestFrontendNames(t *testing.T) {
 
 // frontend/src/lib/form.ts repeats the input limits of internal/config,
 // the overlay port range and the work window size (roulette.FieldSize).
-// Volumes are in percent there.
+// Volumes and the arrow size are in percent there.
 func TestFrontendLimits(t *testing.T) {
 	src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", "form.ts"))
 	if err != nil {
@@ -336,6 +336,7 @@ func TestFrontendLimits(t *testing.T) {
 		"paddingSide":   {0, config.PaddingSideMax},
 		"paddingTop":    {0, config.PaddingTopMax},
 		"volume":        {0, 100},
+		"arrowSize":     {config.ArrowCoverageMin * 100, config.ArrowCoverageMax * 100},
 		"port":          {overlay.PortMin, overlay.PortMax},
 	} {
 		want := fmt.Sprintf("%s: [%g, %g],", name, lim[0], lim[1])

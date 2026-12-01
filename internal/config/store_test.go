@@ -39,8 +39,11 @@ func TestDecodePartialUsesConstructor(t *testing.T) {
 	if c.CellWidth != 900 || c.CellHeight != 200 || c.MoveSpeed != 800 {
 		t.Errorf("top level = %v %v %v", c.CellWidth, c.CellHeight, c.MoveSpeed)
 	}
-	// Arrow geometry is removed (ADR 017): always the module default.
-	if c.ArrowConfig != Default().ArrowConfig {
+	// Pivot and attach point are forced (ADR 017); the size keeps the
+	// constructor's 0.4, as JsonUtility over a new RouletteConfig does.
+	want := Default().ArrowConfig
+	want.CellCoverage = Constructor().ArrowConfig.CellCoverage
+	if c.ArrowConfig != want {
 		t.Errorf("arrow = %+v", c.ArrowConfig)
 	}
 	// Default sprites and sounds are filled in.

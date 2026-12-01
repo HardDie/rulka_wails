@@ -25,7 +25,7 @@ export interface Draft extends Form {
   cellCount?: number
 }
 
-// Input limits as typed: volumes in percent. They mirror
+// Input limits as typed: volumes and the arrow size in percent. They mirror
 // internal/config/clamp.go and internal/overlay; app_test.go checks them.
 export const LIMITS = {
   moveSpeed: [1, 9999],
@@ -41,6 +41,7 @@ export const LIMITS = {
   fieldSide: [0, 800],
   fieldTop: [0, 500],
   volume: [0, 100],
+  arrowSize: [1, 100],
   port: [1024, 65535],
 } as const satisfies Record<string, readonly [number, number]>
 export type LimitId = keyof typeof LIMITS
@@ -206,6 +207,19 @@ export function volumeField(id: string): NumField {
   }
 }
 
+// Arrow size: arrowConfig.cellCoverage (0.01–1) shown in percent of the
+// cell height, as Rulka's ArrowSize field (RouletteArrowController).
+export const ARROW_SIZE: NumField = {
+  id: 'arrowSize',
+  limit: 'arrowSize',
+  get: (d) => percent(d.config.arrowConfig.cellCoverage),
+  set: (d, v) => {
+    const out = copy(d)
+    out.config.arrowConfig.cellCoverage = v / 100
+    return out
+  },
+}
+
 // The OBS port: a field of the OBS page (ADR 017 §11).
 export const PORT: NumField = {
   id: 'port',
@@ -232,6 +246,7 @@ export const FIELDS = {
   fieldRight: sideField('field', 'right'),
   fieldTop: sideField('field', 'top'),
   fieldBottom: sideField('field', 'bottom'),
+  arrowSize: ARROW_SIZE,
 } satisfies Record<string, NumField>
 
 // Every field Save checks.

@@ -25,6 +25,8 @@
 * **2e. Volumes:** They show percent; the config holds value / 100.
 * **2f. The value is typed back:** The draft equals the saved form; the note hides.
 * **1a. A checkbox:** Smooth scaling, left arrow or right arrow.
+* **2g. "Arrow size":** Percent of the cell height, 1–100; the config holds value / 100.
+  * After Save the arrows in the work window and on the OBS page take the new height.
 
 ## Postconditions
 

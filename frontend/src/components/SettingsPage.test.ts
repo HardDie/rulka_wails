@@ -49,6 +49,7 @@ describe('SettingsPage', () => {
     expect(input(container, 'Smooth').checked).toBe(false)
     expect(input(container, 'ArrowLeftOn').checked).toBe(false)
     expect(input(container, 'ArrowRightOn').checked).toBe(true)
+    expect(input(container, 'arrowSize').value).toBe('50')
   })
 
   it('every field has a label and a hint; radios show plain names, no icons', () => {
@@ -117,6 +118,21 @@ describe('SettingsPage', () => {
     expect(changes.at(-1)!.config.customSounds.find((s) => s.elementID === 'ROLL_WINNER_IMG')!.volume).toBe(0.5)
     await fireEvent.input(input(container, 'paddingLeft'), {target: {value: '7'}})
     expect(changes.at(-1)!.config.imageParameters.padding.left).toBe(7)
+  })
+
+  it('arrow size: a percent field in Arrows with a label, a hint and a range', async () => {
+    const {container, changes, update} = mount()
+    const field = one(one(container, 'SetArrows'), 'arrowSizeField')
+    expect(field.querySelector('[data-el="arrowSizeField/Hint"]')!.textContent).toBe('Высота стрелки в процентах от высоты ячейки.')
+    expect(field.textContent).toContain('Размер стрелок')
+    expect(one(container, 'arrowSize').textContent).toContain('%')
+    await fireEvent.input(input(container, 'arrowSize'), {target: {value: '75'}})
+    expect(changes.at(-1)!.config.arrowConfig.cellCoverage).toBe(0.75)
+    const d = draft()
+    d.config.arrowConfig.cellCoverage = 0
+    await update(d)
+    expect(one(container, 'arrowSize').dataset.invalid).toBe('')
+    expect(one(container, 'arrowSize/Error').textContent).toBe('Допустимо: 1–100')
   })
 
   it('English names after a language switch', () => {

@@ -198,15 +198,16 @@ On load, embedded files are unpacked to `StaticData.TempPath`, and the module pr
    * The frontend never clamps: an invalid field blocks Save. Go's `Clamp()` still runs on every Save.
    * "Cell count" is not stored: the form derives it and rewrites `cellHeight`.
    * Volumes show percent (0–100) of `customSounds[].volume`.
+   * Arrow size (P7.3) shows percent (1–100) of `arrowConfig.cellCoverage`, as Rulka's `ArrowSize` field: percent of the cell height (`RouletteArrowController`, `ConfigValueChanged(value, 1, 100, percent: true)`). Default 50.
    * `config.json`, `global.json` and `overlay.json` are written together by one `Settings.Save`.
-   * Not on the page: arrow geometry, colors, own files, Alternate mode. Their keys stay; `Clamp()` forces their values (item 7).
+   * Not on the page: arrow pivot and attach point, colors, own files, Alternate mode. Their keys stay; `Clamp()` forces their values (item 7).
 7. Removed features (ADR 017 §12, since P6.7). The keys stay in `config.json`, so the file still reads as Rulka's module JSON, but `Clamp()` forces their values on load, apply and save:
 
    | Field | Forced value |
    |-------|--------------|
    | `cellMode` 1 (Alternate) | 0 Default; 2 (Closed) is kept |
-   | `arrowConfig` | module default 0.5 / 0.85 / 0.6, `isOn` false |
+   | `arrowConfig` | `pivot` 0.85, `cellAttachPoint` 0.6, `isOn` false; `cellCoverage` is kept, clamped to 0.01–1 (P7.3) |
    | `customSprites` | `DefaultSprites()`: the five default entries above, no files, default colors |
    | `customSounds[].filePath` | `""`; volumes (clamped 0–1), `showElement` and extra IDs are kept; missing default IDs are appended |
 
-   So an old file with a Rulka theme loads with the default look; its colors, files and arrow geometry are dropped on the next Save. The frontend draws the fixed colors from `frontend/src/lib/theme.ts` and never reads `customSprites`; the arrows' default tint is white, so they are drawn untinted. The roulette service no longer tracks Alternate's odd/even sprite counter (`Cell.odd` is gone from the state).
+   So an old file with a Rulka theme loads with the default look; its colors, files, arrow pivot and attach point are dropped (the arrow size stays) on the next Save. The frontend draws the fixed colors from `frontend/src/lib/theme.ts` and never reads `customSprites`; the arrows' default tint is white, so they are drawn untinted. The roulette service no longer tracks Alternate's odd/even sprite counter (`Cell.odd` is gone from the state).
