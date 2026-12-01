@@ -102,7 +102,7 @@ Use options 1, 5, 6, 8, 10 and 12.
    2. It passes `fs.Sub(assets, "frontend/dist")` to the server.
    3. `index.html` is not served: it needs the Wails bridge.
 4. Settings file.
-   1. Path: `<UserConfigDir>/rulka_wails/overlay.json`.
+   1. Path: `<UserConfigDir>/Rulka/overlay.json`.
    2. Format: `{"enabled": false, "port": 4747, "host": "127.0.0.1"}`.
    3. Missing or broken file: defaults; broken is logged.
    4. Port outside 1024–65535: default port.

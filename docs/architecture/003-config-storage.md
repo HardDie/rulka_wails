@@ -33,10 +33,10 @@
 
 Use option 1.
 
-1. Path: `<UserConfigDir>/rulka_wails/config.json`.
-   1. macOS: `~/Library/Application Support/rulka_wails/`.
-   2. Linux: `$XDG_CONFIG_HOME` or `~/.config/rulka_wails/`.
-   3. Windows: `%AppData%\rulka_wails\`.
+1. Path: `<UserConfigDir>/Rulka/config.json`.
+   1. macOS: `~/Library/Application Support/Rulka/`.
+   2. Linux: `$XDG_CONFIG_HOME` or `~/.config/Rulka/`.
+   3. Windows: `%AppData%\Rulka\`.
 2. Format: the config JSON with Rulka's own keys.
    1. `cellWidth`, `decceleration`, `allowDuplicates`, `filtation` keep Rulka's spelling.
    2. Enums are ints, colors are `{r,g,b,a}` floats.
@@ -54,6 +54,10 @@ Use option 1.
 6. Changed by [ADR 017](017-simple-settings.md), from P6.5.
    1. Removed features keep their keys; `Clamp()` forces their defaults.
    2. Save is the Settings page's "Save changes" (`bindings.Settings.Save`).
+7. Folder renamed in P8.2 (owner decision 2026-12-01).
+   1. Up to v0.1.0 it was `rulka_wails`.
+   2. Now `Rulka`, the app name.
+   3. The old folder is not read or migrated.
 
 ## Consequences
 

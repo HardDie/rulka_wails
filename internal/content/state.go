@@ -11,7 +11,7 @@ import (
 
 // AppDir is the folder under os.UserConfigDir that holds the app's files.
 // It matches config.AppDir; see docs/architecture/004-last-folder-storage.md.
-const AppDir = "rulka_wails"
+const AppDir = "Rulka"
 
 // StateFile is the file that remembers the last folder.
 const StateFile = "content.json"
@@ -21,7 +21,7 @@ type State struct {
 	LastFolder string `json:"lastFolder"`
 }
 
-// DefaultStatePath returns <UserConfigDir>/rulka_wails/content.json.
+// DefaultStatePath returns <UserConfigDir>/Rulka/content.json.
 func DefaultStatePath() (string, error) {
 	return statePathIn(os.UserConfigDir)
 }

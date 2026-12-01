@@ -80,15 +80,15 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           case "${{ matrix.target }}" in
-            linux)   xvfb-run -a scripts/release/smoke.sh build/bin/rulka_wails "$VERSION" ;;
-            windows) scripts/release/smoke.sh build/bin/rulka_wails.exe "$VERSION" ;;
-            darwin)  scripts/release/smoke.sh build/bin/rulka_wails.app "$VERSION" ;;
+            linux)   xvfb-run -a scripts/release/smoke.sh build/bin/rulka "$VERSION" ;;
+            windows) scripts/release/smoke.sh build/bin/Rulka.exe "$VERSION" ;;
+            darwin)  scripts/release/smoke.sh build/bin/Rulka.app "$VERSION" ;;
           esac
 
       - name: glibc check
         if: runner.os == 'Linux'
         # Debian 12 has glibc 2.36, Ubuntu 22.04 has 2.35: allow up to 2.34.
-        run: scripts/release/glibc-max.sh build/bin/rulka_wails 2.34
+        run: scripts/release/glibc-max.sh build/bin/rulka 2.34
 
       - uses: actions/upload-artifact@v5
         with:
@@ -130,13 +130,13 @@ jobs:
 
       - name: Smoke test
         run: |
-          pkg=$(ls dist/rulka_wails-*-linux-amd64.tar.gz)
+          pkg=$(ls dist/rulka-*-linux-amd64.tar.gz)
           name=$(basename "$pkg" .tar.gz)
-          version=${name#rulka_wails-}
+          version=${name#rulka-}
           version=${version%-linux-amd64}
           mkdir -p pkg
           tar -C pkg -xzf "$pkg"
-          xvfb-run -a scripts/release/smoke.sh "pkg/$name/rulka_wails" "$version"
+          xvfb-run -a scripts/release/smoke.sh "pkg/$name/rulka" "$version"
 
   release:
     name: publish

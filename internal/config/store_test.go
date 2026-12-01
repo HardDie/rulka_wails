@@ -20,6 +20,13 @@ func TestDefaultPath(t *testing.T) {
 	}
 }
 
+// P8.2: the folder is named after the app; the old rulka_wails is not read.
+func TestAppDirIsRulka(t *testing.T) {
+	if AppDir != "Rulka" {
+		t.Errorf("AppDir = %q, want Rulka", AppDir)
+	}
+}
+
 func TestPathInError(t *testing.T) {
 	_, err := pathIn(func() (string, error) { return "", errors.New("boom") })
 	if err == nil {

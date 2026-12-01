@@ -28,7 +28,7 @@ import (
 )
 
 func TestWindowTitle(t *testing.T) {
-	if WindowTitle != "Rulka Image Roulette" {
+	if WindowTitle != "Rulka" {
 		t.Fatalf("WindowTitle = %q", WindowTitle)
 	}
 }

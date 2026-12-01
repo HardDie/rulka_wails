@@ -37,10 +37,12 @@ Tags must be `vX.Y.Z`. Anything else (`v0.1`, `v0.1.0-rc1`) fails in `build.sh`,
 
 | File | Contents |
 |------|----------|
-| `rulka_wails-<ver>-windows-amd64.zip` | `rulka_wails-<ver>-windows-amd64/` with `rulka_wails.exe`, `LICENSE`, `NOTICE` |
-| `rulka_wails-<ver>-linux-amd64.tar.gz` | `rulka_wails-<ver>-linux-amd64/` with `rulka_wails`, `LICENSE`, `NOTICE` |
-| `rulka_wails-<ver>-macos-universal.zip` | `rulka_wails-<ver>-macos-universal/` with `rulka_wails.app`, `LICENSE`, `NOTICE` |
+| `rulka-<ver>-windows-amd64.zip` | `rulka-<ver>-windows-amd64/` with `Rulka.exe`, `LICENSE`, `NOTICE` |
+| `rulka-<ver>-linux-amd64.tar.gz` | `rulka-<ver>-linux-amd64/` with `rulka`, `LICENSE`, `NOTICE` |
+| `rulka-<ver>-macos-universal.zip` | `rulka-<ver>-macos-universal/` with `Rulka.app`, `LICENSE`, `NOTICE` |
 | `SHA256SUMS` | `sha256sum` lines for the three packages |
+
+Wails names the app `Rulka` (`wails.json`); `build.sh` adds `-o rulka` on Linux for a lower-case binary. v0.1.0 still used `rulka_wails` for the packages, the binary and the bundle; P8.2 renamed them.
 
 * Windows: a portable `.exe`, no installer. It needs the WebView2 runtime (part of Windows 10/11).
 * Linux: built on Ubuntu 24.04 with `-tags webkit2_41`; it needs glibc 2.34+, GTK 3, WebKitGTK 4.1 and libsoup 3 at run time (`libgtk-3-0 libwebkit2gtk-4.1-0` on Debian/Ubuntu, `webkit2gtk4.1` on Fedora). See "Linux minimum" below.
@@ -52,7 +54,7 @@ Tags must be `vX.Y.Z`. Anything else (`v0.1`, `v0.1.0-rc1`) fails in `build.sh`,
 `build.sh` takes the version from the workflow: the tag without `v`, or `0.0.<run number>` on a dry run.
 
 * It writes the version to `info.productVersion` in `wails.json` for the build and restores the file on exit. Wails fills it into `build/windows/info.json` (file and product version) and `build/darwin/Info.plist` (`CFBundleShortVersionString`, `CFBundleVersion`).
-* It links it into the binary: `-ldflags "-X main.AppVersion=<ver>"`. `rulka_wails --version` prints it and the app logs it on start. Other builds say `dev`.
+* It links it into the binary: `-ldflags "-X main.AppVersion=<ver>"`. `rulka --version` (macOS: `Rulka.app/Contents/MacOS/Rulka --version`) prints it and the app logs it on start. Other builds say `dev`.
 
 ## Smoke test
 
@@ -73,10 +75,10 @@ GTK and WebKitGTK cannot be linked statically, so the Linux binary is dynamic (P
 
 Building on Ubuntu 24.04 (glibc 2.39) keeps working only while the Go and cgo code use no newer glibc symbol. Two checks guard this:
 
-1. `glibc-max.sh build/bin/rulka_wails 2.34` in the Linux build job lists the offending symbols if the limit is crossed.
+1. `glibc-max.sh build/bin/rulka 2.34` in the Linux build job lists the offending symbols if the limit is crossed.
 2. `linux-compat` runs the real package on `debian:12` and `ubuntu:22.04` with only the runtime libraries installed, which also catches a missing or renamed shared library.
 
-Check a binary by hand (macOS `objdump` reads ELF too): `scripts/release/glibc-max.sh rulka_wails 2.34`.
+Check a binary by hand (macOS `objdump` reads ELF too): `scripts/release/glibc-max.sh rulka 2.34`.
 
 ## Local check
 
@@ -84,8 +86,8 @@ On a Mac, the macOS package can be built and checked without CI:
 
 ```bash
 scripts/release/build.sh darwin 0.1.0 /tmp/dist
-ditto -x -k /tmp/dist/rulka_wails-0.1.0-macos-universal.zip /tmp/x
-scripts/release/smoke.sh /tmp/x/rulka_wails-0.1.0-macos-universal/rulka_wails.app 0.1.0
+ditto -x -k /tmp/dist/rulka-0.1.0-macos-universal.zip /tmp/x
+scripts/release/smoke.sh /tmp/x/rulka-0.1.0-macos-universal/Rulka.app 0.1.0
 scripts/release/checksums.sh /tmp/dist
 ```
 

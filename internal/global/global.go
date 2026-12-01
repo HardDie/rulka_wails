@@ -17,7 +17,7 @@ import (
 
 // AppDir is the folder under os.UserConfigDir that holds the app's files.
 // It matches config.AppDir; a test checks it.
-const AppDir = "rulka_wails"
+const AppDir = "Rulka"
 
 // FileName is the file of the global settings.
 const FileName = "global.json"
@@ -71,7 +71,7 @@ func (c Config) valid() Config {
 	return c
 }
 
-// DefaultPath returns <UserConfigDir>/rulka_wails/global.json.
+// DefaultPath returns <UserConfigDir>/Rulka/global.json.
 func DefaultPath() (string, error) {
 	return pathIn(os.UserConfigDir)
 }

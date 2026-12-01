@@ -6,7 +6,7 @@ test('page loads', async ({page}) => {
 
   await page.goto('/')
 
-  await expect(page).toHaveTitle('Rulka Image Roulette')
+  await expect(page).toHaveTitle('Rulka')
   await expect(page.locator('main#root')).toBeAttached()
   expect(errors).toEqual([])
 })

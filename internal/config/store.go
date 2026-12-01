@@ -10,12 +10,12 @@ import (
 )
 
 // AppDir is the folder under os.UserConfigDir that holds the app's files.
-const AppDir = "rulka_wails"
+const AppDir = "Rulka"
 
 // FileName is the settings file inside AppDir.
 const FileName = "config.json"
 
-// DefaultPath returns <UserConfigDir>/rulka_wails/config.json.
+// DefaultPath returns <UserConfigDir>/Rulka/config.json.
 func DefaultPath() (string, error) {
 	return pathIn(os.UserConfigDir)
 }

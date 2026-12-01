@@ -24,7 +24,7 @@ Owner decisions (2026-12-01):
 | ID | Sub-step | Status |
 |----|----------|--------|
 | P8.1 | Linux compatibility | Done |
-| P8.2 | Rename to Rulka | Todo |
+| P8.2 | Rename to Rulka | Done |
 | P8.3 | Rulka look for the panel | Todo |
 | P8.4 | Updater backend | Todo |
 | P8.5 | Version and update panel | Todo |

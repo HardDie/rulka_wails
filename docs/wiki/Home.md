@@ -1,4 +1,4 @@
-# Rulka Image Roulette — developer wiki
+# Rulka — developer wiki
 
 Notes on the current code and on reverse-engineering findings from the original Rulka.
 

@@ -12,7 +12,7 @@ import (
 
 // AppDir is the folder under os.UserConfigDir that holds the app's files.
 // It matches config.AppDir; a test checks it.
-const AppDir = "rulka_wails"
+const AppDir = "Rulka"
 
 // FileName is the file of the overlay settings (ADR 015 §4).
 const FileName = "overlay.json"
@@ -54,7 +54,7 @@ func (s Settings) Valid() Settings {
 	return s
 }
 
-// DefaultPath returns <UserConfigDir>/rulka_wails/overlay.json.
+// DefaultPath returns <UserConfigDir>/Rulka/overlay.json.
 func DefaultPath() (string, error) {
 	return pathIn(os.UserConfigDir)
 }

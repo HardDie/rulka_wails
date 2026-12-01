@@ -76,7 +76,7 @@ test.describe('overlay page on the Go server', () => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await ready(page)
-    await expect(page).toHaveTitle(/OBS/)
+    await expect(page).toHaveTitle('Rulka (OBS)')
     // No panel, nav or Save button; view only.
     for (const name of ['Panel', 'PanelNav', 'SaveBar', 'CellHit']) {
       await expect(page.locator(`[data-el="${name}"]`)).toHaveCount(0)

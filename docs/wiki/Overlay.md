@@ -95,7 +95,7 @@ The page imports neither `backend.ts` nor `wailsjs/` (except erased type imports
 
 ## Settings file
 
-`<UserConfigDir>/rulka_wails/overlay.json`:
+`<UserConfigDir>/Rulka/overlay.json`:
 
 ```json
 {

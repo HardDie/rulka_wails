@@ -16,7 +16,7 @@ import (
 var assets embed.FS
 
 // WindowTitle is the title of the main window.
-const WindowTitle = "Rulka Image Roulette"
+const WindowTitle = "Rulka"
 
 // AppVersion is stamped at link time by the release build:
 // -ldflags "-X main.AppVersion=0.1.0" (scripts/release/build.sh).
@@ -32,7 +32,7 @@ func main() {
 		fmt.Println(AppVersion)
 		return
 	}
-	log.Printf("rulka_wails %s", AppVersion)
+	log.Printf("Rulka %s", AppVersion)
 	paths, err := DefaultPaths()
 	if err != nil {
 		log.Printf("paths: %v", err)

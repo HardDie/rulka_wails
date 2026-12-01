@@ -50,12 +50,12 @@ Use options 1 and 4.
    3. `build.sh` writes it to `wails.json` `info.productVersion`.
    4. And links it into `main.AppVersion` by `-ldflags -X`.
    5. `AppVersion` is `dev` in other builds.
-   6. `rulka_wails --version` prints it.
+   6. `rulka --version` prints it.
 3. Packages.
-   1. `rulka_wails-<ver>-windows-amd64.zip`: `rulka_wails.exe`.
-   2. `rulka_wails-<ver>-linux-amd64.tar.gz`: `rulka_wails`.
-   3. `rulka_wails-<ver>-macos-universal.zip`: `rulka_wails.app`.
-   4. Each has one top folder `rulka_wails-<ver>-<os>-<arch>/`.
+   1. `rulka-<ver>-windows-amd64.zip`: `Rulka.exe`.
+   2. `rulka-<ver>-linux-amd64.tar.gz`: `rulka`.
+   3. `rulka-<ver>-macos-universal.zip`: `Rulka.app`.
+   4. Each has one top folder `rulka-<ver>-<os>-<arch>/`.
    5. That folder also holds `LICENSE` and `NOTICE`.
    6. `SHA256SUMS` lists the three packages.
 4. macOS.
@@ -81,6 +81,11 @@ Use options 1 and 4.
    6. Job `linux-compat` smoke tests the package in `debian:12` and `ubuntu:22.04`.
    7. Those containers get runtime packages only.
    8. The publish job needs `linux-compat`.
+8. Names (P8.2, owner decision 2026-12-01).
+   1. `wails.json` `name`, `outputfilename`, `productName`: `Rulka`.
+   2. `build.sh` passes `-o rulka` on Linux: a lower-case binary.
+   3. The macOS bundle id becomes `com.wails.rulka`.
+   4. v0.1.0 used `rulka_wails` in the package, binary and bundle names.
 
 ## Consequences
 

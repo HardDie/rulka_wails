@@ -21,9 +21,9 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 
 case $target in
-  linux)   platform=linux/amd64;      label=linux-amd64;    bin=rulka_wails ;;
-  windows) platform=windows/amd64;    label=windows-amd64;  bin=rulka_wails.exe ;;
-  darwin)  platform=darwin/universal; label=macos-universal; bin=rulka_wails.app ;;
+  linux)   platform=linux/amd64;      label=linux-amd64;    bin=rulka ;;
+  windows) platform=windows/amd64;    label=windows-amd64;  bin=Rulka.exe ;;
+  darwin)  platform=darwin/universal; label=macos-universal; bin=Rulka.app ;;
   *) echo "unknown target: $target" >&2; exit 2 ;;
 esac
 
@@ -49,6 +49,10 @@ args=(build -clean -trimpath -m -platform "$platform" -ldflags "-X main.AppVersi
 if [ -n "$tags" ]; then
   args+=(-tags "$tags")
 fi
+# wails.json names it Rulka; a Linux binary is lower case (P8.2).
+if [ "$target" = linux ]; then
+  args+=(-o rulka)
+fi
 wails "${args[@]}"
 
 if [ "$target" = darwin ]; then
@@ -57,7 +61,7 @@ if [ "$target" = darwin ]; then
   codesign --verify --deep --strict "build/bin/$bin"
 fi
 
-name=rulka_wails-$version-$label
+name=rulka-$version-$label
 mkdir -p "$outdir"
 outdir=$(cd "$outdir" && pwd)
 stage=$(mktemp -d)

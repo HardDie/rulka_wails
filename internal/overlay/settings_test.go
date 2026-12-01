@@ -39,7 +39,7 @@ func TestValid(t *testing.T) {
 
 func TestPath(t *testing.T) {
 	p, err := pathIn(func() (string, error) { return "/cfg", nil })
-	if err != nil || p != filepath.Join("/cfg", "rulka_wails", "overlay.json") {
+	if err != nil || p != filepath.Join("/cfg", "Rulka", "overlay.json") {
 		t.Errorf("path %q, %v", p, err)
 	}
 	if _, err := pathIn(func() (string, error) { return "", errors.New("no home") }); err == nil {

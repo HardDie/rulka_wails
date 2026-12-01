@@ -60,7 +60,7 @@ Use options 1, 4 and 7.
    2. Both always draw the `On` sprite, as in Rulka.
    3. The current one has `aria-pressed`; no visual change.
 2. Storage.
-   1. Path: `<UserConfigDir>/rulka_wails/global.json`.
+   1. Path: `<UserConfigDir>/Rulka/global.json`.
    2. Format: `{"currentLanguage": 1}`; 0 EN, 1 RU.
    3. Missing or broken file: RU; broken is logged.
    4. Unknown values become RU.

@@ -78,14 +78,14 @@ jobs:
         run: |
           # Ubuntu 24.04 ships WebKitGTK 4.1 only.
           if [ "$RUNNER_OS" = "Linux" ]; then
-            wails build -tags webkit2_41
+            wails build -tags webkit2_41 -o rulka
           else
             wails build
           fi
 
       - uses: actions/upload-artifact@v5
         with:
-          name: rulka_wails-${{ runner.os }}
+          name: rulka-${{ runner.os }}
           path: build/bin/
           if-no-files-found: error
 

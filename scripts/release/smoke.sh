@@ -43,9 +43,9 @@ tmp=$(mktemp -d)
 export HOME=$tmp
 export XDG_CONFIG_HOME=$tmp/config
 case $(uname -s) in
-  Darwin) cfg=$HOME/Library/Application\ Support/rulka_wails ;;
-  Linux)  cfg=$XDG_CONFIG_HOME/rulka_wails ;;
-  *)      cfg=$tmp/appdata/rulka_wails ;;
+  Darwin) cfg=$HOME/Library/Application\ Support/Rulka ;;
+  Linux)  cfg=$XDG_CONFIG_HOME/Rulka ;;
+  *)      cfg=$tmp/appdata/Rulka ;;
 esac
 if $windows; then
   mkdir -p "$tmp/appdata" "$tmp/localappdata"

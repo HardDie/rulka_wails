@@ -33,7 +33,7 @@
 
 Use option 1.
 
-1. Path: `<UserConfigDir>/rulka_wails/content.json`.
+1. Path: `<UserConfigDir>/Rulka/content.json`.
 2. Format: `{"lastFolder": "<absolute path>"}`.
 3. Set by a successful folder load, or a file load (its folder).
 4. A failed load keeps the old value.
