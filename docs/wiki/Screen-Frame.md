@@ -50,6 +50,7 @@ P6.3 (ADR 017 §5), cut down in P7.2 (ADR 018). `HomePage.svelte` fills `PanelPa
 * Disabled: Roll while `state.loading`; Delete winner while `state.winner` is empty (`lib/home.ts`). Go clears the winner on a spin and after a delete.
 * `UiButton` is text only (`white-space: nowrap`): primary = accent fill, pressed = accent frame, disabled = 40 % opacity. The "Delete winner" row sizes buttons by their text (`.row.fit`), since the Russian label is long.
 * Text: `PORT_HOME_*` in `port.json`. The Images page reuses `PORT_HOME_LOAD_*` and `PORT_HOME_IMAGE_COUNT`.
+* Bottom right (P8.5): `HomeFoot` holds `UpdateOpen` and `AppVersion`; the update panel (`UpdatePanel.svelte`) slides up over the page bottom. See [Update](Update).
 
 ## Pages and the Save bar
 

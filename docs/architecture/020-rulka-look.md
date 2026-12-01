@@ -99,6 +99,9 @@ Use option 1.
    3. Save bar: dark olive top line; padding clears the ring.
    4. `FormScroll` has a 10 px side margin inside the ring.
    5. OBS status dot: a square with a black edge.
+   6. Update panel (P8.5): an `.rk-group` card on the page background.
+   7. Progress bar: an `.rk-control` ring, olive fill with a black edge.
+   8. Version text: `--ui-font-small`, muted.
 9. Font: `--font-ui` (Tahoma, then Wine Tahoma; ADR 002), unchanged.
 10. Removed tokens: `--ui-card`, `--ui-line`, `--ui-radius`, `--ui-on-accent`.
 11. Tests.
@@ -107,6 +110,7 @@ Use option 1.
     3. Boxes inside the panel, no overlaps, sprite per control.
     4. Screenshots attached; `LOOK_SHOTS=<dir>` also saves them.
     5. No pixel baselines: fonts differ per OS.
+    6. `update.spec.ts` (P8.5): the update panel, also on WebKit.
 
 ## Consequences
 

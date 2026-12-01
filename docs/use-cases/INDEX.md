@@ -27,3 +27,4 @@
 | UC-23 | Shuffle the cells | `frontend/src/components/HomePage.svelte` | Implemented | [uc-23-shuffle.md](desktop-ui/uc-23-shuffle.md) |
 | UC-24 | Leave a page with unsaved changes | `frontend/src/components/LeaveDialog.svelte` | Implemented | [uc-24-leave-unsaved.md](desktop-ui/uc-24-leave-unsaved.md) |
 | UC-25 | Set the sound volumes | `frontend/src/components/SettingsPage.svelte` | Implemented | [uc-25-sound-volumes.md](desktop-ui/uc-25-sound-volumes.md) |
+| UC-26 | Update the app | `frontend/src/components/UpdatePanel.svelte` | Implemented | [uc-26-update-app.md](desktop-ui/uc-26-update-app.md) |

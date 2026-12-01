@@ -6,7 +6,7 @@ const OVERLAY_SPEC = /overlay-server\.spec\.ts/
 // The whole flow on real Go: the app window through the e2eserver bridge.
 const FLOW_SPEC = /flow\.spec\.ts/
 // Layout checks that also run in WebKit, the engine of the macOS and Linux webviews.
-const WEBKIT_SPEC = /(savebar|look)\.spec\.ts/
+const WEBKIT_SPEC = /(savebar|look|update)\.spec\.ts/
 
 export default defineConfig({
   testDir: 'e2e',

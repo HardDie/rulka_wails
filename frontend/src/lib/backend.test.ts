@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {
-  IMAGE_PREFIX, OVERLAY_STATUS_EVENT, STATE_EVENT, content, imageUrl, obs, onState, roulette, settings, watchState,
+  IMAGE_PREFIX, OVERLAY_STATUS_EVENT, STATE_EVENT, UPDATE_STATUS_EVENT, content, imageUrl, obs, onState, roulette,
+  settings, update, watchState,
 } from './backend'
 import {makeState} from '../../test/states'
 
@@ -191,5 +192,65 @@ describe('obs', () => {
     expect(calls).toEqual([['CopyURL']])
     ;(window as any).go.bindings.Overlay.CopyURL = fn('CopyURL', 'fail')
     expect(await obs.copyUrl()).toBe(false)
+  })
+})
+
+describe('update', () => {
+  afterEach(() => {
+    delete (window as any).runtime
+    delete (window as any).go
+  })
+
+  const avail = {state: 'available', current: '0.2.0', latest: '0.3.0', notesUrl: 'u', done: 0, total: 0, error: ''}
+
+  it('names the status event as Go does', () => {
+    expect(UPDATE_STATUS_EVENT).toBe('update:status')
+  })
+
+  it('watch: the snapshot, then events; an event beats a late snapshot; junk keeps the last', async () => {
+    let push: (s: unknown) => void = () => {}
+    let resolve: (s: unknown) => void = () => {}
+    ;(window as any).runtime = {EventsOnMultiple: (n: string, cb: any) => (expect(n).toBe(UPDATE_STATUS_EVENT), (push = cb), () => {})}
+    ;(window as any).go = {bindings: {Update: {Status: () => new Promise((r) => (resolve = r))}}}
+    const cb = vi.fn()
+    update.watch(cb)
+    push(avail)
+    resolve({...avail, state: 'idle'})
+    await new Promise((r) => setTimeout(r))
+    push({state: 'weird'})
+    expect(cb.mock.calls.map(([s]) => s.state)).toEqual(['available', 'available'])
+  })
+
+  it('watch: the snapshot when no event came first', async () => {
+    ;(window as any).runtime = {EventsOnMultiple: () => () => {}}
+    ;(window as any).go = {bindings: {Update: {Status: () => Promise.resolve(avail)}}}
+    const cb = vi.fn()
+    update.watch(cb)
+    await new Promise((r) => setTimeout(r))
+    expect(cb.mock.calls.map(([s]) => s.latest)).toEqual(['0.3.0'])
+  })
+
+  it('calls the bindings and swallows errors', async () => {
+    const calls: string[] = []
+    const fn = (name: string, ok: unknown) => () => (calls.push(name), ok === 'fail' ? Promise.reject(new Error(name)) : Promise.resolve(ok))
+    ;(window as any).go = {
+      bindings: {
+        Update: {
+          Version: fn('Version', '0.2.0'), Check: fn('Check', 'fail'), Download: fn('Download', null),
+          Cancel: fn('Cancel', null), Restart: fn('Restart', 'fail'),
+        },
+      },
+    }
+    expect(await update.version()).toBe('0.2.0')
+    await update.check()
+    await update.download()
+    await update.cancel()
+    await update.restart()
+    expect(calls).toEqual(['Version', 'Check', 'Download', 'Cancel', 'Restart'])
+  })
+
+  it('without Wails: version is empty, calls resolve', async () => {
+    expect(await update.version()).toBe('')
+    await expect(update.check()).resolves.toBeUndefined()
   })
 })

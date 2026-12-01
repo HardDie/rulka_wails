@@ -90,6 +90,14 @@ Use options 1 and 4.
 9. Quarantine.
    1. Go's HTTP client sets no `com.apple.quarantine`.
    2. The new bundle keeps its ad-hoc signature; Gatekeeper does not ask again.
+10. Update panel on Home (P8.5, UC-26).
+    1. Bottom right: `v<version>`, or `dev`; an Update button left of it.
+    2. Update opens a panel that slides up from the page bottom.
+    3. Opening checks once, while the state is idle.
+    4. Close or Escape hides it; a download keeps running.
+    5. Retry downloads again once a newer release was found, else checks.
+    6. The release page is plain text; no browser is opened.
+    7. State to view: `frontend/src/lib/update.ts`, tested by Vitest.
 
 ## Consequences
 

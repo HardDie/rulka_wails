@@ -33,8 +33,9 @@ test.describe('home page at 1920x1080', () => {
     const home = el(page, 'HomePage')
     await expect(home).toBeVisible()
     await expect(el(page, 'HomeRoulette')).toBeVisible()
-    await expect(home.locator('h2')).toHaveText(['Рулетка'])
-    await expect(home.locator('button')).toHaveText(['Крутить', 'Стоп', 'Удалить победителя', 'Перемешать'])
+    // The update panel (P8.5) stays hidden until Update is pressed.
+    await expect(home.locator('h2:visible')).toHaveText(['Рулетка'])
+    await expect(home.locator('button:visible')).toHaveText(['Крутить', 'Стоп', 'Удалить победителя', 'Перемешать', 'Обновить'])
     await expect(home.locator('img')).toHaveCount(0)
     await expect(home.locator('input')).toHaveCount(0)
     // No loading, no timer (ADR 018); no plain Save, no old window.

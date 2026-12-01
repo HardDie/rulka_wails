@@ -169,6 +169,9 @@ Use options 1, 4, 6, 10 and 12.
    9. Pure rules in `lib/home.ts`: count, enabled buttons.
    10. Shared parts for P6.4–P6.6: `UiCard`, `UiButton`, `UiField`.
    11. At 16:9 the card fits the page without scrolling.
+   12. Bottom right: the version and an Update button (P8.5).
+       1. The update panel slides up over the page bottom.
+       2. States and calls: [ADR 021](021-self-update.md) §10.
 6. Images page (P6.4).
    1. Buttons: Load folder, Load image, Clear.
    2. Then the image count.

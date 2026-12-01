@@ -297,11 +297,16 @@ func TestAppFlow(t *testing.T) {
 	}
 }
 
-// frontend/src/lib/backend.ts and model.ts repeat the Go names.
+// frontend/src/lib/backend.ts, model.ts and update.ts repeat the Go names.
 func TestFrontendNames(t *testing.T) {
 	for _, c := range []struct{ file, want string }{
 		{"backend.ts", "STATE_EVENT = '" + bindings.StateEvent + "'"},
 		{"backend.ts", "OVERLAY_STATUS_EVENT = '" + bindings.OverlayStatusEvent + "'"},
+		{"backend.ts", "UPDATE_STATUS_EVENT = '" + bindings.UpdateStatusEvent + "'"},
+		{"update.ts", "UPDATE_STATES = ['" + strings.Join([]string{
+			bindings.UpdateIdle, bindings.UpdateChecking, bindings.UpdateUpToDate, bindings.UpdateAvailable,
+			bindings.UpdateDownloading, bindings.UpdateReady, bindings.UpdateError, bindings.UpdateDev,
+		}, "', '") + "']"},
 		{"model.ts", "IMAGE_PREFIX = '" + media.Prefix + "'"},
 	} {
 		src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", c.file))

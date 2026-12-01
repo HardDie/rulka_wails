@@ -92,7 +92,8 @@ test.describe('Rulka look at 1920x1080', () => {
   test('Home: Rulka buttons inside the frame, not overlapping', async ({page}, info) => {
     await page.goto('/')
     const area = await box(page, '[data-el="PanelPage"]')
-    await checkControls(page, area, ['[data-el="HomeRoulette"] > h2', '.ui-button'])
+    // The closed update panel (P8.5) is hidden: only visible buttons count.
+    await checkControls(page, area, ['[data-el="HomeRoulette"] > h2', '.ui-button:visible', '[data-el="AppVersion"]'])
     expect(await sprite(page, '[data-el="Stop"]')).toContain('contorlWindow')
     expect(await sprite(page, '[data-el="Roll"]')).toMatch(/^url\("data:image\/png/)
     // Pixel Tahoma: the port's font and sharp sprites.

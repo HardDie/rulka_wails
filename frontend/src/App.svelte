@@ -7,11 +7,12 @@
   import LeaveDialog from './components/LeaveDialog.svelte'
   import ObsPage from './components/ObsPage.svelte'
   import Tooltip from './components/Tooltip.svelte'
-  import {content, obs, roulette, settings, watchState, type State} from './lib/backend'
+  import {content, obs, roulette, settings, update, watchState, type State} from './lib/backend'
   import {setLanguage} from './lib/i18n'
   import {Animator, type Frame} from './lib/animator'
   import {defaultAudio, Sound, spinSounds} from './lib/sound'
   import {OBS_DEFAULT, type ObsStatus} from './lib/obs'
+import {UPDATE_DEFAULT, type UpdateAction, type UpdateStatus} from './lib/update'
   import {START_PAGE, type PageId} from './lib/nav'
   import {asksOnLeave, canSave, draftOf, formOf, isDirty, validate, type Draft, type Form} from './lib/form'
 
@@ -78,6 +79,15 @@
   let obsStatus = $state.raw<ObsStatus>(OBS_DEFAULT)
   $effect(() => obs.watch((s) => (obsStatus = s)))
 
+  // Self-update (Home, P8.5): Go keeps the status.
+  let updateStatus = $state.raw<UpdateStatus>(UPDATE_DEFAULT)
+  let appVersion = $state('')
+  $effect(() => update.watch((s) => (updateStatus = s)))
+  $effect(() => {
+    update.version().then((v) => (appVersion = v))
+  })
+  const updateAction = (a: UpdateAction) => update[a]()
+
   // Stop button: Rulka's ClickSound plays on every click.
   function stop() {
     sound?.stopClick()
@@ -117,6 +127,9 @@
           onStop={stop}
           onDeleteWinner={roulette.deleteWinner}
           onShuffle={roulette.regenerate}
+          version={appVersion}
+          update={updateStatus}
+          onUpdate={updateAction}
         />
       {:else if p === 'images'}
         <ImagesPage

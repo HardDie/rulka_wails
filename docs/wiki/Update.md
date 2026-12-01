@@ -1,6 +1,6 @@
 # Update
 
-How the app replaces itself with a newer GitHub release (P8.4). Decision record: ADR 021 (`docs/architecture/021-self-update.md`). The update panel that drives it is P8.5.
+How the app replaces itself with a newer GitHub release (P8.4). Decision record: ADR 021 (`docs/architecture/021-self-update.md`). The update panel that drives it is P8.5 (see Panel below, UC-26).
 
 ## Files
 
@@ -17,6 +17,10 @@ How the app replaces itself with a newer GitHub release (P8.4). Decision record:
 | `bindings/update.go` | Wails binding `Update`, states, `update:status` |
 | `app.go` | Wires the updater; relaunch in `shutdown`; cleanup in `startup` |
 | `frontend/e2e/wails-mock.ts` | Mocked `Update` for Vite and Playwright (`wailsUpdate` fixture option) |
+| `frontend/src/lib/update.ts` | Status type, `asUpdate`, version label, percent and MB, `updateView` (state to message and buttons) |
+| `frontend/src/lib/backend.ts` | `UPDATE_STATUS_EVENT`, `update.version/watch/check/download/cancel/restart` |
+| `frontend/src/components/UpdatePanel.svelte` | The panel: message, progress bar, buttons, Close |
+| `frontend/src/components/HomePage.svelte` | Version and Update button bottom right; opens and closes the panel |
 
 ## Flow
 
@@ -57,6 +61,26 @@ Names must match exactly, so the v0.1.0 `rulka_wails-*` assets are never picked.
 | `error` | `error` holds the text; `Download` may be retried if the check found an update | `Check`, `Download` |
 
 `Download` and `Restart` in the wrong state reject with `update: not now`. `Check` during a download or with a download ready returns the state unchanged.
+
+## Panel (P8.5)
+
+Home shows `v<version>` (or `dev`) in its bottom-right corner with an Update button to its left. Update opens a panel that slides up from the page bottom inside the blue frame (200 ms `transform`; none with `prefers-reduced-motion`). `App.svelte` keeps the status from `update.watch` and the version from `update.version()`; the panel only renders it.
+
+| State | Message (`PORT_UPDATE_*`) | Shown | Buttons |
+|-------|---------------------------|-------|---------|
+| `idle` | `IDLE` | — | Check |
+| `checking` | `CHECKING` | — | — |
+| `upToDate` | `UP_TO_DATE` | current version | Check |
+| `available` | `AVAILABLE` | latest version, release page as text | Download |
+| `downloading` | `DOWNLOADING` | progress bar, `NN%`, `done / total MB` (total unknown: dim full bar, MB only) | Cancel |
+| `ready` | `READY` | full bar | Restart |
+| `error` | `ERROR` | Go's error text | Retry: `Download` if `latest` is newer than `current`, else `Check` |
+| `dev` | `DEV` | — | — |
+
+* Every state also has Close; Escape closes too. Closing never cancels; reopening shows the current state.
+* Opening checks only from `idle`, so GitHub is asked once per start unless the user presses Check or Retry.
+* The release page is plain text: the project opens no system browser.
+* Tests: `lib/update.test.ts`, `components/UpdatePanel.test.ts`, `HomePage.test.ts`; Playwright `e2e/update.spec.ts` (chromium and webkit; `UPDATE_SHOTS=<dir>` saves screenshots).
 
 ## Safety
 

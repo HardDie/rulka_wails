@@ -3,9 +3,11 @@ import {EventsOn} from '../../wailsjs/runtime/runtime'
 import * as Roulette from '../../wailsjs/go/bindings/Roulette'
 import * as Settings from '../../wailsjs/go/bindings/Settings'
 import * as Overlay from '../../wailsjs/go/bindings/Overlay'
+import * as Update from '../../wailsjs/go/bindings/Update'
 import {isLanguage} from './i18n'
 import {newer, type State} from './model'
 import {OBS_DEFAULT, asStatus, type ObsStatus} from './obs'
+import {UPDATE_DEFAULT, asUpdate, type UpdateStatus} from './update'
 import type {Form} from './form'
 
 export type {State} from './model'
@@ -106,4 +108,35 @@ export const obs = {
     Promise.resolve()
       .then(() => Overlay.CopyURL())
       .then(() => true, () => false),
+}
+
+// Wails event with every updater status (bindings.UpdateStatusEvent).
+export const UPDATE_STATUS_EVENT = 'update:status'
+
+// Self-update (bindings.Update, ADR 021). Go owns the state; the results
+// arrive as UPDATE_STATUS_EVENT, so the calls drop theirs.
+export const update = {
+  // main.AppVersion: "X.Y.Z" or "dev"; '' when the call fails.
+  version: (): Promise<string> =>
+    Promise.resolve()
+      .then(() => Update.Version())
+      .then((v) => (typeof v === 'string' ? v : ''), () => ''),
+  // Calls `cb` with the current status and every change.
+  // Returns the unsubscribe function.
+  watch(cb: (st: UpdateStatus) => void): () => void {
+    let cur = UPDATE_DEFAULT
+    let pushed = false
+    const off = EventsOn(UPDATE_STATUS_EVENT, (x: unknown) => {
+      pushed = true
+      cb((cur = asUpdate(x, cur)))
+    })
+    Promise.resolve()
+      .then(() => Update.Status())
+      .then((x) => !pushed && cb((cur = asUpdate(x, cur))), () => {})
+    return off
+  },
+  check: () => drop(Promise.resolve().then(() => Update.Check())),
+  download: () => drop(Promise.resolve().then(() => Update.Download())),
+  cancel: () => drop(Promise.resolve().then(() => Update.Cancel())),
+  restart: () => drop(Promise.resolve().then(() => Update.Restart())),
 }
