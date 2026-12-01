@@ -72,6 +72,15 @@ Use options 1 and 4.
    4. The OBS page `/` and a `state` event on `/events` must answer.
    5. The app must still run 3 s later; then it is killed.
    6. Linux runs it under `xvfb-run`.
+7. Linux minimum (P8.1, owner decision 2026-12-01).
+   1. No static build: GTK and WebKitGTK cannot be linked statically.
+   2. Minimum: glibc 2.34, GTK 3, WebKitGTK 4.1, libsoup 3.
+   3. So Debian 12+, Ubuntu 22.04+, Fedora 36+; the README says so.
+   4. `scripts/release/glibc-max.sh <binary> 2.34` runs after the Linux build.
+   5. It fails on any `GLIBC_` symbol above 2.34.
+   6. Job `linux-compat` smoke tests the package in `debian:12` and `ubuntu:22.04`.
+   7. Those containers get runtime packages only.
+   8. The publish job needs `linux-compat`.
 
 ## Consequences
 
@@ -80,6 +89,7 @@ Use options 1 and 4.
 1. A tag is the whole release step.
 2. The smoke test proves the window starts and the OBS page is served.
 3. Packaging can be checked locally on a Mac.
+4. A tag cannot publish a Linux package that fails on Debian 12 or Ubuntu 22.04.
 
 ### Negative and risks
 

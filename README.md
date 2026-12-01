@@ -36,7 +36,9 @@ The builds are not signed, so the OS warns on the first start.
 
 **Linux**
 
-1. Needs GTK 3 and WebKitGTK 4.1: on Debian 13 / Ubuntu 24.04 and newer, `sudo apt install libwebkit2gtk-4.1-0`.
+1. Needs glibc 2.34+, GTK 3, WebKitGTK 4.1 and libsoup 3: Debian 12+, Ubuntu 22.04+, Fedora 36+.
+   * Debian/Ubuntu: `sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0`.
+   * Fedora: `sudo dnf install webkit2gtk4.1`.
 2. Unpack: `tar xzf rulka_wails-<version>-linux-amd64.tar.gz`.
 3. If needed, `chmod +x rulka_wails`, then run `./rulka_wails`.
 

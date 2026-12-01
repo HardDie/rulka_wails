@@ -3,6 +3,7 @@ name: Release
 # P5.4, ADR 019.
 # Tag vX.Y.Z: build, smoke test, publish a GitHub Release.
 # Branch release-test/**: the same build and smoke test, artifacts only.
+# P8.1: the Linux package is also smoke tested on Debian 12 and Ubuntu 22.04.
 on:
   push:
     tags: ['v*']
@@ -84,15 +85,62 @@ jobs:
             darwin)  scripts/release/smoke.sh build/bin/rulka_wails.app "$VERSION" ;;
           esac
 
+      - name: glibc check
+        if: runner.os == 'Linux'
+        # Debian 12 has glibc 2.36, Ubuntu 22.04 has 2.35: allow up to 2.34.
+        run: scripts/release/glibc-max.sh build/bin/rulka_wails 2.34
+
       - uses: actions/upload-artifact@v5
         with:
           name: package-${{ matrix.target }}
           path: dist/
           if-no-files-found: error
 
+  # P8.1: the Linux package on the oldest distros the README names,
+  # with runtime packages only (no -dev, no Go, no Node).
+  linux-compat:
+    name: linux on ${{ matrix.image }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:12', 'ubuntu:22.04']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Runtime packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        # xvfb, xauth: a display; curl: the smoke probes.
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            libgtk-3-0 libwebkit2gtk-4.1-0 \
+            xvfb xauth curl ca-certificates procps
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: package-linux
+          path: dist
+
+      - name: Smoke test
+        run: |
+          pkg=$(ls dist/rulka_wails-*-linux-amd64.tar.gz)
+          name=$(basename "$pkg" .tar.gz)
+          version=${name#rulka_wails-}
+          version=${version%-linux-amd64}
+          mkdir -p pkg
+          tar -C pkg -xzf "$pkg"
+          xvfb-run -a scripts/release/smoke.sh "pkg/$name/rulka_wails" "$version"
+
   release:
     name: publish
-    needs: build
+    needs: [build, linux-compat]
     runs-on: ubuntu-latest
     permissions:
       contents: write

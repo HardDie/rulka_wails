@@ -9,6 +9,7 @@ How release packages are built and published (P5.4). Decision record: ADR 019 (`
 | `.github/workflows/release.yml` | Workflow: build and smoke test on three OSes, then checksums and the GitHub Release |
 | `scripts/release/build.sh` | `build.sh <linux\|windows\|darwin> <X.Y.Z> [outdir]`: stamps the version, runs `wails build`, packages |
 | `scripts/release/smoke.sh` | `smoke.sh <binary or .app> <X.Y.Z>`: starts the built app and probes the OBS page |
+| `scripts/release/glibc-max.sh` | `glibc-max.sh <binary> <X.Y>`: fails if the binary needs a `GLIBC_` version above `X.Y` (`objdump -T`) |
 | `scripts/release/checksums.sh` | `checksums.sh [dir]`: writes `SHA256SUMS` for the `.zip` and `.tar.gz` files |
 | `main.go` | `AppVersion` (default `dev`), `--version` |
 | `wails.json` | `info`: product name, copyright, `productVersion` (`0.0.0` in the repo) |
@@ -26,10 +27,11 @@ Tags must be `vX.Y.Z`. Anything else (`v0.1`, `v0.1.0-rc1`) fails in `build.sh`,
 
 | Job | Runs on | Steps |
 |-----|---------|-------|
-| `build` (matrix `linux`, `windows`, `darwin`) | `ubuntu-latest`, `windows-latest`, `macos-latest` | Go from `go.mod`, Node 24, Wails CLI v2.17.1, Linux GTK/WebKitGTK 4.1 and `xvfb`, `make frontend-deps`, version, `build.sh`, `smoke.sh`, upload `dist/` |
+| `build` (matrix `linux`, `windows`, `darwin`) | `ubuntu-latest`, `windows-latest`, `macos-latest` | Go from `go.mod`, Node 24, Wails CLI v2.17.1, Linux GTK/WebKitGTK 4.1 and `xvfb`, `make frontend-deps`, version, `build.sh`, `smoke.sh`, Linux `glibc-max.sh … 2.34`, upload `dist/` |
+| `linux-compat` (matrix `debian:12`, `ubuntu:22.04`) | `ubuntu-latest`, in that container | Runtime packages only (`libgtk-3-0 libwebkit2gtk-4.1-0 xvfb xauth curl ca-certificates procps`), download `package-linux`, unpack, `xvfb-run -a smoke.sh` on the packaged binary |
 | `release` | `ubuntu-latest` | Download the three packages, `checksums.sh`, check there are three, upload them all; on a tag, `gh release create --verify-tag --generate-notes` |
 
-Only `release` has `contents: write`. The Release uses the built-in `GITHUB_TOKEN`; no secrets are needed.
+`release` needs `build` and `linux-compat`, so a tag cannot publish a Linux package that fails on Debian 12 or Ubuntu 22.04. Only `release` has `contents: write`. The Release uses the built-in `GITHUB_TOKEN`; no secrets are needed.
 
 ## Packages
 
@@ -41,7 +43,7 @@ Only `release` has `contents: write`. The Release uses the built-in `GITHUB_TOKE
 | `SHA256SUMS` | `sha256sum` lines for the three packages |
 
 * Windows: a portable `.exe`, no installer. It needs the WebView2 runtime (part of Windows 10/11).
-* Linux: built on Ubuntu 24.04 with `-tags webkit2_41`; it needs GTK 3 and WebKitGTK 4.1 at run time (`libwebkit2gtk-4.1-0` on Debian/Ubuntu).
+* Linux: built on Ubuntu 24.04 with `-tags webkit2_41`; it needs glibc 2.34+, GTK 3, WebKitGTK 4.1 and libsoup 3 at run time (`libgtk-3-0 libwebkit2gtk-4.1-0` on Debian/Ubuntu, `webkit2gtk4.1` on Fedora). See "Linux minimum" below.
 * macOS: `wails build -platform darwin/universal` (amd64 + arm64), ad-hoc signed by `codesign --sign -`, zipped by `ditto` without extended attributes.
 * The icon comes from `build/appicon.png` and `build/windows/icon.ico` (Rulka's own, P7.4).
 
@@ -64,6 +66,17 @@ Only `release` has `contents: write`. The Release uses the built-in `GITHUB_TOKE
 6. The app must still run 3 s later. Then it is killed.
 
 An early exit or a missing answer fails the job and prints the app's log. Linux runs the script under `xvfb-run -a`.
+
+## Linux minimum
+
+GTK and WebKitGTK cannot be linked statically, so the Linux binary is dynamic (P8.1, ADR 019). The v0.1.0 binary needs at most `GLIBC_2.34` and links libgtk-3, libgdk-3, libgdk_pixbuf-2.0, libgio/glib/gobject-2.0, libwebkit2gtk-4.1, libjavascriptcoregtk-4.1 and libsoup-3.0. That gives Debian 12 (glibc 2.36), Ubuntu 22.04 (glibc 2.35) and Fedora 36 or newer.
+
+Building on Ubuntu 24.04 (glibc 2.39) keeps working only while the Go and cgo code use no newer glibc symbol. Two checks guard this:
+
+1. `glibc-max.sh build/bin/rulka_wails 2.34` in the Linux build job lists the offending symbols if the limit is crossed.
+2. `linux-compat` runs the real package on `debian:12` and `ubuntu:22.04` with only the runtime libraries installed, which also catches a missing or renamed shared library.
+
+Check a binary by hand (macOS `objdump` reads ELF too): `scripts/release/glibc-max.sh rulka_wails 2.34`.
 
 ## Local check
 
