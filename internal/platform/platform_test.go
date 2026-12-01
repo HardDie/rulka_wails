@@ -23,7 +23,8 @@ func TestExecutable(t *testing.T) {
 
 func TestCommand(t *testing.T) {
 	c := command("darwin", "/Applications/Rulka.app", []string{"-x", "y"})
-	if filepath.Base(c.Path) != "open" || !slices.Equal(c.Args[1:], []string{"-n", "/Applications/Rulka.app", "--args", "-x", "y"}) {
+	// Args, not Path: Path is resolved via PATH and may be "open.exe" on a Windows runner.
+	if !slices.Equal(c.Args, []string{"open", "-n", "/Applications/Rulka.app", "--args", "-x", "y"}) {
 		t.Errorf("bundle: %v", c.Args)
 	}
 	for _, goos := range []string{"darwin", "linux", "windows"} {
