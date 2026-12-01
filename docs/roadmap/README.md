@@ -12,6 +12,7 @@
 | P5 | Polish and release | [phase-5-release.md](phase-5-release.md) | Done |
 | P6 | Simple settings | [phase-6-simple-settings.md](phase-6-simple-settings.md) | Done |
 | P7 | Review fixes | [phase-7-review-fixes.md](phase-7-review-fixes.md) | Done |
+| P8 | Name, look and updates | [phase-8-rulka-update.md](phase-8-rulka-update.md) | In progress |
 
 ## 2. Order
 
@@ -22,6 +23,7 @@
 5. P5 runs last.
 6. P6 needs P4; it runs before P5.
 7. P7 needs P6; it runs before P5.
+8. P8 needs P5 (release builds).
 
 ## 3. Sub-step format
 
