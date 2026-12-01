@@ -153,3 +153,12 @@ Their digits are drawn with Pillow's built-in default font,
 Aileron Regular (https://dotcolon.net/fonts/aileron).
 Aileron is released as CC0 1.0 ("No Rights Reserved",
 https://creativecommons.org/publicdomain/zero/1.0/).
+
+
+9. README screenshot
+====================
+
+docs/screenshots/home.png is a screenshot of this port, made by the
+env-gated test in frontend/e2e/home.spec.ts (HOME_SHOT), scaled to 960 px.
+It shows Rulka's sprites and icons (section 4) and numbered test
+images drawn as SVG by frontend/test/states.ts (refImageSvg).

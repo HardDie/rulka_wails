@@ -1,5 +1,5 @@
 import {expect, test} from './fixtures'
-import {spinState} from '../test/states'
+import {refState, spinState} from '../test/states'
 import type {Plan} from '../src/lib/spin'
 import type {Page} from '@playwright/test'
 
@@ -111,7 +111,8 @@ test.describe('home delete winner', () => {
 
 test.describe('home screenshot', () => {
   test.skip(!SHOT, 'set HOME_SHOT to a PNG path')
-  test.use({viewport: {width: 1920, height: 1080}})
+  // The ten reference images in the cells: the README screenshot.
+  test.use({viewport: {width: 1920, height: 1080}, wailsState: refState(0)})
 
   test('Home at 1920x1080', async ({page}) => {
     await page.goto('/')
