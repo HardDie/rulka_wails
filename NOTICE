@@ -151,3 +151,5 @@ for this project by scripts/re/ref-images.py (Pillow 11.3.0).
 They are the pictures shown in the Rulka screenshots of section 6.
 Their digits are drawn with Pillow's built-in default font,
 Aileron Regular (https://dotcolon.net/fonts/aileron).
+Aileron is released as CC0 1.0 ("No Rights Reserved",
+https://creativecommons.org/publicdomain/zero/1.0/).
