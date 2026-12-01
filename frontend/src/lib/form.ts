@@ -206,7 +206,7 @@ export function volumeField(id: string): NumField {
   }
 }
 
-// The OBS port (P6.6 shows it; Save validates it now).
+// The OBS port: a field of the OBS page (ADR 017 §11).
 export const PORT: NumField = {
   id: 'port',
   limit: 'port',

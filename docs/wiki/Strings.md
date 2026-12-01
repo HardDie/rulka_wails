@@ -19,7 +19,7 @@ Key names are Rulka's, unchanged. A Vitest test checks both files have the same 
 
 ## Port-only strings
 
-The port's own text (the plain panel of ADR 017: nav, Home, Images, Settings `PORT_SET_*`, Save bar, leave dialog, OBS window) has no Rulka text. Its strings live in `frontend/src/i18n/port.json`, one object per language:
+The port's own text (the plain panel of ADR 017: nav, Home, Images, Settings `PORT_SET_*`, Save bar, leave dialog, OBS page `PORT_OBS_*`) has no Rulka text. Its strings live in `frontend/src/i18n/port.json`, one object per language:
 
 ```json
 {"en": {"PORT_OBS_PORT": "Port", ...}, "ru": {"PORT_OBS_PORT": "Порт", ...}}

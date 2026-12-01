@@ -57,7 +57,7 @@ describe('App', () => {
   }
   const baseForm = () => ({config: refState().config, language: 'ru', overlay: {enabled: true, port: 4800}})
 
-  it('shows the overlay status from Go and the draft toggle on the OBS page', async () => {
+  it('shows the overlay status from Go and the draft Enabled on the OBS page', async () => {
     mockWails(null)
     const w = window as any
     mockSettings(baseForm())
@@ -68,17 +68,19 @@ describe('App', () => {
     const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)!
     // Only the open page is mounted: Home first.
     expect(el('HomePage')).not.toBeNull()
-    expect(el('ObsWindow')).toBeNull()
+    expect(el('ObsPage')).toBeNull()
     el('NavObs').click()
     await vi.waitFor(() => expect(el('ObsUrl').textContent).toBe('http://127.0.0.1:4800/'))
     expect(el('HomePage')).toBeNull()
     expect(el('ObsStatus').dataset.state).toBe('running')
     await vi.waitFor(() => expect(el('ObsPreviewFrame').getAttribute('src')).toBe('http://127.0.0.1:4800/?sound=0'))
-    await vi.waitFor(() => expect(el('ObsToggle').getAttribute('aria-pressed')).toBe('true'))
+    const enabled = () => el('ObsEnabled').querySelector('input')!
+    await vi.waitFor(() => expect(enabled().checked).toBe(true))
     expect(el('SaveBar')).not.toBeNull()
-    // The toggle edits the draft only; Save sends it.
-    el('ObsToggle').click()
-    await vi.waitFor(() => expect(el('ObsToggle').getAttribute('aria-pressed')).toBe('false'))
+    // The checkbox edits the draft only; Save sends it.
+    enabled().click()
+    await vi.waitFor(() => expect(enabled().checked).toBe(false))
+    expect(el('ObsStatus').dataset.state).toBe('running')
     expect(el('SaveBar').dataset.dirty).toBe('')
     el('SaveChanges').click()
     await vi.waitFor(() => expect(w.go.bindings.Settings.Save).toHaveBeenCalledTimes(1))
@@ -86,24 +88,24 @@ describe('App', () => {
     await vi.waitFor(() => expect(el('SaveBar').dataset.dirty).toBeUndefined())
   })
 
-  it('Home and Images are new pages; Settings is the form; OBS hosts the old window; the Save bar on both', async () => {
+  it('every page is a new page; the Save bar on Settings and OBS', async () => {
     mockWails(null)
     mockSettings(baseForm())
     const {container} = render(App)
     const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)
-    const pages: [string, string, number, boolean][] = [
-      ['NavHome', 'HomePage', 0, false],
-      ['NavImages', 'ImagesPage', 0, false],
-      ['NavSettings', 'SetSpin', 0, true],
-      ['NavObs', 'ObsWindow', 1, true],
+    const pages: [string, string, boolean][] = [
+      ['NavHome', 'HomePage', false],
+      ['NavImages', 'ImagesPage', false],
+      ['NavSettings', 'SetSpin', true],
+      ['NavObs', 'ObsSettings', true],
     ]
-    for (const [nav, win, legacy, bar] of pages) {
+    for (const [nav, win, bar] of pages) {
       el(nav)!.click()
       await vi.waitFor(() => expect(el(win), win).not.toBeNull())
-      expect(container.querySelectorAll('[data-el="Windows"]'), nav).toHaveLength(legacy)
+      expect(container.querySelectorAll('[data-el="Windows"]'), nav).toHaveLength(0)
       expect(el('SaveBar') !== null, nav).toBe(bar)
     }
-    for (const gone of ['CustomizationWindowPrefab', 'MainSettings', 'PlainSave']) expect(el(gone), gone).toBeNull()
+    for (const gone of ['CustomizationWindowPrefab', 'MainSettings', 'PlainSave', 'ObsWindow']) expect(el(gone), gone).toBeNull()
   })
 
   it('saves the draft; the language follows the saved form', async () => {
@@ -159,7 +161,7 @@ describe('App', () => {
     await edit()
     // Settings and OBS share the draft: no dialog between them.
     el('NavObs')!.click()
-    await vi.waitFor(() => expect(el('ObsWindow')).not.toBeNull())
+    await vi.waitFor(() => expect(el('ObsPage')).not.toBeNull())
     expect(el('LeaveDialog')).toBeNull()
     el('NavSettings')!.click()
     await vi.waitFor(() => expect(el('SetLanguage')).not.toBeNull())

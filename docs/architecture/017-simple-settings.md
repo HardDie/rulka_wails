@@ -365,6 +365,29 @@ Use options 1, 4, 6, 10 and 12.
        2. Only while running and the OBS page is open.
        3. Else a placeholder text.
     4. Host stays file-only (ADR 015 §7).
+    5. Built in P6.6 as `ObsPage.svelte`, `data-el="ObsPage"`.
+       1. Cards: `ObsSettings`, `ObsStatusCard`, `ObsPreviewCard`.
+       2. Fields: checkbox `ObsEnabled`, number `port` in row `portField`.
+       3. Status: `ObsStatus` (`data-state`), `ObsUrl`, `ObsError`.
+       4. Copy: button `ObsCopy`, note `ObsCopied`.
+       5. Preview: `ObsPreview`, `ObsPreviewFrame`, placeholder `ObsPreviewOff`.
+       6. Strings: `PORT_OBS_*` in `port.json`.
+    6. Port label sits left of the field, on one row.
+    7. One card hint replaces the port hint.
+       1. "Applies after saving. A new port changes the URL in OBS."
+    8. Dot and state name share a row with the URL.
+       1. The error text goes below that row.
+    9. Two short hints under Copy (UC-20).
+       1. Source size 1386 × 1040, or `?scale=0.5`.
+       2. Sounds twice: `?sound=0`.
+    10. Dot colors are tokens.
+        1. Stopped `--ui-muted`, running `--ui-accent`, error `--ui-danger`.
+    11. Placeholder: dashed `--ui-line` frame, muted text; no sprite.
+    12. At 16:9 the three cards fit above the Save bar, RU and EN.
+    13. The iframe exists only while the page is open.
+        1. `previewUrl(status)` lost its `open` flag.
+    14. Port range: only `LIMITS.port` in `lib/form.ts`.
+        1. `TestFrontendOverlayLimits` checks only the status defaults in `obs.ts`.
 12. Removed features and their config fields.
     1. Keys stay in `config.json` (ADR 003); values are forced in `Clamp()`.
     2. Load, apply and save all pass `Clamp()`, so all three get them.
@@ -429,6 +452,15 @@ Use options 1, 4, 6, 10 and 12.
            4. `LegacyWindow` lost `flow` and `height`; only OBS uses it.
            5. The `ref-settings-customization.png` check went with the window.
            6. Their sprites and icons stay until P6.7.
+       19. P6.6 removed `ObsWindow`, `PortField`, `LegacyWindow`.
+           1. Also `GridButton` and `lib/contentList.ts`: only `ObsWindow` used them.
+           2. Also `CONTROL_WINDOW` (sprites.ts) and the fixed colors of `theme.ts`.
+           3. Also the `--legacy-*` tokens; nothing uses Rulka's `Windows` rect.
+           4. `lib/obs.ts` lost buttons, port parsing, dot colors and `PREVIEW`.
+           5. `PORT_TOOLTIP_OBS_*` went; the panel has no tooltips.
+           6. `Tooltip` stays for the image cells' names.
+           7. The ALT tooltip e2e test moved to an image cell.
+           8. Their sprites and icons stay until P6.7.
     2. P6.7 sweeps the rest.
        1. `CustomizationWindow.svelte`, `lib/customization.ts` (gone early, in P6.5).
        2. `GridButton`, `TintedImage`, `Tooltip`, `lib/tooltip.ts` if unused.

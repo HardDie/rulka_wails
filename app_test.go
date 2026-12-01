@@ -365,7 +365,8 @@ func TestFrontendLimits(t *testing.T) {
 	}
 }
 
-// frontend/src/lib/obs.ts repeats the port range and default of internal/overlay.
+// frontend/src/lib/obs.ts repeats the default status of internal/overlay.
+// The port range is in form.ts (TestFrontendLimits).
 func TestFrontendOverlayLimits(t *testing.T) {
 	src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", "obs.ts"))
 	if err != nil {
@@ -373,8 +374,6 @@ func TestFrontendOverlayLimits(t *testing.T) {
 	}
 	d := overlay.Default()
 	for _, want := range []string{
-		fmt.Sprintf("port: [%d, %d],", overlay.PortMin, overlay.PortMax),
-		fmt.Sprintf("PORT_CHARS = %d", len(fmt.Sprint(overlay.PortMax))),
 		fmt.Sprintf("port: %d,", d.Port),
 		fmt.Sprintf("host: '%s',", d.Host),
 		fmt.Sprintf("url: '%s',", overlay.PageURL(d.Host, d.Port)),

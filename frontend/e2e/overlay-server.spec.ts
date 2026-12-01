@@ -172,12 +172,15 @@ test.describe('in-app preview of the Go server page', () => {
       'src',
       `http://127.0.0.1:${OVERLAY_PORT}/?sound=0`,
     )
-    // Windows starts at 1435,85 (LegacyWindow; screen.spec.ts); the preview 272 px lower.
+    // The pane spans the Preview card (OBS page, ADR 017 §11.3) inside the panel.
+    await page.locator('[data-el="ObsPreview"]').scrollIntoViewIfNeeded()
     const pane = await box(page, 'ObsPreview')
-    expect([pane.x, pane.y, pane.width].map(Math.round)).toEqual([1435, 85 + 272, 404])
+    const card = await box(page, 'ObsPreviewCard')
+    expect(pane.x).toBeGreaterThan(1420)
+    expect(Math.abs(card.width - 2 * 17 - pane.width)).toBeLessThanOrEqual(1)
     // The page's boxes at the preview scale: the same ratios as the OBS page
     // at 1386 x 1040 (the tests above), the whole window inside the pane.
-    const s = 404 / 1386
+    const s = pane.width / 1386
     await expectBoxes(frame, pane.x, pane.y, s)
     expect(Math.abs(pane.height - 1040 * s)).toBeLessThanOrEqual(1)
     // The preview is view only and plays nothing.

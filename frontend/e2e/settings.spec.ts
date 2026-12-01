@@ -207,7 +207,7 @@ test.describe('leaving with unsaved edits', () => {
     await el(page, 'NavSettings').click()
     await edit(page)
     await el(page, 'NavObs').click()
-    await expect(el(page, 'ObsWindow')).toBeVisible()
+    await expect(el(page, 'ObsPage')).toBeVisible()
     await expect(el(page, 'LeaveDialog')).toHaveCount(0)
     // One draft: the OBS page's bar has the same edit.
     await expect(el(page, 'SaveNote')).toHaveText('Есть несохранённые изменения')

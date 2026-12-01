@@ -1,14 +1,11 @@
 <!--
-  Tab 2: the in-app preview of the OBS page (P4.6, ADR 016).
-  An iframe of the page URL with `?sound=0`; the page fits its work window
-  into the box as into an OBS source. No URL: a placeholder in Rulka's
-  viewer style. Rules: lib/obs.ts (PREVIEW, previewUrl).
+  The in-app preview of the OBS page (P4.6, ADR 017 §11.3).
+  An iframe of the page URL with `?sound=0` at the card's width and the
+  work window's aspect; the page fits its window into it as into an OBS
+  source. No URL: a placeholder text. Rules: lib/obs.ts (PREVIEW_ASPECT, previewUrl).
 -->
 <script lang="ts">
-  import Sliced from './Sliced.svelte'
-  import {DOT_COLORS, PREVIEW} from '../lib/obs'
-  import {COMMON_BORDER} from '../lib/sprites'
-  import {VIEWER_FILL} from '../lib/theme'
+  import {PREVIEW_ASPECT} from '../lib/obs'
   import {t} from '../lib/i18n'
 
   interface Props {
@@ -19,30 +16,22 @@
   let {url = null}: Props = $props()
 </script>
 
-<div
-  class="preview"
-  data-el="ObsPreview"
-  style:top="{PREVIEW.top}px"
-  style:width="{PREVIEW.width}px"
-  style:height="{PREVIEW.height}px"
->
+<div class="preview" data-el="ObsPreview" style:aspect-ratio={PREVIEW_ASPECT}>
   {#if url}
     <!-- View only: the page takes no clicks, keys or wheel. -->
     <iframe data-el="ObsPreviewFrame" src={url} title={$t('PORT_OBS_PREVIEW')} tabindex="-1" scrolling="no"></iframe>
   {:else}
-    <div class="fill" style:background={VIEWER_FILL}></div>
-    <Sliced sprite={COMMON_BORDER} tint={DOT_COLORS.stopped} el="ObsPreviewBorder" />
-    <div class="text" data-el="ObsPreviewOff" data-i18n="PORT_OBS_PREVIEW_OFF" style:color={DOT_COLORS.stopped}>
-      {$t('PORT_OBS_PREVIEW_OFF')}
-    </div>
+    <div class="off" data-el="ObsPreviewOff" data-i18n="PORT_OBS_PREVIEW_OFF">{$t('PORT_OBS_PREVIEW_OFF')}</div>
   {/if}
 </div>
 
 <style>
   .preview {
-    position: absolute;
-    left: 0;
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
     overflow: hidden;
+    background: var(--ui-bg);
   }
 
   iframe {
@@ -54,20 +43,18 @@
     pointer-events: none;
   }
 
-  .fill {
+  .off {
     position: absolute;
     inset: 0;
-  }
-
-  .text {
-    position: absolute;
-    inset: 0;
-    padding: 0 32px;
     display: flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    font-size: var(--font-size-label);
+    padding: 0 32px;
+    border: 1px dashed var(--ui-line);
+    border-radius: var(--ui-radius);
+    color: var(--ui-muted);
+    font-size: var(--ui-font-small);
     line-height: 1.2;
+    text-align: center;
   }
 </style>

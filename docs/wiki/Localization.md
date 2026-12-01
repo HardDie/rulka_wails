@@ -59,4 +59,4 @@ The port: `data-tooltip` / `data-tooltip-text` on any element; `Tooltip.svelte` 
 
 * Vitest: `lib/i18n.test.ts` (fallback to the key, switch changes strings), `lib/tooltip.test.ts`, `components/Tooltip.test.ts`, `components/strings.test.ts`, `lib/backend.test.ts`.
 * Go: `internal/global`, `bindings/settings_test.go`, `app_test.go`.
-* Playwright: `e2e/i18n.spec.ts` — switch on Save, persistence after reload (mock keeps the language in `localStorage`), untranslated names, ALT + hover on the OBS toggle and on an image cell.
+* Playwright: `e2e/i18n.spec.ts` — switch on Save, persistence after reload (mock keeps the language in `localStorage`), untranslated names, ALT + hover on an image cell (since P6.6 the panel has no tooltips).

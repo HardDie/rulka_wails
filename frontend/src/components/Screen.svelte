@@ -159,7 +159,7 @@
     outline-offset: -2px;
   }
 
-  /* Not positioned: P6.2's legacy windows place themselves in the panel. */
+  /* The open page scrolls; the Save bar sticks to its bottom. */
   .page {
     flex: 1;
     min-height: 0;

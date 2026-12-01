@@ -1,6 +1,6 @@
 # Screen frame
 
-The module screen in Svelte: Rulka's work window and the port's plain panel with text navigation and the Home page. Decision records: ADR 008 (`docs/architecture/008-canvas-scaling.md`, scaling) and ADR 017 (`docs/architecture/017-simple-settings.md`, panel). The work window came in P3.1; the panel shell in P6.2; the Home page in P6.3; the Settings page in P6.5.
+The module screen in Svelte: Rulka's work window and the port's plain panel with text navigation and the Home page. Decision records: ADR 008 (`docs/architecture/008-canvas-scaling.md`, scaling) and ADR 017 (`docs/architecture/017-simple-settings.md`, panel). The work window came in P3.1; the panel shell in P6.2; the Home page in P6.3; the Settings page in P6.5; the OBS page in P6.6.
 
 ## Files
 
@@ -10,7 +10,7 @@ The module screen in Svelte: Rulka's work window and the port's plain panel with
 | `frontend/src/lib/scaler.ts` | Unity Canvas Scaler rule: window size → scale and canvas size |
 | `frontend/src/lib/sprites.ts` | 9-slice sprites and their borders (Unity l b r t → CSS t r b l) |
 | `frontend/src/lib/tint.ts` | `Image.color` multiply: baked once into a canvas image (`tinted`), `feColorMatrix` filter until then |
-| `frontend/src/lib/theme.ts` | Default theme tints and the fixed colors of the old windows |
+| `frontend/src/lib/theme.ts` | Default theme tints of the work window |
 | `frontend/src/lib/nav.ts` | The four panel pages, their i18n labels and `data-el`, the start page and the click rule |
 | `frontend/src/components/Sliced.svelte` | A sliced Unity Image filling its parent |
 | `frontend/src/components/Screen.svelte` | Canvas, work window, panel box, nav row and the open page; mounted by `App.svelte` |
@@ -20,10 +20,10 @@ The module screen in Svelte: Rulka's work window and the port's plain panel with
 | `frontend/src/lib/home.ts` | Home rules: image count, last folder, which buttons are enabled |
 | `frontend/src/components/UiCard.svelte`, `UiButton.svelte`, `UiField.svelte` | Plain style parts: card with title, text button, field with label and hint; for every new page |
 | `frontend/src/components/TimerInput.svelte` | Four timer fields (d, h, m, s) in the plain style; logic in `lib/timer.ts` |
-| `frontend/src/components/LegacyWindow.svelte` | Stop-gap: hosts the old OBS window at Rulka's `Windows` rect until P6.6 |
 | `frontend/src/components/SettingsPage.svelte` | Settings: the eight cards of the form (P6.5; [Settings panel](Settings-Panel)) |
 | `frontend/src/components/SaveBar.svelte`, `LeaveDialog.svelte` | The sticky Save bar of Settings and OBS; the Save / Discard / Stay dialog over the panel |
 | `frontend/src/components/UiNumber.svelte`, `UiRadio.svelte`, `UiCheck.svelte` | Plain style form controls (P6.5) |
+| `frontend/src/components/ObsPage.svelte` | OBS: settings, status and preview cards (P6.6; [Overlay](Overlay#obs-page-in-the-app)) |
 
 ## How it works
 
@@ -53,22 +53,21 @@ P6.3 (ADR 017 §5). `HomePage.svelte` fills `PanelPage` (`min-height: 100%`, `--
 * `UiButton` is text only (`white-space: nowrap`): primary = accent fill, pressed = accent frame, disabled = 40 % opacity. The "Delete winner" row sizes buttons by their text (`.row.fit`), since the Russian label is long.
 * Text: `PORT_HOME_*` and `PORT_TIMER_*` in `port.json`.
 
-## P6.2 stop-gap
+## Pages and the Save bar
 
-Until P6.6 builds the real page, OBS hosts the old window (ADR 017 §13.1). Home is real since P6.3, Images since P6.4, Settings since P6.5.
+Since P6.6 every page is a plain-style page; no old Rulka window is hosted (ADR 017 §13.1).
 
-| Page | Hosted window | Save bar |
-|------|---------------|----------|
-| Home | none: `HomePage` | no |
-| Images | none: `ImagesPage` ([Content panel](Content-Panel)) | no |
-| Settings | none: `SettingsPage` ([Settings panel](Settings-Panel)) | yes |
-| OBS | `ObsWindow` with its preview | yes |
+| Page | Component | Save bar |
+|------|-----------|----------|
+| Home | `HomePage` | no |
+| Images | `ImagesPage` ([Content panel](Content-Panel)) | no |
+| Settings | `SettingsPage` ([Settings panel](Settings-Panel)) | yes |
+| OBS | `ObsPage` ([Overlay](Overlay#obs-page-in-the-app)) | yes |
 
-* `LegacyWindow` puts the window at Rulka's `Windows` rect (x 1435, y 85, 404 × 960). So the old window keeps its layout and its spec-box tests.
-* It is positioned against the panel, not against the scrolling `PanelPage` (which is not positioned). An absolute box whose containing block lies outside a scroll container is not clipped by it; until P6.4 this let the old content list's `Viewer` reach over the work window. Images no longer uses `LegacyWindow`, so nothing covers the work window.
-* Since P6.5 the OBS window's toggle and port edit the settings draft; the Save bar at the page's bottom applies them. The page is a `min-height: 100%` column, so the bar sits at the bottom under the absolute window.
-* `PlainSave`, `MainSettings` and `CustomizationWindow` went in P6.5.
-* ALT tooltips still work inside the hosted OBS window; the nav, the Settings page and the Save bar have none.
+* Every page lives in the page's flow; nothing is placed against the panel, so nothing covers the work window.
+* `LegacyWindow` and the `--legacy-*` tokens (Rulka's `Windows` rect, x 1435, y 85, 404 × 960) went in P6.6; `lib/nav.ts` and `Screen` never used that rect.
+* On OBS, `App.svelte` wraps the page and the bar in a `min-height: 100%` column, so the bar sits at the bottom.
+* The panel has no ALT tooltips; only the work window's image cells keep theirs.
 
 ## Versus the reference
 

@@ -34,4 +34,3 @@
 ## Postconditions
 
 * Exactly one page is open and mounted.
-* Until P6.6 the OBS page hosts the old window (ADR 017 §13.1).

@@ -56,48 +56,43 @@ test.describe('language switch', () => {
 })
 
 test.describe('tooltips', () => {
-  test.use({viewport: {width: 1920, height: 1080}})
+  test.use({viewport: {width: 1920, height: 1080}, wailsState: refState()})
 
-  test('ALT + hover shows the tooltip in the current language', async ({page}) => {
-    // Home and Settings have none (ADR 017 §2); the OBS stop-gap still has them.
+  // Since P6.6 only image cells have one: the panel has none (ADR 017 §2).
+  test('ALT + hover shows it at the pointer; releasing ALT hides it', async ({page}) => {
     await page.goto('/')
-    await el(page, 'NavObs').click()
     const body = el(page, 'TooltipBody')
-    const roll = el(page, 'ObsToggle')
-    await roll.hover()
+    const cell = page.locator('[data-el="ImageCell"][data-tooltip-text]').first()
+    await cell.hover()
     await expect(body).toHaveAttribute('data-shown', 'false')
     await page.keyboard.down('Alt')
     await expect(body).toHaveAttribute('data-shown', 'true')
-    await expect(el(page, 'TooltipText')).toHaveText('Включить или выключить страницу OBS')
     await expect(body).toHaveCSS('opacity', '1')
     // Bottom-right corner at the pointer (scale 1 at 1920 wide).
-    const r = (await roll.boundingBox())!
+    const r = (await cell.boundingBox())!
     const b = (await body.boundingBox())!
     expect(Math.abs(b.x + b.width - (r.x + r.width / 2))).toBeLessThanOrEqual(1)
     expect(Math.abs(b.y + b.height - (r.y + r.height / 2))).toBeLessThanOrEqual(1)
     await page.keyboard.up('Alt')
     await expect(body).toHaveAttribute('data-shown', 'false')
+  })
 
-    await switchTo(page, 'en')
-    await el(page, 'NavObs').click()
-    await roll.hover()
+  test('image cells show the file name', async ({page}) => {
+    await page.goto('/')
+    const cell = page.locator('[data-el="ImageCell"][data-tooltip-text]').first()
+    const name = await cell.getAttribute('data-tooltip-text')
+    expect(name).toBeTruthy()
+    await cell.hover()
     await page.keyboard.down('Alt')
-    await expect(el(page, 'TooltipText')).toHaveText('Turn the OBS page on or off')
+    await expect(el(page, 'TooltipText')).toHaveText(name!)
     await page.keyboard.up('Alt')
   })
 
-  test.describe('image cells', () => {
-    test.use({wailsState: refState()})
-
-    test('show the file name', async ({page}) => {
-      await page.goto('/')
-      const cell = page.locator('[data-el="ImageCell"][data-tooltip-text]').first()
-      const name = await cell.getAttribute('data-tooltip-text')
-      expect(name).toBeTruthy()
-      await cell.hover()
-      await page.keyboard.down('Alt')
-      await expect(el(page, 'TooltipText')).toHaveText(name!)
-      await page.keyboard.up('Alt')
-    })
+  test('the panel has no tooltips', async ({page}) => {
+    await page.goto('/')
+    for (const nav of ['NavHome', 'NavImages', 'NavSettings', 'NavObs']) {
+      await el(page, nav).click()
+      await expect(el(page, 'Panel').locator('[data-tooltip], [data-tooltip-text]'), nav).toHaveCount(0)
+    }
   })
 })

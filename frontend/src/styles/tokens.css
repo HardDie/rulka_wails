@@ -42,13 +42,6 @@
   --panel-bottom: 20px;
   --nav-height: 64px;
 
-  /* P6.2 stop-gap: the old windows keep Rulka's Windows rect
-     (x 1435, y 85, 404 x 960), inside the panel's border. Goes in P6.6. */
-  --legacy-left: 14px;
-  --legacy-top: 64px;
-  --legacy-width: 404px;
-  --legacy-height: 960px;
-
   /* Plain style of the panel (ADR 017 §4). */
   --ui-bg: #121212;
   --ui-card: #1e1e1e;

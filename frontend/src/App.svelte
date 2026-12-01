@@ -5,9 +5,8 @@
   import SettingsPage from './components/SettingsPage.svelte'
   import SaveBar from './components/SaveBar.svelte'
   import LeaveDialog from './components/LeaveDialog.svelte'
-  import ObsWindow from './components/ObsWindow.svelte'
+  import ObsPage from './components/ObsPage.svelte'
   import Tooltip from './components/Tooltip.svelte'
-  import LegacyWindow from './components/LegacyWindow.svelte'
   import {content, obs, roulette, settings, timer, watchState, type State} from './lib/backend'
   import {setLanguage} from './lib/i18n'
   import {Animator, type Frame} from './lib/animator'
@@ -15,7 +14,7 @@
   import {TimerSounds} from './lib/timer'
   import {OBS_DEFAULT, type ObsStatus} from './lib/obs'
   import {START_PAGE, type PageId} from './lib/nav'
-  import {asksOnLeave, canSave, draftOf, formOf, isDirty, validate, withOverlay, type Draft, type Form} from './lib/form'
+  import {asksOnLeave, canSave, draftOf, formOf, isDirty, validate, type Draft, type Form} from './lib/form'
 
   // Raw: each state replaces the last; lib functions clone the config.
   let st = $state.raw<State | null>(null)
@@ -142,18 +141,8 @@
         <SettingsPage {draft} {errors} onchange={(d) => (draft = d)} />
         {@render saveBar()}
       {:else if p === 'obs'}
-        <!-- P6.6 stop-gap (ADR 017 §13.1): the old window, its toggle and port in the draft. -->
         <div class="fill">
-          <LegacyWindow>
-            <ObsWindow
-              enabled={draft?.overlay.enabled ?? false}
-              port={draft?.overlay.port}
-              status={obsStatus}
-              onToggle={() => draft && (draft = withOverlay(draft, {enabled: !draft.overlay.enabled}))}
-              onPort={(port) => draft && (draft = withOverlay(draft, {port}))}
-              onCopy={obs.copyUrl}
-            />
-          </LegacyWindow>
+          <ObsPage {draft} {errors} onchange={(d) => (draft = d)} status={obsStatus} onCopy={obs.copyUrl} />
           {@render saveBar()}
         </div>
       {/if}
@@ -172,7 +161,7 @@
 {/snippet}
 
 <style>
-  /* The OBS page: the old window is placed against the panel; the bar sits at the bottom. */
+  /* A short page keeps the Save bar at the bottom of the panel. */
   .fill {
     min-height: 100%;
     display: flex;

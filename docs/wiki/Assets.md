@@ -106,11 +106,11 @@ Wine Tahoma has Tahoma's metrics, so text keeps its size and line breaks. CSS sh
 | `icons/rollButton.png` | Sprite `rollButton` | `sharedassets0.assets` #430 | 64×64 |  | MainWindow/RollButton; MainWindow/Period (+15) |
 | `icons/saveButton.png` | Sprite `saveButton` | `sharedassets0.assets` #330 | 64×64 |  | ContentViewerWindow/SaveButton; CustomizationWindowPrefab/SaveTheme (+1) |
 | `icons/saveSettingsIcon.png` | Sprite `saveSettingsIcon` | `sharedassets0.assets` #493 | 64×64 |  | SaveButton/Icon |
-| `icons/saveTxt.png` | Sprite `saveTxt` | `sharedassets0.assets` #365 | 64×64 |  | Not in the module. Port: ObsWindow/CopyUrl (ADR 016) |
+| `icons/saveTxt.png` | Sprite `saveTxt` | `sharedassets0.assets` #365 | 64×64 |  | Not in the module. Was ObsWindow/CopyUrl (ADR 016); unused since P6.6, goes in P6.7 |
 | `icons/stop.png` | Sprite `stop` | `sharedassets0.assets` #442 | 64×64 |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/BACKGROUND_MUSIC; CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/ARROW_SOUND (+4) |
 | `icons/textColor.png` | Sprite `textColor` | `sharedassets0.assets` #364 | 64×64 |  | CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor (5)/TextColor; CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor (6)/TextColor |
-| `icons/usersOff.png` | Sprite `usersOff` | `sharedassets0.assets` #294 | 64×64 |  | Not in the module. Port: ObsWindow/ObsToggle, off (ADR 016) |
-| `icons/usersOn.png` | Sprite `usersOn` | `sharedassets0.assets` #383 | 64×64 |  | Not in the module. Port: ObsWindow/ObsToggle, on (ADR 016) |
+| `icons/usersOff.png` | Sprite `usersOff` | `sharedassets0.assets` #294 | 64×64 |  | Not in the module. Was ObsWindow/ObsToggle, off (ADR 016); unused since P6.6, goes in P6.7 |
+| `icons/usersOn.png` | Sprite `usersOn` | `sharedassets0.assets` #383 | 64×64 |  | Not in the module. Was ObsWindow/ObsToggle, on (ADR 016); unused since P6.6, goes in P6.7 |
 | `sounds/arrowImpact.mp3` | AudioClip `arrowImpact` | `sharedassets0.assets` #270 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/ARROW_SOUND |
 | `sounds/buttonClick.mp3` | AudioClip `buttonClick` | `sharedassets0.assets` #274 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/BUTTON_CLICK |
 | `sounds/rollMusic.mp3` | AudioClip `rollMusic` | `sharedassets0.assets` #273 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/BACKGROUND_MUSIC |

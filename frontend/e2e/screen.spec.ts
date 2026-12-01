@@ -24,7 +24,7 @@ const NAV: [string, string, string][] = [
   ['NavHome', 'Главная', 'HomePage'],
   ['NavImages', 'Картинки', 'ImagesPage'],
   ['NavSettings', 'Настройки', 'SettingsPage'],
-  ['NavObs', 'OBS', 'ObsWindow'],
+  ['NavObs', 'OBS', 'ObsPage'],
 ]
 
 async function box(page: Page, name: string) {
@@ -46,13 +46,6 @@ test.describe('screen frame at 1920x1080', () => {
       expect(Math.abs(b.height - h), 'height').toBeLessThanOrEqual(1)
     })
   }
-
-  test('stop-gap: an old window keeps Rulka\'s Windows rect (OBS)', async ({page}) => {
-    await page.goto('/')
-    await page.locator('[data-el="NavObs"]').click()
-    const b = await box(page, 'Windows')
-    expect([b.x, b.y, b.width, b.height].map(Math.round)).toEqual([1435, 85, 404, 960])
-  })
 
   test('nav: four text buttons in one row, Home open', async ({page}) => {
     await page.goto('/')

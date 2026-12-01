@@ -21,4 +21,4 @@ These pages do not replace the ADRs in `docs/architecture/`.
 * [Content panel](Content-Panel) — the Images page: load buttons, the image list (`ImagesPage.svelte`).
 * [Settings panel](Settings-Panel) — the Settings page, the draft and one Save (`SettingsPage.svelte`, `lib/form.ts`, `bindings/settings.go`).
 * [Localization](Localization) — `lib/i18n.ts`, the language buttons, `global.json`, ALT tooltips (`Tooltip.svelte`).
-* [Overlay](Overlay) — OBS page HTTP server, routes, `overlay.json` (`internal/overlay`), settings window in tab 2.
+* [Overlay](Overlay) — OBS page HTTP server, routes, `overlay.json` (`internal/overlay`), the OBS page of the panel.
