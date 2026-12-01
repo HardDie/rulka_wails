@@ -9,7 +9,7 @@
 | P2 | Core logic (Go) | [phase-2-core.md](phase-2-core.md) | Done |
 | P3 | Desktop UI (Svelte) | [phase-3-desktop-ui.md](phase-3-desktop-ui.md) | Done |
 | P4 | OBS overlay | [phase-4-obs-overlay.md](phase-4-obs-overlay.md) | Done |
-| P5 | Polish and release | [phase-5-release.md](phase-5-release.md) | In progress |
+| P5 | Polish and release | [phase-5-release.md](phase-5-release.md) | Done |
 | P6 | Simple settings | [phase-6-simple-settings.md](phase-6-simple-settings.md) | Done |
 | P7 | Review fixes | [phase-7-review-fixes.md](phase-7-review-fixes.md) | Done |
 

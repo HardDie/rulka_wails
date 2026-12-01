@@ -7,7 +7,7 @@ Goal: tested builds for Windows, Linux and macOS.
 | P5.1 | Full e2e scenario | Done |
 | P5.2 | Visual regression | Done |
 | P5.3 | Use cases | Done |
-| P5.4 | Release builds | In progress |
+| P5.4 | Release builds | Done |
 | P5.5 | README | Done |
 
 ## P5.1. Full e2e scenario
@@ -60,6 +60,10 @@ Goal: tested builds for Windows, Linux and macOS.
    5. `LICENSE` and `NOTICE` inside each package.
 4. Tests: smoke test of each built app in CI.
 5. Done when: a tag produces three packages on GitHub Releases.
+6. Released `v0.1.0` on 2026-12-01 from commit `c37cf00`.
+   1. <https://github.com/HardDie/rulka_wails/releases/tag/v0.1.0>
+   2. Three packages and `SHA256SUMS`; checksums verified.
+   3. Each package holds the app, `LICENSE` and `NOTICE`.
 
 ## P5.5. README
 
