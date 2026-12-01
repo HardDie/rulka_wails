@@ -20,12 +20,20 @@ if [[ $app == *.app ]]; then
 fi
 [ -x "$bin" ] || { echo "not executable: $bin" >&2; exit 1; }
 
+# On GitHub Actions a failure is also an annotation: job logs need admin
+# rights to read, annotations do not.
+annotate() {
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then
+    while IFS= read -r line; do echo "::error title=smoke::$line"; done
+  fi
+}
+
 windows=false
 case $(uname -s) in MINGW*|MSYS*|CYGWIN*) windows=true ;; esac
 
-got=$("$bin" --version | tr -d '\r')
+got=$("$bin" --version 2>&1 | tr -d '\r' || true)
 if [ "$got" != "$version" ]; then
-  echo "--version: got '$got', want '$version'" >&2
+  echo "--version: got '$got', want '$version'" | tee /dev/stderr | annotate
   exit 1
 fi
 echo "version ok: $got"
@@ -64,6 +72,7 @@ fail() {
   echo "smoke: $*" >&2
   echo "--- app log ---" >&2
   cat "$log" >&2 || true
+  { echo "$*"; tail -n 30 "$log" 2>/dev/null || true; } | annotate
   stop
   exit 1
 }
