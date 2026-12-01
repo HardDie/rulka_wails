@@ -19,6 +19,7 @@
 // settings live in localStorage like overlay.json; a port in
 // `overlayBusy` fails like a busy one; status changes go out as
 // `overlay:status`. CopyURL puts the URL in `window.__wailsClipboard`.
+// `window.__wailsPickerCancel = true` makes the next picks cancelled.
 export interface MockOptions {
   state: unknown
   folder?: unknown[]
@@ -60,6 +61,8 @@ export function installWailsMock({state, folder = [], overlayBusy = []}: MockOpt
     emit()
   }
   const loaded = {cancelled: false, busy: false, skipped: []}
+  // A closed picker: bindings call Clear() and report it.
+  const cancelPick = () => ((st.items = []), emit(), {cancelled: true, busy: false, skipped: []})
   // Folder a pick loads from (MOCK_FOLDER in fixtures.ts).
   const MOCK_FOLDER = '/home/streamer/Pictures/roulette'
 
@@ -199,8 +202,11 @@ export function installWailsMock({state, folder = [], overlayBusy = []}: MockOpt
     ...timerCalls,
     State: () => (arm(), st),
     // A load remembers its folder, like content.Library.
-    OpenFolder: () => ((st.items = structuredClone(folder)), (st.lastFolder = MOCK_FOLDER), emit(), loaded),
-    OpenFile: () => ((st.items = structuredClone(folder.slice(0, 1))), (st.lastFolder = MOCK_FOLDER), emit(), loaded),
+    // `window.__wailsPickerCancel = true`: the picker is closed; the list clears (UC-06).
+    OpenFolder: () => (w.__wailsPickerCancel ? cancelPick()
+      : ((st.items = structuredClone(folder)), (st.lastFolder = MOCK_FOLDER), emit(), loaded)),
+    OpenFile: () => (w.__wailsPickerCancel ? cancelPick()
+      : ((st.items = structuredClone(folder.slice(0, 1))), (st.lastFolder = MOCK_FOLDER), emit(), loaded)),
     Remove: (i: number) => (st.items.splice(i, 1), emit(), null),
     Clear: () => ((st.items = []), emit(), null),
     Regenerate: () => (emit(), null),

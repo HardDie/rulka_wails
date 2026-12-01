@@ -23,8 +23,6 @@ export const DEFAULT_THEME: Theme = {
 // Fixed colors, not part of a theme.
 // HighlightedButton._highlightedColor; the old Save frame, now the error red.
 export const SAVE_BORDER_HOT = '#c71f29'
-// Tab 1 (ContentViewerWindow), set in the prefab, not themed.
+// The old tab 1 Viewer's prefab colors, not themed; the OBS preview uses them.
 export const VIEWER_BORDER = '#25b632' // Viewer/Border
 export const VIEWER_FILL = '#121212' // Viewer/RouletterBackground
-export const ROW_BORDER = '#133b17' // ContentElementView
-export const LIST_NAME_BORDER = '#a9af47' // FileName input

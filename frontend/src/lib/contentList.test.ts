@@ -1,23 +1,8 @@
 import {describe, expect, it} from 'vitest'
-import {
-  BUTTON_STEP, contentTop, drag, gridBox, handle, listHeight, nextScroll, rowNumber, rowTop,
-  settle, VIEW_H, VIEWER_BUTTONS, wheel,
-} from './contentList'
+import {BUTTON_STEP, contentTop, drag, gridBox, handle, settle, VIEW_H, wheel} from './contentList'
 
-describe('list geometry', () => {
-  it('stacks 120 px rows 5 px apart', () => {
-    expect(listHeight(0)).toBe(0)
-    expect(listHeight(1)).toBe(120)
-    expect(listHeight(10)).toBe(1245)
-    expect(rowTop(0)).toBe(0)
-    expect(rowTop(3)).toBe(375)
-  })
-
-  it('numbers rows from 1', () => {
-    expect(rowNumber(0)).toBe('1')
-    expect(rowNumber(9)).toBe('10')
-  })
-})
+// Content heights of 2, 3 and 10 rows of the old list (120 px rows, 5 px apart).
+const listHeight = (n: number) => ({2: 245, 3: 370, 10: 1245})[n]!
 
 describe('scroll (Unity ScrollRect, centre pivot)', () => {
   it('centres a short list and pins it there', () => {
@@ -43,16 +28,6 @@ describe('scroll (Unity ScrollRect, centre pivot)', () => {
     expect(wheel(0, 50, h)).toBe(50)
     expect(wheel(100, 50, h)).toBe(117.5)
     expect(wheel(0, 50, listHeight(2))).toBe(0)
-  })
-
-  it('a load starts centred; a removal keeps the place, then settles', () => {
-    expect(nextScroll([], [1, 2, 3], 80)).toBe(0)
-    expect(nextScroll([1, 2], [3, 4], 80)).toBe(0)
-    const ten = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    expect(nextScroll(ten, ten.slice(1), 50)).toBe(50) // margin 55 for 9 rows
-    expect(nextScroll(ten, ten.slice(1), 100)).toBe(55)
-    expect(nextScroll(ten, ten.slice(2), 100)).toBe(0)
-    expect(nextScroll(ten, ten, -30)).toBe(-30)
   })
 })
 
@@ -85,15 +60,8 @@ describe('scrollbar handle', () => {
 describe('buttons', () => {
   it('sit on the 68 px grid', () => {
     expect(BUTTON_STEP).toBe(68)
-    expect(gridBox(VIEWER_BUTTONS.clear)).toEqual({left: 340, top: 0})
-    expect(gridBox(VIEWER_BUTTONS.save)).toEqual({left: 340, top: 68})
-    expect(gridBox(VIEWER_BUTTONS.folder)).toEqual({left: 68, top: 0})
-  })
-
-  it('carry Rulka tooltips', () => {
-    expect(VIEWER_BUTTONS.file.tooltip).toBe('TOOLTIP_OPEN')
-    expect(VIEWER_BUTTONS.folder.tooltip).toBe('TOOLTIP_SAVE')
-    expect(VIEWER_BUTTONS.clear.tooltip).toBe('TOOLTIP_CLEAR')
-    expect(VIEWER_BUTTONS.save.tooltip).toBe('TOOLTIP_SAVE_LIST')
+    expect(gridBox({col: 5, row: 0})).toEqual({left: 340, top: 0})
+    expect(gridBox({col: 5, row: 1})).toEqual({left: 340, top: 68})
+    expect(gridBox({col: 1, row: 0})).toEqual({left: 68, top: 0})
   })
 })

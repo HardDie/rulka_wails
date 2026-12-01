@@ -22,3 +22,13 @@ export function canLoad(st: State | null | undefined): boolean {
 export function canDeleteWinner(st: State | null | undefined): boolean {
   return !!st?.winner
 }
+
+// Images page (ADR 017 §6): Clear needs images and no load running.
+export function canClear(st: State | null | undefined): boolean {
+  return canLoad(st) && imageCount(st) > 0
+}
+
+// Thumbnail smoothing follows the saved image filtering (`filtation`).
+export function thumbRendering(st: State | null | undefined): 'auto' | 'pixelated' {
+  return st?.config?.imageParameters?.filtation ? 'auto' : 'pixelated'
+}

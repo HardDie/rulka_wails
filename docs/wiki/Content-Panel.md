@@ -1,51 +1,39 @@
 # Content panel
 
-Tab 1 of the control panel (`ContentViewerWindow`) and the two load buttons of tab 0 (P3.4). Decision record: ADR 011 (`docs/architecture/011-content-list-scroll.md`).
+The Images page of the panel (P6.4) and the load buttons on Home (P6.3). Decision record: ADR 017 §6 (`docs/architecture/017-simple-settings.md`). It replaced Rulka's tab 1 window (`ContentViewerWindow`) and its `Viewer` list over the work window (P3.4, ADR 011, now superseded).
 
 ## Files
 
 | File | Role |
 |------|------|
-| `frontend/src/lib/contentList.ts` | Row geometry, the Unity scroll rule, scrollbar handle, button grid and button table |
-| `frontend/src/components/ContentPanel.svelte` | The tab 1 window and the `Viewer` list over the work area |
-| `frontend/src/components/HomePage.svelte` | Since P6.3 Home's "Load folder" and "Load image" replace tab 0's `OpenFolderButton` and `OpenFileButton` ([Screen frame](Screen-Frame#home-page)) |
-| `frontend/src/components/GridButton.svelte` | A 64×64 icon button on the 68 px window grid |
-| `frontend/src/components/Scrollbar.svelte` | A Unity vertical scrollbar: sliced track and handle, drag in reference px |
+| `frontend/src/components/ImagesPage.svelte` | The Images page: load card, the list, the empty text |
+| `frontend/src/components/HomePage.svelte` | Home's "Load folder" and "Load image" ([Screen frame](Screen-Frame#home-page)) |
+| `frontend/src/lib/home.ts` | Pure rules: `imageCount`, `canLoad`, `canClear`, `thumbRendering` |
 | `frontend/src/lib/backend.ts` | `content.openFile/openFolder/remove/clear` call the bindings |
 
 ## How it works
 
-* Since P6.2 `App.svelte` hosts tab 0 on the Home page and tab 1 on the Images page ([Screen frame](Screen-Frame#p62-stop-gap)). Only the open page is mounted, so the list starts at the top after a page switch.
-* `Viewer` sits inside `ContentViewerWindow` but is placed over `WorkWindow` (centre anchors, pos −924.5,25), so it covers the roulette only while tab 1 is open.
-* Rows come from `state.items`: number (1-based), name, thumbnail (`imageUrl(id)`, `object-fit: contain` in 250×90), remove button → `Remove(i)`. Go owns the list; the panel only renders the next state event.
-* Thumbnails follow image filtering (`imageParameters.filtation`) like the cells.
-* Buttons: tab 1 `OpenFileButton` → `OpenFile`, `SaveFileButton` (Rulka's name; it opens a folder) → `OpenFolder`, `ClearButton` → `Clear`. Tab 0 `OpenFileButton`/`OpenFolderButton` call the same bindings.
-* `data-el` keeps Rulka's names. The list's save button is `ContentViewerWindow/SaveButton`, since the screen has its own `SaveButton`.
-
-## Scrolling
-
-Rulka's list `Content` has its pivot at its centre, so Unity grows and shrinks it around the view's centre:
-
-* A list shorter than the view sits vertically centred.
-* A fresh load shows the middle of a long list. With ten images the top shows row 2, as in `ref-list-tab.png`.
-* Removing a row keeps the centre where it was, then the elastic ScrollRect pulls the ends back in.
-* `settle`, `nextScroll`, `handle`, `drag` and `wheel` in `contentList.ts` model this; the view and track heights are measured, since they stretch with the window.
-* The wheel scrolls by the browser's pixel delta. Rulka's sensitivity is 1 and its wheel did not reach the list under Wine, so this is not matched.
+* `App.svelte` renders `ImagesPage` on the Images page with the roulette state and the four content actions. Only the open page is mounted, so the list starts at the top after a page switch.
+* Card `ImagesLoad` ("Image list"): `ImagesLoadFolder` → `OpenFolder`, `ImagesLoadImage` → `OpenFile`, `ImagesClear` → `Clear`, then the count (`ImagesCount`). Load buttons wait for a running load; Clear also needs a non-empty list.
+* Below it, `ImageList` is an `<ol>` with `overflow-y: auto` that fills the rest of the page: native scroll, top-aligned, and the card stays in view while it scrolls. The page itself does not scroll.
+* Rows (`ImageRow`, `data-id` = entry ID) come from `state.items`: number (1-based, `ImageNumber`), thumbnail (`ImageThumb`, 112×63, `object-fit: contain`, `imageUrl(id)`), name (`ImageName`, ellipsis, full name as `title`), and a text "Remove" button (`ImageRemove`) → `Remove(i)`. Go owns the list; the page only renders the next state event, so numbers follow after a removal.
+* Thumbnails follow image filtering (`imageParameters.filtation`): `image-rendering` `auto` when on, `pixelated` when off, like the cells.
+* Thumbnails are `loading="lazy"` and `decoding="async"`. P3.4 saw lazy images hang while the old list was mounted but hidden; now only the open page is mounted, and `images.spec.ts` checks that the first and, after scrolling, the 300th thumbnail load. The server caps `/img/{id}` at 1600 px.
+* 300 rows render and scroll without windowing; none was added.
+* An empty list shows one line, `ImagesEmpty` ("No images loaded").
+* Text: `PORT_IMAGES_*` in `port.json`; the load buttons and the count label reuse `PORT_HOME_*`.
 
 ## Load results
 
 * Rulka shows no message for a busy load (it ignores the click) or for files that fail to decode (dropped silently). The port shows nothing either; `LoadResult` is dropped.
 * Rulka shows a loading cursor (`CursorManager.StartLoading`) while images load. The port sets `cursor: progress` on the page while `state.loading` is true.
-* A cancelled picker clears the list (bindings call `Clear()`), as in Rulka.
+* A cancelled picker clears the list (bindings call `Clear()`), as in Rulka (UC-06). The e2e mock does the same when `window.__wailsPickerCancel` is set.
 
-## Deferred: saved lists
+## Dropped: saved lists
 
-`ContentViewer` is a `DataStore<ContentList>`: it saves the list as `images\<name>.json` plus PNG copies, lists the saved ones as `TextFileButton` rows in `StoreWindow`, and loads the favourite one on start. P2 has no backend for this, so these controls are drawn at their spec places but do nothing:
+Rulka's `ContentViewer` is a `DataStore<ContentList>` that saves named lists (`FileName`, the list's save button, `StoreWindow`). The port never had a backend for it; P3.4 drew the controls inert. They went with the old window in P6.4.
 
-* `FileName` input (18 chars, placeholder "...").
-* `ContentViewerWindow/SaveButton` (`SaveFile(0)`), marked `data-inert`.
-* `StoreWindow`: empty view and a full-height scrollbar handle.
+## Tests
 
-## Versus the reference
-
-At 1344×756 with the ten reference images, `frontend/e2e/content.spec.ts` matches `ref-list-tab.png` within 3 screen px: row outlines, thumbnails of rows 2 and 3, the remove button, the green handle (y 90–666) and the store scrollbar. Visible differences: the save-settings border is blue (the reference has an unsaved change, red); Rulka's main-menu column and theme switch are not ported.
+* Vitest: `ImagesPage.test.ts`, `lib/home.test.ts`.
+* Playwright: `frontend/e2e/images.spec.ts` (load, remove, clear, picker cancel, the work window stays uncovered, a 300-row list scrolls inside the panel). Set `IMAGES_SHOT` to a PNG path for a 1920×1080 screenshot with ten images.

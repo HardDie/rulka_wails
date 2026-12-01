@@ -175,6 +175,16 @@ Use options 1, 4, 6, 10 and 12.
       3. Long names end with an ellipsis; full name as title.
    5. Empty list: one line of text.
    6. The scroll place is lost on a page switch.
+   7. Built in P6.4 as `ImagesPage.svelte`, `data-el="ImagesPage"`.
+      1. Card `ImagesLoad`: `ImagesLoadFolder`, `ImagesLoadImage`, `ImagesClear`, `ImagesCount`.
+      2. List `ImageList`; rows `ImageRow` with `ImageNumber`, `ImageThumb`, `ImageName`, `ImageRemove`.
+      3. Empty text `ImagesEmpty`.
+      4. Strings: `PORT_IMAGES_*` in `port.json`; load and count reuse `PORT_HOME_*`.
+   8. Only the list scrolls; the card stays in view.
+   9. Clear is disabled on an empty list; all three wait for a running load.
+   10. Thumbnails use `loading="lazy"` and `decoding="async"`.
+       1. Only the open page is mounted, so they load (P3.4's hang is gone).
+       2. 300 rows render without windowing.
 7. Draft and save model, for every setting.
    1. One form, Go `bindings.Form`, TS `Form` in `lib/form.ts`.
       1. `config`: the whole `config.Config`.
@@ -388,6 +398,11 @@ Use options 1, 4, 6, 10 and 12.
            2. Rotate's button spec is now `ROTATE` in `lib/settings.ts`.
            3. Their icons stay until P6.7.
        16. The tab 0 check against `ref-idle-10-images.png` went with `MainWindow`.
+       17. P6.4 removed `ContentPanel.svelte`; Images hosts no old window.
+           1. `Scrollbar.svelte` and `lib/contentList.ts` stay: old settings and OBS windows use them.
+           2. P6.4 dropped the list parts of `contentList.ts`; the rest goes in P6.5–P6.7.
+           3. Also gone: `SLIDER_*_GREEN`, `ROW_BORDER`, `LIST_NAME_BORDER`.
+           4. `content.spec.ts` and its `ref-list-tab.png` check went; `images.spec.ts` replaces it.
     2. P6.7 sweeps the rest.
        1. `CustomizationWindow.svelte`, `lib/customization.ts`.
        2. `GridButton`, `TintedImage`, `Tooltip`, `lib/tooltip.ts` if unused.

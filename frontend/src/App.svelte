@@ -2,7 +2,7 @@
   import Screen from './components/Screen.svelte'
   import HomePage from './components/HomePage.svelte'
   import MainSettings from './components/MainSettings.svelte'
-  import ContentPanel from './components/ContentPanel.svelte'
+  import ImagesPage from './components/ImagesPage.svelte'
   import CustomizationWindow from './components/CustomizationWindow.svelte'
   import ObsWindow from './components/ObsWindow.svelte'
   import Tooltip from './components/Tooltip.svelte'
@@ -75,7 +75,7 @@
 <!-- Rulka shows a loading cursor while images load (AssetsLoader.LoadingStart). -->
 <main id="root" style:cursor={st?.loading ? 'progress' : null}>
   <Screen state={st} {frame} onCellClick={roulette.toggleCover}>
-    <!-- Stop-gaps (ADR 017 §13.1): Images, Settings and OBS host old windows until P6.4–P6.6. -->
+    <!-- Stop-gaps (ADR 017 §13.1): Settings and OBS host old windows until P6.5–P6.6. -->
     {#snippet panel(page)}
       {#if page === 'home'}
         <HomePage
@@ -93,16 +93,13 @@
           onTimerPeriod={timer.setPeriod}
         />
       {:else if page === 'images'}
-        <LegacyWindow>
-          <ContentPanel
-            items={st?.items ?? []}
-            smooth={st?.config.imageParameters.filtation ?? false}
-            onOpenFile={content.openFile}
-            onOpenFolder={content.openFolder}
-            onClear={content.clear}
-            onRemove={content.remove}
-          />
-        </LegacyWindow>
+        <ImagesPage
+          state={st}
+          onOpenFolder={content.openFolder}
+          onOpenFile={content.openFile}
+          onClear={content.clear}
+          onRemove={content.remove}
+        />
       {:else if page === 'settings'}
         <!-- P6.3: MainWindow's settings part sits below the customization window. -->
         <LegacyWindow flow>

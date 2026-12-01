@@ -22,7 +22,7 @@ const BOXES: [string, number, number, number, number][] = [
 
 const NAV: [string, string, string][] = [
   ['NavHome', 'Главная', 'HomePage'],
-  ['NavImages', 'Картинки', 'ContentViewerWindow'],
+  ['NavImages', 'Картинки', 'ImagesPage'],
   ['NavSettings', 'Настройки', 'CustomizationWindowPrefab'],
   ['NavObs', 'OBS', 'ObsWindow'],
 ]
@@ -47,9 +47,9 @@ test.describe('screen frame at 1920x1080', () => {
     })
   }
 
-  test('stop-gap: an old window keeps Rulka\'s Windows rect (Images)', async ({page}) => {
+  test('stop-gap: an old window keeps Rulka\'s Windows rect (OBS)', async ({page}) => {
     await page.goto('/')
-    await page.locator('[data-el="NavImages"]').click()
+    await page.locator('[data-el="NavObs"]').click()
     const b = await box(page, 'Windows')
     expect([b.x, b.y, b.width, b.height].map(Math.round)).toEqual([1435, 85, 404, 960])
   })

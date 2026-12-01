@@ -2,10 +2,10 @@
   P6.2 stop-gap (ADR 017 §13.1): hosts an old Rulka-style window in a panel page.
   It keeps Rulka's `Windows` rect (x 1435, y 85, 404 x 960), so the window's own
   layout and its tests stay as they were. Positioned against the panel, not the
-  scrolling page: the content list's Viewer still covers the work window.
+  scrolling page.
   `flow` (P6.3, Settings page): the box sits in the page's flow instead, so
   several old windows stack and scroll; the first one still starts at x 1435, y 85.
-  Goes when P6.4–P6.6 replace the last old window.
+  Goes when P6.5–P6.6 replace the last old window (Images: real page since P6.4).
 -->
 <script lang="ts">
   import type {Snippet} from 'svelte'

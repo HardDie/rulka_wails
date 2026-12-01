@@ -25,7 +25,7 @@ Owner decisions (2026-11-30):
 | P6.1 | ADR and goal update | Done |
 | P6.2 | Panel shell and navigation | Done |
 | P6.3 | Home page | Done |
-| P6.4 | Images page | Todo |
+| P6.4 | Images page | Done |
 | P6.5 | Settings page and save model | Todo |
 | P6.6 | OBS page | Todo |
 | P6.7 | Remove dropped features | Todo |

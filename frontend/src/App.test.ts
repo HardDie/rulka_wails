@@ -68,13 +68,13 @@ describe('App', () => {
     await vi.waitFor(() => expect(w.go.bindings.Overlay.SetEnabled).toHaveBeenCalledWith(false))
   })
 
-  it('Home is the new page; the other pages host old windows, the plain Save only on Settings', async () => {
+  it('Home and Images are new pages; Settings and OBS host old windows, the plain Save only on Settings', async () => {
     mockWails(null)
     const {container} = render(App)
     const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)
     const pages: [string, string[], number, boolean][] = [
       ['NavHome', ['HomePage'], 0, false],
-      ['NavImages', ['ContentViewerWindow'], 1, false],
+      ['NavImages', ['ImagesPage'], 0, false],
       ['NavSettings', ['CustomizationWindowPrefab', 'MainSettings'], 1, true],
       ['NavObs', ['ObsWindow'], 1, false],
     ]

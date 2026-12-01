@@ -11,7 +11,7 @@
 1. The user closes the picker without a choice.
 2. The list is cleared, as Rulka does.
 3. The cells empty.
-4. Images shows no rows.
+4. Images shows no rows, only the empty-list text.
 
 ## Alternative scenarios and errors
 

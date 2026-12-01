@@ -9,8 +9,8 @@ import type {Page} from '@playwright/test'
 const T0 = Date.UTC(2026, 10, 29, 12, 0, 0)
 
 const cell = (page: Page, i: number) => page.locator(`[data-el="ImageCell"][data-cell="${i}"]`)
-const rows = (page: Page) => page.locator('[data-el="ContentElementView"]')
-const names = (page: Page) => page.locator('[data-el="ContentName"]').allTextContents()
+const rows = (page: Page) => page.locator('[data-el="ImageRow"]')
+const names = (page: Page) => page.locator('[data-el="ImageName"]').allTextContents()
 const calls = (page: Page) => page.evaluate(() => (window as any).__wailsCalls as unknown[][])
 const played = (page: Page) => page.evaluate(() => ((window as any).__played as string[]).length)
 

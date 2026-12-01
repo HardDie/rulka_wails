@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {canDeleteWinner, canLoad, imageCount, lastFolder} from './home'
+import {canClear, canDeleteWinner, canLoad, imageCount, lastFolder, thumbRendering} from './home'
 import {makeState} from '../../test/states'
 
 describe('home rules', () => {
@@ -21,5 +21,24 @@ describe('home rules', () => {
     expect(canDeleteWinner(null)).toBe(false)
     expect(canDeleteWinner(makeState())).toBe(false)
     expect(canDeleteWinner({...makeState(), winner: {cell: 2, item: 3}})).toBe(true)
+  })
+
+  it('clear needs images and no running load', () => {
+    expect(canClear(null)).toBe(false)
+    expect(canClear(makeState())).toBe(false)
+    expect(canClear(makeState({images: 3}))).toBe(true)
+    expect(canClear({...makeState({images: 3}), loading: true})).toBe(false)
+  })
+
+  it('thumbnails follow image filtering', () => {
+    expect(thumbRendering(null)).toBe('pixelated')
+    const st = makeState()
+    expect(thumbRendering(st)).toBe(st.config.imageParameters.filtation ? 'auto' : 'pixelated')
+    const on = structuredClone(st)
+    on.config.imageParameters.filtation = true
+    const off = structuredClone(st)
+    off.config.imageParameters.filtation = false
+    expect(thumbRendering(on)).toBe('auto')
+    expect(thumbRendering(off)).toBe('pixelated')
   })
 })
