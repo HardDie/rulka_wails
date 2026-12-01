@@ -4,12 +4,12 @@
 
 | ID | Phase | File | Status |
 |----|-------|------|--------|
-| P0 | Bootstrap | [phase-0-bootstrap.md](phase-0-bootstrap.md) | In progress |
+| P0 | Bootstrap | [phase-0-bootstrap.md](phase-0-bootstrap.md) | Done |
 | P1 | Reverse engineering | [phase-1-reverse-engineering.md](phase-1-reverse-engineering.md) | Done |
 | P2 | Core logic (Go) | [phase-2-core.md](phase-2-core.md) | Done |
 | P3 | Desktop UI (Svelte) | [phase-3-desktop-ui.md](phase-3-desktop-ui.md) | Done |
 | P4 | OBS overlay | [phase-4-obs-overlay.md](phase-4-obs-overlay.md) | Done |
-| P5 | Polish and release | [phase-5-release.md](phase-5-release.md) | Todo |
+| P5 | Polish and release | [phase-5-release.md](phase-5-release.md) | In progress |
 | P6 | Simple settings | [phase-6-simple-settings.md](phase-6-simple-settings.md) | Done |
 | P7 | Review fixes | [phase-7-review-fixes.md](phase-7-review-fixes.md) | Done |
 
