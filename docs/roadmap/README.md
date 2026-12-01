@@ -11,6 +11,7 @@
 | P4 | OBS overlay | [phase-4-obs-overlay.md](phase-4-obs-overlay.md) | Done |
 | P5 | Polish and release | [phase-5-release.md](phase-5-release.md) | Todo |
 | P6 | Simple settings | [phase-6-simple-settings.md](phase-6-simple-settings.md) | Done |
+| P7 | Review fixes | [phase-7-review-fixes.md](phase-7-review-fixes.md) | In progress |
 
 ## 2. Order
 
@@ -20,6 +21,7 @@
 4. P4 needs P2 and P3.2.
 5. P5 runs last.
 6. P6 needs P4; it runs before P5.
+7. P7 needs P6; it runs before P5.
 
 ## 3. Sub-step format
 
