@@ -12,7 +12,7 @@
 | P5 | Polish and release | [phase-5-release.md](phase-5-release.md) | Done |
 | P6 | Simple settings | [phase-6-simple-settings.md](phase-6-simple-settings.md) | Done |
 | P7 | Review fixes | [phase-7-review-fixes.md](phase-7-review-fixes.md) | Done |
-| P8 | Name, look and updates | [phase-8-rulka-update.md](phase-8-rulka-update.md) | In progress |
+| P8 | Name, look and updates | [phase-8-rulka-update.md](phase-8-rulka-update.md) | Done |
 
 ## 2. Order
 
