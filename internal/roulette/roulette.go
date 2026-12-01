@@ -16,7 +16,6 @@ import (
 	"sync"
 	"time"
 
-	"rulka_wails/internal/autoroll"
 	"rulka_wails/internal/config"
 	"rulka_wails/internal/content"
 	"rulka_wails/internal/fit"
@@ -83,8 +82,6 @@ type Service struct {
 	token             int
 	winner            *Winner
 	version           uint64
-	// auto is the auto-roll timer (autoroll.go).
-	auto autoState
 
 	subMu   sync.Mutex
 	subs    map[int]Subscriber
@@ -105,7 +102,6 @@ func New(o Options) *Service {
 		byPath:      map[string]int{},
 		nextID:      1,
 		subs:        map[int]Subscriber{},
-		auto:        autoState{t: autoroll.New()},
 	}
 	if s.clock == nil {
 		s.clock = SystemClock()
@@ -174,13 +170,12 @@ func (s *Service) commit() {
 	}
 }
 
-// Close cancels the pending spin end and timer tick.
+// Close cancels the pending spin end.
 // The state stays as it is.
 func (s *Service) Close() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.stopTimer()
-	s.stopAuto()
 }
 
 // ---- Spin ----

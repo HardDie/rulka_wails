@@ -1,6 +1,6 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {
-  IMAGE_PREFIX, OVERLAY_STATUS_EVENT, STATE_EVENT, content, imageUrl, obs, onState, roulette, settings, timer, watchState,
+  IMAGE_PREFIX, OVERLAY_STATUS_EVENT, STATE_EVENT, content, imageUrl, obs, onState, roulette, settings, watchState,
 } from './backend'
 import {makeState} from '../../test/states'
 
@@ -105,30 +105,6 @@ describe('roulette actions', () => {
     await expect(roulette.deleteWinner()).resolves.toBeUndefined()
     await expect(roulette.toggleCover(3)).resolves.toBeUndefined()
     expect(calls).toEqual([['Spin'], ['Stop'], ['Regenerate'], ['DeleteWinner'], ['ToggleCover', 3]])
-  })
-})
-
-describe('timer actions', () => {
-  afterEach(() => {
-    delete (window as any).go
-  })
-
-  it('call the bindings and swallow results and errors', async () => {
-    const calls: unknown[][] = []
-    const names = ['TimerToggle', 'TimerStop', 'TimerSwitchDirection', 'SetTimerClock', 'SetTimerPeriod']
-    const Roulette = Object.fromEntries(names.map((n, i) => [n, (...a: unknown[]) => {
-      calls.push([n, ...a])
-      return i % 2 ? Promise.reject(new Error(n)) : Promise.resolve('start')
-    }]))
-    ;(window as any).go = {bindings: {Roulette}}
-    await timer.toggle()
-    await expect(timer.stop()).resolves.toBeUndefined()
-    await timer.switchDirection()
-    await timer.setClock([1, 2, 3, 4])
-    await timer.setPeriod([0, 0, 1, 30])
-    expect(calls).toEqual([
-      ['TimerToggle'], ['TimerStop'], ['TimerSwitchDirection'], ['SetTimerClock', 1, 2, 3, 4], ['SetTimerPeriod', 0, 0, 1, 30],
-    ])
   })
 })
 

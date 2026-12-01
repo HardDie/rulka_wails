@@ -57,17 +57,6 @@ export const roulette = {
   toggleCover: (cell: number) => drop(Roulette.ToggleCover(cell)),
 }
 
-// Auto-roll timer (bindings.Roulette, ADR 014). Go ticks it and rolls;
-// the new state arrives as an event.
-type Fields = readonly number[]
-export const timer = {
-  toggle: () => drop(Roulette.TimerToggle()),
-  stop: () => drop(Roulette.TimerStop()),
-  switchDirection: () => drop(Roulette.TimerSwitchDirection()),
-  setClock: (f: Fields) => drop(Roulette.SetTimerClock(f[0], f[1], f[2], f[3])),
-  setPeriod: (f: Fields) => drop(Roulette.SetTimerPeriod(f[0], f[1], f[2], f[3])),
-}
-
 // The settings form (bindings.Settings, ADR 017 §7): config, language
 // and overlay. Go applies and writes a whole form in one Save.
 const asForm = (f: unknown): Form | null => {

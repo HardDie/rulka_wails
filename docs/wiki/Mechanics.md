@@ -268,7 +268,7 @@ Seen in Rulka at module defaults (see [Reference captures](Reference-Captures)):
 * A count-down started at zero never ends: the clock goes negative (`-01` seconds) and still rolls on multiples.
 * The direction toggle shows `revertedDirection` while counting up, `forwardDirection` while counting down; it applies from the next tick.
 * A roll during a roll restarts it from the current speed; during the winner snap it is ignored (`locked`).
-* Port: Go owns the timer (`internal/autoroll`, ticked by `internal/roulette`, ADR 014). The fourth field pair is seconds, so the display needs no per-frame interpolation.
+* Port: removed in P7.2 (ADR 018, which supersedes ADR 014). The port has no auto-roll timer; this section keeps Rulka's behavior for reference.
 
 ## 10. Sounds
 
@@ -279,7 +279,7 @@ Seen in Rulka at module defaults (see [Reference captures](Reference-Captures)):
 | Arrow tick (per active arrow) | `ARROW_SOUND_IMG` | `arrowImpact` | Sounds |
 | Winner | `ROLL_WINNER_IMG` | `rouletteStop` | Sounds |
 | Stop button | `SOUND_BUTTON_STOP_CLICK_IMG` | `wrongGuess` | Sounds |
-| Timer start / end / pause | common `TimerStart` / `TimerStop` / `ButtonClick` | `timerStart` / `timerStop` / `buttonClick` | Sounds |
+| Timer start / end / pause (not in the port, §9) | common `TimerStart` / `TimerStop` / `ButtonClick` | `timerStart` / `timerStop` / `buttonClick` | Sounds |
 
 * When a roll sound plays, background music pauses; it resumes when the winner sound ends. With the default (no roll sound), music keeps playing.
 * Hiding the module stops the spin and pauses the music.

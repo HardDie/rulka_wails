@@ -87,11 +87,8 @@ Paths are under frontend/src/assets/. Sounds were re-encoded to mono MP3.
 File in this repository                   Rulka asset name
 --------------------------------------------------------------
 sounds/arrowImpact.mp3                    AudioClip arrowImpact
-sounds/buttonClick.mp3                    AudioClip buttonClick
 sounds/rollMusic.mp3                      AudioClip rollMusic
 sounds/rouletteStop.mp3                   AudioClip rouletteStop
-sounds/timerStart.mp3                     AudioClip timerStart
-sounds/timerStop.mp3                      AudioClip timerStop
 sounds/wrongGuess.mp3                     AudioClip wrongGuess
 sprites/arrowLeft.png                     Sprite arrowLeft
 sprites/arrowNew.png                      Sprite arrowNew

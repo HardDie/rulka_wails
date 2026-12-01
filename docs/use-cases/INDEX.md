@@ -4,8 +4,8 @@
 |----|------|--------|--------|------|
 | UC-01 | Switch panel page | `frontend/src/components/Screen.svelte` | Implemented | [uc-01-switch-panel-tab.md](desktop-ui/uc-01-switch-panel-tab.md) |
 | UC-02 | Hear background music | `frontend/src/lib/sound.ts` | Implemented | [uc-02-background-music.md](desktop-ui/uc-02-background-music.md) |
-| UC-03 | Load a folder of images | `frontend/src/components/HomePage.svelte` | Implemented | [uc-03-load-folder.md](desktop-ui/uc-03-load-folder.md) |
-| UC-04 | Load a single image | `frontend/src/components/HomePage.svelte` | Implemented | [uc-04-load-image.md](desktop-ui/uc-04-load-image.md) |
+| UC-03 | Load a folder of images | `frontend/src/components/ImagesPage.svelte` | Implemented | [uc-03-load-folder.md](desktop-ui/uc-03-load-folder.md) |
+| UC-04 | Load a single image | `frontend/src/components/ImagesPage.svelte` | Implemented | [uc-04-load-image.md](desktop-ui/uc-04-load-image.md) |
 | UC-05 | Remove an image from the list | `frontend/src/components/ImagesPage.svelte` | Implemented | [uc-05-remove-image.md](desktop-ui/uc-05-remove-image.md) |
 | UC-06 | Cancel an image picker | `internal/bindings` | Implemented | [uc-06-cancel-picker.md](desktop-ui/uc-06-cancel-picker.md) |
 | UC-07 | Roll the roulette | `frontend/src/components/HomePage.svelte` | Implemented | [uc-07-roll.md](desktop-ui/uc-07-roll.md) |
@@ -18,8 +18,8 @@
 | UC-14 | Open a covered cell | `frontend/src/components/RouletteStrip.svelte` | Implemented | [uc-14-toggle-cover.md](desktop-ui/uc-14-toggle-cover.md) |
 | UC-15 | Switch the UI language | `frontend/src/components/SettingsPage.svelte` | Implemented | [uc-15-switch-language.md](desktop-ui/uc-15-switch-language.md) |
 | UC-16 | Show a tooltip | `frontend/src/components/Tooltip.svelte` | Implemented | [uc-16-show-tooltip.md](desktop-ui/uc-16-show-tooltip.md) |
-| UC-17 | Roll on a timer | `internal/autoroll` | Implemented | [uc-17-auto-roll.md](desktop-ui/uc-17-auto-roll.md) |
-| UC-18 | Count down to a roll | `internal/autoroll` | Implemented | [uc-18-count-down.md](desktop-ui/uc-18-count-down.md) |
+| UC-17 | Roll on a timer | `internal/autoroll` (removed, ADR 018) | Removed | [uc-17-auto-roll.md](desktop-ui/uc-17-auto-roll.md) |
+| UC-18 | Count down to a roll | `internal/autoroll` (removed, ADR 018) | Removed | [uc-18-count-down.md](desktop-ui/uc-18-count-down.md) |
 | UC-19 | View the roulette in OBS | `frontend/src/Overlay.svelte` | Implemented | [uc-19-view-in-obs.md](obs-overlay/uc-19-view-in-obs.md) |
 | UC-20 | Set up the OBS overlay | `frontend/src/components/ObsPage.svelte` | Implemented | [uc-20-set-up-obs.md](obs-overlay/uc-20-set-up-obs.md) |
 | UC-21 | Preview the OBS page in the app | `frontend/src/components/ObsPreview.svelte` | Implemented | [uc-21-preview-obs.md](obs-overlay/uc-21-preview-obs.md) |

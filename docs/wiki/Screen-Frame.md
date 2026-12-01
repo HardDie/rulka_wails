@@ -15,11 +15,10 @@ The module screen in Svelte: Rulka's work window and the port's plain panel with
 | `frontend/src/components/Sliced.svelte` | A sliced Unity Image filling its parent |
 | `frontend/src/components/Screen.svelte` | Canvas, work window, panel box, nav row and the open page; mounted by `App.svelte` |
 | `frontend/src/components/WorkWindow.svelte` | Work window: `RouletterBackground`, tinted `View/Border`, `RouletteStrip`; also mounted by the OBS page |
-| `frontend/src/components/HomePage.svelte` | Home: Images, Roulette and Auto-roll timer cards (P6.3) |
+| `frontend/src/components/HomePage.svelte` | Home: the Roulette card only (P6.3, P7.2) |
 | `frontend/src/components/ImagesPage.svelte` | Images: load card and the image list inside the panel (P6.4; [Content panel](Content-Panel)) |
-| `frontend/src/lib/home.ts` | Home rules: image count, last folder, which buttons are enabled |
+| `frontend/src/lib/home.ts` | Home and Images rules: image count, which buttons are enabled |
 | `frontend/src/components/UiCard.svelte`, `UiButton.svelte`, `UiField.svelte` | Plain style parts: card with title, text button, field with label and hint; for every new page |
-| `frontend/src/components/TimerInput.svelte` | Four timer fields (d, h, m, s) in the plain style; logic in `lib/timer.ts` |
 | `frontend/src/components/SettingsPage.svelte` | Settings: the eight cards of the form (P6.5; [Settings panel](Settings-Panel)) |
 | `frontend/src/components/SaveBar.svelte`, `LeaveDialog.svelte` | The Save bar of Settings and OBS, below the scrolling form; the Save / Discard / Stay dialog over the panel |
 | `frontend/src/components/UiNumber.svelte`, `UiRadio.svelte`, `UiCheck.svelte` | Plain style form controls (P6.5) |
@@ -38,20 +37,16 @@ The module screen in Svelte: Rulka's work window and the port's plain panel with
 
 ## Home page
 
-P6.3 (ADR 017 §5). `HomePage.svelte` fills `PanelPage` (`min-height: 100%`, `--ui-gap` padding) with three `UiCard`s. At 16:9 they fit without scrolling.
+P6.3 (ADR 017 §5), cut down in P7.2 (ADR 018). `HomePage.svelte` fills `PanelPage` (`min-height: 100%`, `--ui-gap` padding) with one `UiCard`. Image loading is on the Images page only ([Content panel](Content-Panel)); the auto-roll timer is removed.
 
 | Card | Controls | Calls |
 |------|----------|-------|
-| `HomeImages` | `LoadFolder`, `LoadImage`; `ImageCount`; `LastFolder` (ellipsis, full path as `title`, "None yet" before a load) | `OpenFolder`, `OpenFile` |
 | `HomeRoulette` | `Roll` (primary), `Stop`, `DeleteWinner`, `Shuffle` | `Spin`, `Stop` (after the stop click), `DeleteWinner`, `Regenerate` |
-| `HomeTimer` | `TimerClock`; `TimerToggle` (Start / Pause), `TimerStop`; `TimerUp` / `TimerDown`; `TimerPeriod` with its hint | `SetTimerClock`, `TimerToggle`, `TimerStop`, `TimerSwitchDirection`, `SetTimerPeriod` |
 
-* `App.svelte` passes the state and the same actions the old `MainWindow` had. `stop()` plays `SOUND_BUTTON_STOP_CLICK_IMG` first; Delete winner plays nothing. Timer sounds stay in `App.svelte` (`TimerSounds`).
-* Disabled: load buttons and Roll while `state.loading`; Delete winner while `state.winner` is empty (`lib/home.ts`). Go clears the winner on a spin and after a delete.
-* Direction: the current way has `aria-pressed="true"` and an accent frame; a click on the other button calls `TimerSwitchDirection`, a click on the current one does nothing.
-* `TimerInput` keeps `TimerFields`' rules: two digits, every keystroke sends all four fields, the typed text stays while focused, Go's value on blur. Each field has its unit after it (`PORT_TIMER_DAYS` …).
+* `App.svelte` passes the state and the same actions the old `MainWindow` had. `stop()` plays `SOUND_BUTTON_STOP_CLICK_IMG` first; Delete winner plays nothing.
+* Disabled: Roll while `state.loading`; Delete winner while `state.winner` is empty (`lib/home.ts`). Go clears the winner on a spin and after a delete.
 * `UiButton` is text only (`white-space: nowrap`): primary = accent fill, pressed = accent frame, disabled = 40 % opacity. The "Delete winner" row sizes buttons by their text (`.row.fit`), since the Russian label is long.
-* Text: `PORT_HOME_*` and `PORT_TIMER_*` in `port.json`.
+* Text: `PORT_HOME_*` in `port.json`. The Images page reuses `PORT_HOME_LOAD_*` and `PORT_HOME_IMAGE_COUNT`.
 
 ## Pages and the Save bar
 

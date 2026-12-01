@@ -1,13 +1,12 @@
 # Content panel
 
-The Images page of the panel (P6.4) and the load buttons on Home (P6.3). Decision record: ADR 017 §6 (`docs/architecture/017-simple-settings.md`). It replaced Rulka's tab 1 window (`ContentViewerWindow`) and its `Viewer` list over the work window (P3.4, ADR 011, now superseded).
+The Images page of the panel (P6.4); since P7.2 it is the only place that loads images (ADR 018). Decision record: ADR 017 §6 (`docs/architecture/017-simple-settings.md`). It replaced Rulka's tab 1 window (`ContentViewerWindow`) and its `Viewer` list over the work window (P3.4, ADR 011, now superseded).
 
 ## Files
 
 | File | Role |
 |------|------|
 | `frontend/src/components/ImagesPage.svelte` | The Images page: load card, the list, the empty text |
-| `frontend/src/components/HomePage.svelte` | Home's "Load folder" and "Load image" ([Screen frame](Screen-Frame#home-page)) |
 | `frontend/src/lib/home.ts` | Pure rules: `imageCount`, `canLoad`, `canClear`, `thumbRendering` |
 | `frontend/src/lib/backend.ts` | `content.openFile/openFolder/remove/clear` call the bindings |
 

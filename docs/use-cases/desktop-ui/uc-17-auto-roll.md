@@ -1,7 +1,11 @@
 # UC-17: Roll on a timer
 
+> Removed in P7.2 ([ADR 018](../../architecture/018-short-home.md)).
+> The port has no auto-roll timer; this text records the old behavior.
+> The ID stays reserved.
+
 **Module:** `internal/autoroll`, `frontend/src/components/HomePage.svelte`
-**Status:** Implemented
+**Status:** Removed
 **Actors:** Streamer
 **Goal:** The roulette rolls by itself every period
 **Preconditions:** Home is open; the timer is stopped

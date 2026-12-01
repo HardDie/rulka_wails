@@ -90,7 +90,7 @@ The page imports neither `backend.ts` nor `wailsjs/` (except erased type imports
 * **Stream.** `followStream('/events')`: on every `open` the next `state` is taken as is (the app may have restarted with lower versions); later states must pass `newer()` from `model.ts`. `EventSource` reconnects by itself after `retry: 1000`; when it gives up (readyState `CLOSED`, e.g. the server answered 503), the client opens a new one after 1 s.
 * **Clock.** Every `state` and `time` event's `at` goes to `Skew.add`: sample `at − Date.now()`; the estimate is the largest sample of the last 60 s (least network delay), 0 before the first. The `Animator` gets `Skew.clock()`: `Date.now() + skew`. A page joining mid-spin draws `offset(plan, now − startedAt)` at once.
 * **Clicks.** `RouletteStrip` gets no `onCellClick`: no `CellHit` buttons, nothing changes state.
-* **Sounds.** `Sound` with `defaultAudio()` (Web Audio), the same clips and `customSounds` volumes; `spinSounds` for roll, ticks and winner; `TimerSounds` for the auto-roll clips; background music from the start. A `pointerdown` calls `Sound.unlock` for a browser tab that blocked autoplay. `?sound=0`: no `Sound` at all.
+* **Sounds.** `Sound` with `defaultAudio()` (Web Audio), the same clips and `customSounds` volumes; `spinSounds` for roll, ticks and winner; background music from the start. A `pointerdown` calls `Sound.unlock` for a browser tab that blocked autoplay. `?sound=0`: no `Sound` at all.
 * **Not on the page.** Tooltips, i18n text, fonts in use, the panel, the Save button.
 
 ## Settings file

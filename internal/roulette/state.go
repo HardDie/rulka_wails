@@ -3,7 +3,6 @@ package roulette
 import (
 	"slices"
 
-	"rulka_wails/internal/autoroll"
 	"rulka_wails/internal/config"
 	"rulka_wails/internal/content"
 	"rulka_wails/internal/fit"
@@ -92,9 +91,6 @@ type State struct {
 	// Rolling is Rulka's rollingProcess != null: the Stop button works.
 	Rolling bool    `json:"rolling"`
 	Winner  *Winner `json:"winner"`
-
-	// AutoRoll is the auto-roll timer (TriggerTimer and Period).
-	AutoRoll autoroll.State `json:"autoRoll"`
 }
 
 // FieldSize is the cell area for c: the work window minus fieldSize.
@@ -128,8 +124,7 @@ func (s *Service) snapshotLocked() State {
 			Cells:    slices.Clone(s.cells),
 			Retained: s.retained(),
 		},
-		Rolling:  s.rolling,
-		AutoRoll: s.auto.t.State(),
+		Rolling: s.rolling,
 	}
 	if st.Items == nil {
 		st.Items = []Entry{}

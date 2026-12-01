@@ -1,15 +1,10 @@
-// Home page rules (ADR 017 §5): what the cards show and which buttons
-// are enabled. Pure: the page reads the roulette state through these.
+// Home and Images page rules (ADR 017 §5–6, ADR 018): what the pages
+// show and which buttons are enabled. Pure: they read the roulette state.
 import type {State} from './model'
 
 // Number of images in the list.
 export function imageCount(st: State | null | undefined): number {
   return st?.items?.length ?? 0
-}
-
-// Folder of the last successful load; '' before the first one.
-export function lastFolder(st: State | null | undefined): string {
-  return st?.lastFolder ?? ''
 }
 
 // Load and roll buttons: disabled while images load.

@@ -1,11 +1,8 @@
 # Rulka assets the Image Roulette port uses.
 # dest (under frontend/src/assets/)	type	Rulka name	path ID
 sounds/arrowImpact.mp3	AudioClip	arrowImpact	270
-sounds/buttonClick.mp3	AudioClip	buttonClick	274
 sounds/rollMusic.mp3	AudioClip	rollMusic	273
 sounds/rouletteStop.mp3	AudioClip	rouletteStop	278
-sounds/timerStart.mp3	AudioClip	timerStart	263
-sounds/timerStop.mp3	AudioClip	timerStop	264
 sounds/wrongGuess.mp3	AudioClip	wrongGuess	268
 sprites/arrowLeft.png	Sprite	arrowLeft	350
 sprites/arrowNew.png	Sprite	arrowNew	410

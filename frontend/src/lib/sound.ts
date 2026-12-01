@@ -2,11 +2,7 @@
 // The audio backend is injected, so Vitest records calls instead of playing.
 import type {Config} from './model'
 import type {Events, Frame} from './animator'
-import type {CommonClip} from './timer'
 import arrowImpact from '../assets/sounds/arrowImpact.mp3'
-import buttonClick from '../assets/sounds/buttonClick.mp3'
-import timerStart from '../assets/sounds/timerStart.mp3'
-import timerStop from '../assets/sounds/timerStop.mp3'
 import rollMusic from '../assets/sounds/rollMusic.mp3'
 import rouletteStop from '../assets/sounds/rouletteStop.mp3'
 import wrongGuess from '../assets/sounds/wrongGuess.mp3'
@@ -18,8 +14,6 @@ export const SoundId = {
   Winner: 'ROLL_WINNER_IMG',
   Music: 'BACKGROUND_MUSIC_IMG',
   StopClick: 'SOUND_BUTTON_STOP_CLICK_IMG',
-  // Manual timer stop (BUTTON_CLICK editor); no component plays it.
-  TimerStopClick: 'SOUND_TIMER_STOP_IMG',
 } as const
 export type SoundId = (typeof SoundId)[keyof typeof SoundId]
 
@@ -30,14 +24,6 @@ export const DEFAULT_CLIPS: Record<SoundId, string | null> = {
   [SoundId.Winner]: rouletteStop,
   [SoundId.Music]: rollMusic,
   [SoundId.StopClick]: wrongGuess,
-  [SoundId.TimerStopClick]: buttonClick,
-}
-
-// GlobalConfig.commonClips: the timer's fallback clips, volume 1.
-export const COMMON_CLIPS: Record<CommonClip, string> = {
-  TimerStart: timerStart,
-  TimerStop: timerStop,
-  ButtonClick: buttonClick,
 }
 
 // One playing clip.
@@ -295,12 +281,6 @@ export class Sound {
   // ClickSound on the Stop button.
   stopClick(): void {
     this.play(SoundId.StopClick)
-  }
-
-  // CustomAudio.PlayCommonClip: always at volume 1.
-  common(id: CommonClip): Voice | null {
-    if (this.disposed) return null
-    return this.backend.play(COMMON_CLIPS[id], 1, false)
   }
 
   dispose(): void {

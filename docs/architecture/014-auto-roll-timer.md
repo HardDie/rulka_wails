@@ -1,6 +1,6 @@
 # 14. Auto-roll timer: Go-owned, ticked by the service
 
-* **Status:** Accepted
+* **Status:** Superseded by [018](018-short-home.md)
 * **Date:** 2026-11-29
 * **Authors:** @HardDie
 

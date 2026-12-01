@@ -26,11 +26,7 @@ cancel := s.Subscribe(roulette.Func(func(st roulette.State) { /* push */ }))
 | `DeleteWinner()` | `DeleteWinnerRelatedContent` | Works at rest and while spinning. |
 | `ToggleCover(cell)` | click on a `CellCover` | Closed mode only. |
 | `ApplyConfig(c)` | settings Save | Clamps, applies under one lock, returns the applied config; see below. No IO. |
-| `TimerToggle()` | `CustomTimer.StartTimer` | Auto-roll play/pause; returns `start` or `pause`. |
-| `TimerStop()` | `StopTimer(true)` | Clock to zero; `false` before the first start. |
-| `TimerSwitchDirection()` | `SwitchDirection` | Applies from the next tick. |
-| `SetTimerClock(f)`, `SetTimerPeriod(f)` | field edits | Each field 0–99; read at the next start. |
-| `Close()` | | Stops the spin timer and the auto-roll tick. |
+| `Close()` | | Stops the spin timer. |
 | `Entry(id)` | | Entry by ID while the list, a cell or the pool refers to it. Image lookup. |
 
 A subscriber must not call a mutating method from inside `OnChange`: delivery holds the event lock. Start a goroutine for that.
@@ -47,8 +43,6 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
 | `Remove(i)`, `Clear()`, `Regenerate()` | same | |
 | `Spin()`, `Stop()`, `ToggleCover(cell)` | same | `false` if ignored |
 | `DeleteWinner()` | same | the entry, or `null` |
-| `TimerToggle()`, `TimerStop()`, `TimerSwitchDirection()` | same | `"start"`/`"pause"`; `false` if ignored |
-| `SetTimerClock(d, h, m, s)`, `SetTimerPeriod(d, h, m, s)` | same | |
 
 * Event `roulette:state` (`bindings.StateEvent`) carries every new `State`. In TS: `onState(cb)` and `watchState(cb)` from `frontend/src/lib/backend.ts`; generated types in `frontend/wailsjs/go/`.
 * Pickers open in the last folder if it still exists. Titles "Select Folder" / "Select Image", filter `*.png;*.jpg`.
@@ -78,9 +72,7 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
   "spin": {"plan": {"start": {}, "segments": [], "winner": 64, "final": 12802, "duration": 11.7},
            "startedAt": 1795953600000.0, "stop": false},
   "rolling": true,
-  "winner": null,
-  "autoRoll": {"running": true, "forward": true, "clock": [0, 0, 0, 7], "period": [0, 0, 0, 3],
-               "event": "start", "seq": 1}
+  "winner": null
 }
 ```
 
@@ -94,7 +86,7 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
 * At the end of a plan, play the winner sound (also when `plan.winner` is −1, as `AnnounceWinner(null)` does). The next state has `winner`.
 * `at` lets a remote view estimate its clock skew against `startedAt`.
 * No `unsaved` flag since P6.5: Go applies only what it saves, so the frontend computes "unsaved" from its draft (ADR 017 §7.4).
-* `autoRoll` is the auto-roll timer (ADR 014, `internal/autoroll`). `clock` and `period` are the four fields (days, hours, minutes, seconds); `clock` is written each tick, `period` at each start. A new `seq` means a new `event` (`start`, `pause`, `stop`, `end`); the frontend plays its sound once. Go ticks each whole second after a start and calls `Spin` in the same change when the period is hit.
+* No `autoRoll` since P7.2: the auto-roll timer is removed (ADR 018, which supersedes ADR 014).
 * Image fit is not sent: CSS `object-fit` on the padded box gives the rect of `internal/fit` (see [Mechanics](Mechanics) §6).
 
 ## Cell stream
@@ -119,7 +111,7 @@ So when a plan starts, Go runs these events up to the plan's highest offset. Eac
 | cell height, gap, cell mode | rebuild (new `gen`, offset 0, Fill) | `CheckCellParameters` |
 | cell width only | stop the spin, keep cells | `CheckCellParameters` width branch |
 | random mode | Reset + FillPresent | `ToggleDuplicates` |
-| speeds, timer | stored; next Spin/Stop uses them | read live each frame |
+| speeds | stored; next Spin/Stop uses them | read live each frame |
 | arrows, images, sprites, sounds | stored | views redraw |
 
 The field is the work window (1386 × 1040, swapped at 90°/270°) minus `fieldSize`.
@@ -136,5 +128,4 @@ The field is the work window (1386 × 1040, swapped at 90°/270°) minus `fieldS
 * Rulka disposes at most one cell per frame (the `foreach` over a changing list throws). The port has no frames.
 * Rulka empties the list view before the picker opens; the bindings clear only when it is cancelled (or the load replaces the list).
 * Disposing an empty cell: Rulka throws inside `MoveCells` (caught). The port returns nothing to the pool. No visible difference.
-* Auto-roll ticks fall exactly on whole seconds after a start. Rulka waits `WaitForSeconds(1)` and corrects drift above 0.1 s.
-* Auto-roll fields take digits only. Rulka's integer fields also take a leading minus.
+* Rulka's auto-roll timer is not ported (ADR 018; [Mechanics](Mechanics) §9).

@@ -136,35 +136,29 @@ Use options 1, 4, 6, 10 and 12.
    | `--ui-font-title` | `26px` | Card titles, nav |
 
 5. Home page (P6.3).
-   1. Card "Images": Load folder, Load image.
-      1. Image count and the last folder (ellipsis, full path as title).
+   1. Card "Images": removed in P7.2 ([ADR 018](018-short-home.md)).
+      1. Loading, count and Clear are on the Images page only.
    2. Card "Roulette": Roll (primary), Stop, Delete winner, Shuffle.
       1. Delete winner is disabled without a winner.
       2. Shuffle is `Regenerate`: refill the cells.
       3. Stop plays the stop click, as now.
-      4. Load and roll buttons are disabled while `state.loading`.
-   3. Card "Auto-roll timer" (ADR 014, unchanged logic).
-      1. Clock: four fields d, h, m, s, 0–99.
-      2. Start / Pause, Stop, direction (text: "Count down" / "Count up").
-      3. Period: four fields; hint "0: never rolls".
-      4. Timer fields stay live: the timer is runtime state, not a setting.
+      4. Roll is disabled while `state.loading`.
+   3. Card "Auto-roll timer": removed in P7.2 (ADR 018).
+      1. The timer is gone end to end; ADR 014 is superseded.
    4. No setting on Home; Rotate moves to Settings.
    5. Built in P6.3 as `HomePage.svelte`, `data-el="HomePage"`.
-      1. Cards: `HomeImages`, `HomeRoulette`, `HomeTimer`.
-      2. Buttons: `LoadFolder`, `LoadImage`, `Roll`, `Stop`, `DeleteWinner`, `Shuffle`.
-      3. Timer: `TimerClock`, `TimerPeriod`, `TimerToggle`, `TimerStop`, `TimerUp`, `TimerDown`.
-      4. Strings: `PORT_HOME_*`, `PORT_TIMER_*` in `port.json`.
-   6. Direction is two buttons, "Count up" and "Count down".
-      1. The current one has `aria-pressed` and an accent frame.
-      2. A click on the other calls `TimerSwitchDirection`.
-   7. Each timer field is followed by its unit: d, h, m, s.
-      1. The clock has no hint; the period has "0: never rolls".
+      1. Card: `HomeRoulette` (since P7.2).
+      2. Buttons: `Roll`, `Stop`, `DeleteWinner`, `Shuffle`.
+      3. Timer parts: removed in P7.2 (ADR 018).
+      4. Strings: `PORT_HOME_*` in `port.json`.
+   6. Timer direction buttons: removed in P7.2 (ADR 018).
+   7. Timer field units: removed in P7.2 (ADR 018).
    8. Delete winner waits for the next winner after a delete.
       1. Rulka allowed a second click on the empty centre cell; it did nothing.
       2. Go still accepts the call (UC-13).
-   9. Pure rules in `lib/home.ts`: count, last folder, enabled buttons.
-   10. Shared parts for P6.4–P6.6: `UiCard`, `UiButton`, `UiField`, `TimerInput`.
-   11. At 16:9 the three cards fit the page without scrolling.
+   9. Pure rules in `lib/home.ts`: count, enabled buttons.
+   10. Shared parts for P6.4–P6.6: `UiCard`, `UiButton`, `UiField`.
+   11. At 16:9 the card fits the page without scrolling.
 6. Images page (P6.4).
    1. Buttons: Load folder, Load image, Clear.
    2. Then the image count.
@@ -238,7 +232,7 @@ Use options 1, 4, 6, 10 and 12.
    8. Bindings kept.
       1. `Roulette`: `State`, `OpenFolder`, `OpenFile`, `Remove`, `Clear`.
       2. `Roulette`: `Spin`, `Stop`, `DeleteWinner`, `Regenerate`, `ToggleCover`.
-      3. `Roulette`: the timer methods (ADR 014).
+      3. `Roulette` timer methods: removed in P7.2 (ADR 018).
       4. `Overlay`: `Status`, `URL`, `CopyURL`; event `overlay:status`.
    9. Go service.
       1. `ApplyConfig(c) config.Config` replaces `UpdateConfig`, `Rotate`, `SetCellCount`.
@@ -529,6 +523,6 @@ Use options 1, 4, 6, 10 and 12.
 
 ### Neutral
 
-1. Timer fields stay live; the timer is not saved (ADR 014).
+1. The auto-roll timer is removed (ADR 018).
 2. Tints stay baked per sprite; their colors are now constant.
 3. The OBS page is unchanged.

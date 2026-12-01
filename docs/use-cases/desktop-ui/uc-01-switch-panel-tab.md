@@ -10,7 +10,7 @@
 
 1. The panel opens on the Home page.
 2. The user clicks a text button in the nav row.
-   1. Home: load, roll, stop, timer.
+   1. Home: roll, stop, delete winner, shuffle.
    2. Images: the image list.
    3. Settings: the settings.
    4. OBS: the OBS page (UC-20, UC-21).

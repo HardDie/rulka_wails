@@ -94,8 +94,7 @@ test.describe('images page at 1920x1080', () => {
     await el(page, 'ImagesLoadFolder').click()
     await expect(rows(page)).toHaveCount(0)
     await expect(el(page, 'ImagesEmpty')).toBeVisible()
-    await el(page, 'NavHome').click()
-    await expect(el(page, 'ImageCount')).toHaveText('0')
+    await expect(el(page, 'ImagesCount')).toHaveText('0')
   })
 
   test('the work window is not covered while Images is open', async ({page}) => {
@@ -149,14 +148,12 @@ test.describe('images page at 1920x1080', () => {
     })
   })
 
-  test('Home buttons load into the same list', async ({page}) => {
+  test('Home has no load buttons; Images loads (ADR 018)', async ({page}) => {
     await page.goto('/')
-    await el(page, 'LoadFolder').click()
+    await expect(el(page, 'HomePage')).toBeVisible()
+    for (const name of ['LoadFolder', 'LoadImage']) await expect(el(page, name)).toHaveCount(0)
     await el(page, 'NavImages').click()
-    await expect(rows(page)).toHaveCount(10)
-    await el(page, 'NavHome').click()
-    await el(page, 'LoadImage').click()
-    await el(page, 'NavImages').click()
+    await el(page, 'ImagesLoadImage').click()
     await expect(rows(page)).toHaveCount(1)
   })
 

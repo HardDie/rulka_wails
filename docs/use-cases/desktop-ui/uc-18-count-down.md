@@ -1,7 +1,11 @@
 # UC-18: Count down to a roll
 
+> Removed in P7.2 ([ADR 018](../../architecture/018-short-home.md)).
+> The port has no auto-roll timer; this text records the old behavior.
+> The ID stays reserved.
+
 **Module:** `internal/autoroll`, `frontend/src/components/HomePage.svelte`
-**Status:** Implemented
+**Status:** Removed
 **Actors:** Streamer
 **Goal:** The roulette rolls when a count-down reaches zero
 **Preconditions:** Home is open; the timer is stopped

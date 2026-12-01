@@ -63,7 +63,7 @@ Use option 1.
       3. `setConfig` sets every live voice to its ID's volume.
       4. So a Save, or the OBS stream, changes the playing music at once.
       5. Volume 0 is silent; volumes are clamped to 0–1.
-      6. Common clips (timer) stay at 1 and are not tracked.
+      6. No common clips since P7.2: the timer is gone (ADR 018).
 6. Clock: `now()` in ms on the `startedAt` scale.
    1. App: `Date.now()`, the same machine clock as Go.
    2. OBS (P4): pass a clock corrected by the skew, e.g. from `state.at`.

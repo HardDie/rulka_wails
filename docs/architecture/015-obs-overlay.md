@@ -232,7 +232,7 @@ Use options 1, 5, 6, 8, 10 and 12.
        1. `Sound.unlock` on the first `pointerdown`, as in the app.
        2. That listener changes no state.
     5. `?sound=0` mutes the page; the in-app preview (P4.6) uses it.
-    6. Auto-roll timer clips play too, as in the window (UC-18).
+    6. No timer clips: the auto-roll timer is gone (ADR 018).
     7. The preview is an iframe of the page in tab 2 (ADR 016 §10).
        1. Host `127.0.0.1` passes §8.4; no frame headers are sent.
 18. Changed by [ADR 017](017-simple-settings.md), from P6.6.

@@ -1,30 +1,3 @@
-export namespace autoroll {
-	
-	export class State {
-	    running: boolean;
-	    forward: boolean;
-	    clock: number[];
-	    period: number[];
-	    event: string;
-	    seq: number;
-	
-	    static createFrom(source: any = {}) {
-	        return new State(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.running = source["running"];
-	        this.forward = source["forward"];
-	        this.clock = source["clock"];
-	        this.period = source["period"];
-	        this.event = source["event"];
-	        this.seq = source["seq"];
-	    }
-	}
-
-}
-
 export namespace bindings {
 	
 	export class OverlayForm {
@@ -529,7 +502,6 @@ export namespace roulette {
 	    spin?: Spin;
 	    rolling: boolean;
 	    winner?: Winner;
-	    autoRoll: autoroll.State;
 	
 	    static createFrom(source: any = {}) {
 	        return new State(source);
@@ -550,7 +522,6 @@ export namespace roulette {
 	        this.spin = this.convertValues(source["spin"], Spin);
 	        this.rolling = source["rolling"];
 	        this.winner = this.convertValues(source["winner"], Winner);
-	        this.autoRoll = this.convertValues(source["autoRoll"], autoroll.State);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

@@ -33,15 +33,8 @@ Rulka plays sounds by ID. The module's `AudioStore` binds each ID to a default c
 | `ROLL_WINNER_IMG` | `rouletteStop` | Winner announced (`Roulette.AnnounceWinner`) |
 | `BACKGROUND_MUSIC_IMG` | `rollMusic` | Module shown; loops (`GameModule.PlayMusic`) |
 | `SOUND_BUTTON_STOP_CLICK_IMG` | `wrongGuess` | Stop button click (`ClickSound`) |
-| `SOUND_TIMER_STOP_IMG` | `buttonClick` | Listed in the store; no component plays this ID |
 
-Timers fall back to common clips (`GlobalConfig.commonClips`) when their own IDs are not loaded:
-
-| Common ID | Clip | Played when |
-|-----------|------|-------------|
-| `ButtonClick` | `buttonClick` | Timer pause (`CustomTimer.StartTimer` while running) |
-| `TimerStart` | `timerStart` | Timer starts |
-| `TimerStop` | `timerStop` | Timer ends by itself |
+Rulka's store also lists `SOUND_TIMER_STOP_IMG` (clip `buttonClick`), and its timers fall back to the common clips `ButtonClick`, `TimerStart` and `TimerStop` (`GlobalConfig.commonClips`). The port has no auto-roll timer since P7.2 (ADR 018), so those three clips are not copied.
 
 ## Fonts
 
@@ -59,11 +52,8 @@ Wine Tahoma has Tahoma's metrics, so text keeps its size and line breaks. CSS sh
 | File | Rulka name | Source | Size | 9-slice (l b r t) | Used by |
 |------|------------|--------|------|-------------------|---------|
 | `sounds/arrowImpact.mp3` | AudioClip `arrowImpact` | `sharedassets0.assets` #270 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/ARROW_SOUND |
-| `sounds/buttonClick.mp3` | AudioClip `buttonClick` | `sharedassets0.assets` #274 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/BUTTON_CLICK |
 | `sounds/rollMusic.mp3` | AudioClip `rollMusic` | `sharedassets0.assets` #273 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/BACKGROUND_MUSIC |
 | `sounds/rouletteStop.mp3` | AudioClip `rouletteStop` | `sharedassets0.assets` #278 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/ROLL_WINNER |
-| `sounds/timerStart.mp3` | AudioClip `timerStart` | `sharedassets0.assets` #263 |  |  | GlobalConfig.commonClips (timer fallback) |
-| `sounds/timerStop.mp3` | AudioClip `timerStop` | `sharedassets0.assets` #264 |  |  | GlobalConfig.commonClips (timer fallback) |
 | `sounds/wrongGuess.mp3` | AudioClip `wrongGuess` | `sharedassets0.assets` #268 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/STOP_BUTTON_CLICK |
 | `sprites/arrowLeft.png` | Sprite `arrowLeft` | `sharedassets0.assets` #350 | 122×92 |  | WorkWindow/ArrowLeft; CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor (5) |
 | `sprites/arrowNew.png` | Sprite `arrowNew` | `sharedassets0.assets` #410 | 133×99 |  | WorkWindow/ArrowRight; CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor (6) |

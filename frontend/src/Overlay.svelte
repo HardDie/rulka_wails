@@ -8,7 +8,6 @@
   import WorkWindow from './components/WorkWindow.svelte'
   import {Animator, type Events, type Frame} from './lib/animator'
   import {defaultAudio, Sound, spinSounds, type AudioBackend} from './lib/sound'
-  import {TimerSounds} from './lib/timer'
   import {followStream, pageScale, placeWindow, Skew, soundOn, type StreamOptions} from './lib/overlay'
   import type {State} from './lib/model'
 
@@ -38,7 +37,6 @@
     const draw = (f: Frame) => (frame = f)
     const events: Events = sound ? spinSounds(sound, draw) : {frame: draw}
     const anim = new Animator(events, skew.clock())
-    const timerSounds = new TimerSounds()
     sound?.startMusic()
     const close = followStream(url, {
       at: (t) => skew.add(t),
@@ -46,8 +44,6 @@
         st = next
         sound?.setConfig(next.config)
         anim.update(next)
-        const clip = timerSounds.next(next.autoRoll)
-        if (clip) sound?.common(clip)
       },
     }, stream)
     // A plain browser tab may block audio until a gesture; it changes no state.

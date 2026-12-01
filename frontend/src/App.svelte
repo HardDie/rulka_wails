@@ -7,11 +7,10 @@
   import LeaveDialog from './components/LeaveDialog.svelte'
   import ObsPage from './components/ObsPage.svelte'
   import Tooltip from './components/Tooltip.svelte'
-  import {content, obs, roulette, settings, timer, watchState, type State} from './lib/backend'
+  import {content, obs, roulette, settings, watchState, type State} from './lib/backend'
   import {setLanguage} from './lib/i18n'
   import {Animator, type Frame} from './lib/animator'
   import {defaultAudio, Sound, spinSounds} from './lib/sound'
-  import {TimerSounds} from './lib/timer'
   import {OBS_DEFAULT, type ObsStatus} from './lib/obs'
   import {START_PAGE, type PageId} from './lib/nav'
   import {asksOnLeave, canSave, draftOf, formOf, isDirty, validate, type Draft, type Form} from './lib/form'
@@ -88,15 +87,12 @@
   $effect(() => {
     sound = new Sound(defaultAudio())
     const anim = new Animator(spinSounds(sound, (f) => (frame = f)))
-    const timerSounds = new TimerSounds()
     sound.startMusic()
     settings.get().then((f) => f && loaded(f))
     const off = watchState((next) => {
       st = next
       sound?.setConfig(next.config)
       anim.update(next)
-      const clip = timerSounds.next(next.autoRoll)
-      if (clip) sound?.common(clip)
     })
     const unlock = () => sound?.unlock()
     window.addEventListener('pointerdown', unlock)
@@ -117,17 +113,10 @@
       {#if p === 'home'}
         <HomePage
           state={st}
-          onOpenFolder={content.openFolder}
-          onOpenFile={content.openFile}
           onRoll={roulette.spin}
           onStop={stop}
           onDeleteWinner={roulette.deleteWinner}
           onShuffle={roulette.regenerate}
-          onTimerToggle={timer.toggle}
-          onTimerStop={timer.stop}
-          onTimerDirection={timer.switchDirection}
-          onTimerClock={timer.setClock}
-          onTimerPeriod={timer.setPeriod}
         />
       {:else if p === 'images'}
         <ImagesPage

@@ -1,6 +1,6 @@
 # Settings panel
 
-The Settings page of the plain panel (P6.5) and the save model shared with the OBS page. Decision record: ADR 017 (`docs/architecture/017-simple-settings.md`) §7–§10; it supersedes ADR 012's live apply. Fields, defaults and ranges: [Config](Config). The Home page (roll, load, timer) is in [Screen frame](Screen-Frame#home-page).
+The Settings page of the plain panel (P6.5) and the save model shared with the OBS page. Decision record: ADR 017 (`docs/architecture/017-simple-settings.md`) §7–§10; it supersedes ADR 012's live apply. Fields, defaults and ranges: [Config](Config). The Home page (roll, stop, delete winner, shuffle) is in [Screen frame](Screen-Frame#home-page).
 
 ## Files
 
@@ -76,13 +76,7 @@ Strings: `PORT_SET_*` in `port.json` (ADR 017 §10). The "Order" and "Size" hint
 
 ## Auto-roll timer
 
-Since P6.3 the timer is the Home page's "Auto-roll timer" card: see [Screen frame](Screen-Frame#home-page). Go owns the timer (ADR 014, [Mechanics](Mechanics) §9); the page only draws `state.autoRoll` and forwards clicks.
-
-* Fields (`TimerInput.svelte`): four inputs of two digits each, grey placeholder `00`. Every keystroke sends all four fields (`SetTimerClock` / `SetTimerPeriod`); while focused the typed text stays, on blur the field shows Go's value (`lib/timer.ts`).
-* "Start" / "Pause" (`TimerToggle`), "Stop" (`TimerStop`): clock to zero (silent, as in Rulka).
-* "Count up" / "Count down": the direction; the current one is pressed.
-* Sounds (`TimerSounds`): `TimerStart` on start, `ButtonClick` on pause, `TimerStop` when a count-down ends; common clips at volume 1.
-* Timer fields stay live: the timer is runtime state, not a setting.
+Removed in P7.2 (ADR 018, which supersedes ADR 014). Rulka's timer is described in [Mechanics](Mechanics) §9; the port has no timer card, bindings or state.
 
 ## Removed in P6.5
 

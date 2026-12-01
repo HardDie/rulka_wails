@@ -14,9 +14,6 @@
 // state ends on a timer at its duration, like Go's finish: offset =
 // plan.final, `winner` set, the winner uncovered in Closed mode.
 // A delete during a spin uses the rest offset: the mock does not evaluate plans.
-// The auto-roll timer follows internal/autoroll as the service ticks it:
-// a tick each second after a start; a period hit is Go's Spin, recorded in
-// `__wailsCalls` as ['Spin', 'timer']; a count-down ends at zero.
 // The overlay follows overlay.Server without a real listener: a port in
 // `overlayBusy` fails like a busy one (not a Save error); status changes
 // go out as `overlay:status`. CopyURL puts the URL in `window.__wailsClipboard`.
@@ -130,71 +127,7 @@ export function installWailsMock({state, folder = [], overlayBusy = []}: MockOpt
     emit()
     return true
   }
-  // Auto-roll timer.
-  const timer = () => (st.autoRoll ??= {
-    running: false, forward: true, clock: [0, 0, 0, 0], period: [0, 0, 0, 0], event: '', seq: 0,
-  })
-  const seconds = (f: number[]) => ((f[0] * 24 + f[1]) * 60 + f[2]) * 60 + f[3]
-  const split = (n: number) => [n / 86400, (n % 86400) / 3600, (n % 3600) / 60, n % 60].map((x) => Math.trunc(x) || 0)
-  const clampFields = (f: number[]) => f.map((v) => Math.min(Math.max(v, 0), 99))
-  let cur = 0
-  let period = 0
-  let begun = false
-  let tick: ReturnType<typeof setTimeout> | null = null
-  const event = (e: string) => {
-    timer().event = e
-    timer().seq++
-  }
-  const halt = () => {
-    if (tick) clearTimeout(tick)
-    tick = null
-  }
-  const tickOnce = () => {
-    const a = timer()
-    cur += a.forward ? 1 : -1
-    a.clock = split(cur)
-    if (period > 0 && cur % period === 0) calls.push(['Spin', 'timer'])
-    if (cur === 0) {
-      a.running = false
-      event('end')
-      tick = null
-    } else {
-      tick = setTimeout(tickOnce, 1000)
-    }
-    emit()
-  }
-  const timerCalls: Record<string, (...a: any[]) => unknown> = {
-    TimerToggle: () => {
-      const a = timer()
-      halt()
-      if (a.running) {
-        a.running = false
-        event('pause')
-      } else {
-        cur = seconds(a.clock)
-        period = seconds(a.period)
-        a.period = split(period)
-        a.running = begun = true
-        event('start')
-        tick = setTimeout(tickOnce, 1000)
-      }
-      emit()
-      return timer().event
-    },
-    TimerStop: () => {
-      if (!begun) return false
-      halt()
-      Object.assign(timer(), {running: false, clock: [0, 0, 0, 0]})
-      event('stop')
-      emit()
-      return true
-    },
-    TimerSwitchDirection: () => ((timer().forward = !timer().forward), emit(), null),
-    SetTimerClock: (...f: number[]) => ((timer().clock = clampFields(f)), emit(), null),
-    SetTimerPeriod: (...f: number[]) => ((timer().period = clampFields(f)), emit(), null),
-  }
   const content: Record<string, (...a: any[]) => unknown> = {
-    ...timerCalls,
     State: () => (arm(), st),
     // A load remembers its folder, like content.Library.
     // `window.__wailsPickerCancel = true`: the picker is closed; the list clears (UC-06).

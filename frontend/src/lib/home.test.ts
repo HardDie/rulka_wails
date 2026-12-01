@@ -1,14 +1,12 @@
 import {describe, expect, it} from 'vitest'
-import {canClear, canDeleteWinner, canLoad, imageCount, lastFolder, thumbRendering} from './home'
+import {canClear, canDeleteWinner, canLoad, imageCount, thumbRendering} from './home'
 import {makeState} from '../../test/states'
 
 describe('home rules', () => {
-  it('count and last folder, with and without a state', () => {
+  it('count, with and without a state', () => {
     expect(imageCount(null)).toBe(0)
-    expect(lastFolder(undefined)).toBe('')
-    const st = {...makeState({images: 10}), lastFolder: '/pics'}
-    expect(imageCount(st)).toBe(10)
-    expect(lastFolder(st)).toBe('/pics')
+    expect(imageCount(undefined)).toBe(0)
+    expect(imageCount(makeState({images: 10}))).toBe(10)
   })
 
   it('load and roll wait for a running load', () => {

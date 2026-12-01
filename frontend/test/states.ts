@@ -51,7 +51,6 @@ export function makeState(opts: {images?: number; cells?: number[]; rotation?: n
     strip: {gen: 1, offset: 0, high: 0, touched: 0, first: 0, cells, retained: []},
     spinning: false,
     rolling: false,
-    autoRoll: {running: false, forward: true, clock: [0, 0, 0, 0], period: [0, 0, 0, 0], event: '', seq: 0},
   } as unknown as State
 }
 
