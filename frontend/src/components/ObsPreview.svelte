@@ -21,7 +21,7 @@
     <!-- View only: the page takes no clicks, keys or wheel. -->
     <iframe data-el="ObsPreviewFrame" src={url} title={$t('PORT_OBS_PREVIEW')} tabindex="-1" scrolling="no"></iframe>
   {:else}
-    <div class="off" data-el="ObsPreviewOff" data-i18n="PORT_OBS_PREVIEW_OFF">{$t('PORT_OBS_PREVIEW_OFF')}</div>
+    <div class="off rk-control" data-el="ObsPreviewOff" data-i18n="PORT_OBS_PREVIEW_OFF">{$t('PORT_OBS_PREVIEW_OFF')}</div>
   {/if}
 </div>
 
@@ -50,8 +50,6 @@
     align-items: center;
     justify-content: center;
     padding: 0 32px;
-    border: 1px dashed var(--ui-line);
-    border-radius: var(--ui-radius);
     color: var(--ui-muted);
     font-size: var(--ui-font-small);
     line-height: 1.2;

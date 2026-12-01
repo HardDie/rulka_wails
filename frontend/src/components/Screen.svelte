@@ -1,5 +1,6 @@
 <!--
-  The Image Roulette screen: Rulka's work window and the port's plain panel (ADR 017).
+  The Image Roulette screen: Rulka's work window and the port's panel (ADR 017),
+  in Rulka's look (ADR 020): bookmark tabs over a blue frame.
   Laid out in reference px, then scaled like Unity's Canvas Scaler (ADR 008).
   The work window is WorkWindow.svelte, shared with the OBS page.
   The panel: a row of icon buttons (lib/nav.ts), then the open page from the `panel` snippet.
@@ -61,6 +62,7 @@
         {#each PAGES as p (p.id)}
           <button
             type="button"
+            class="rk-tab"
             data-el={p.el}
             data-i18n={p.label}
             aria-current={ariaCurrent(page, p.id)}
@@ -77,6 +79,8 @@
             /></button>
         {/each}
       </nav>
+      <!-- Rulka's blue frame under the tabs; the open tab covers its top line. -->
+      <div class="frame rk-window" data-el="PanelFrame" aria-hidden="true"></div>
       {#key page}
         <div class="page" data-el="PanelPage" data-page={page}>{@render panel?.(page)}</div>
       {/key}
@@ -115,7 +119,8 @@
     height: var(--work-height);
   }
 
-  /* Panel: right column, stretched vertically (ADR 017 §2). */
+  /* Panel: right column, stretched vertically (ADR 017 §2).
+     The 1 px border keeps the boxes of ADR 017; the frame is drawn inside. */
   .panel {
     position: absolute;
     right: var(--panel-right);
@@ -125,34 +130,47 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--ui-line);
-    border-radius: var(--ui-radius);
-    background: var(--ui-bg);
+    border: 1px solid transparent;
     color: var(--ui-text);
     font-family: var(--font-ui);
     font-size: var(--ui-font);
   }
 
+  /* From the tabs' bottom ring to the panel bottom; over the page, not clickable. */
+  .frame {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--nav-height) - var(--rk-ring));
+    bottom: 0;
+    z-index: 2;
+    background: none;
+    pointer-events: none;
+  }
+
   .nav {
     display: flex;
     flex: none;
+    gap: 4px;
     height: var(--nav-height);
-    border-bottom: 1px solid var(--ui-line);
     box-sizing: border-box;
   }
 
-  /* Icon buttons (P7.4). The underline is an inset shadow, so the 64 px
-     icon keeps its full box; its transparent margin covers the line. */
+  /* Bookmark tabs (P8.3) with icons (P7.4). The open tab sits above the
+     frame, its dark centre hiding the frame line: tab and page join. */
   .nav button {
+    position: relative;
+    z-index: 1;
     flex: 1 1 0;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
-    border: 0;
-    overflow: hidden;
-    background: none;
     cursor: pointer;
+  }
+
+  .nav button[aria-current='page'] {
+    z-index: 3;
   }
 
   .nav img {
@@ -175,13 +193,9 @@
     opacity: 1;
   }
 
-  .nav button[aria-current='page'] {
-    box-shadow: inset 0 -4px 0 var(--ui-accent);
-  }
-
   .nav button:focus-visible {
     outline: 2px solid var(--ui-accent);
-    outline-offset: -2px;
+    outline-offset: -4px;
   }
 
   /* The open page scrolls; Settings and OBS scroll their form above the Save bar. */

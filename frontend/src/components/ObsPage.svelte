@@ -1,5 +1,5 @@
 <!--
-  The OBS page (ADR 017 §11): the overlay controls in the plain style.
+  The OBS page (ADR 017 §11): the overlay controls in Rulka's look (ADR 020).
   Card "OBS page": Enabled and Port edit the settings draft; the Save bar
   below the page sends them with the rest of the form (Settings.Save).
   Cards "Status" and "Preview" show the applied server, not the draft:
@@ -123,9 +123,10 @@
 
   .dot {
     flex: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
+    /* A pixel square with a black edge, like Rulka's sliderFill. */
+    width: 14px;
+    height: 14px;
+    box-shadow: 0 0 0 2px #000;
     background: var(--ui-muted);
   }
 

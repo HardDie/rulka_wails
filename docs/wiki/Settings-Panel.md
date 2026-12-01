@@ -1,6 +1,6 @@
 # Settings panel
 
-The Settings page of the plain panel (P6.5) and the save model shared with the OBS page. Decision record: ADR 017 (`docs/architecture/017-simple-settings.md`) §7–§10; it supersedes ADR 012's live apply. Fields, defaults and ranges: [Config](Config). The Home page (roll, stop, delete winner, shuffle) is in [Screen frame](Screen-Frame#home-page).
+The Settings page of the panel (P6.5; Rulka's look since P8.3, ADR 020) and the save model shared with the OBS page. Decision record: ADR 017 (`docs/architecture/017-simple-settings.md`) §7–§10; it supersedes ADR 012's live apply. Fields, defaults and ranges: [Config](Config). The Home page (roll, stop, delete winner, shuffle) is in [Screen frame](Screen-Frame#home-page).
 
 ## Files
 

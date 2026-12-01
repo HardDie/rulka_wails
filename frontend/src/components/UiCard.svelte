@@ -1,4 +1,5 @@
-<!-- A card of the plain panel style (ADR 017 §4): a title, then its content. -->
+<!-- A group card in Rulka's look (ADR 020): a centred title as in Rulka's
+     settings window, then the content in a dark olive ring. -->
 <script lang="ts">
   import type {Snippet} from 'svelte'
   import {t} from '../lib/i18n'
@@ -13,7 +14,7 @@
   let {el, heading, children}: Props = $props()
 </script>
 
-<section class="card" data-el={el}>
+<section class="card rk-group" data-el={el}>
   <h2 class="title" data-i18n={heading}>{$t(heading)}</h2>
   {@render children?.()}
 </section>
@@ -23,10 +24,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: var(--ui-gap);
-    border: 1px solid var(--ui-line);
-    border-radius: var(--ui-radius);
-    background: var(--ui-card);
+    padding: 6px 4px 10px;
   }
 
   .title {
@@ -34,5 +32,6 @@
     font-size: var(--ui-font-title);
     font-weight: 400;
     line-height: 1.2;
+    text-align: center;
   }
 </style>

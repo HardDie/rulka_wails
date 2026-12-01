@@ -93,6 +93,10 @@ sounds/wrongGuess.mp3                     AudioClip wrongGuess
 sprites/arrowLeft.png                     Sprite arrowLeft
 sprites/arrowNew.png                      Sprite arrowNew
 sprites/commonBorder.png                  Sprite commonBorder
+sprites/contorlWindow.png                 Sprite contorlWindow
+sprites/commonBorderBookmark.png          Sprite commonBorderBookmark
+sprites/commonBorderFill.png              Sprite commonBorderFill
+sprites/UICheckMark.png                   Sprite UICheckMark
 icons/iconImageRoulette.png               Sprite iconImageRoulette
 icons/iconImageViewer.png                 Sprite iconImageViewer
 icons/iconSettings.png                    Sprite iconSettings

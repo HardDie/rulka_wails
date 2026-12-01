@@ -164,9 +164,11 @@
     flex-direction: column;
   }
 
+  /* Inside the panel frame's ring, so the scrollbar shows (ADR 020). */
   .scroll {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    margin: 0 var(--rk-ring);
   }
 </style>

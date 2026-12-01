@@ -41,8 +41,9 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--ui-gap);
-    padding: 12px var(--ui-gap);
-    border-top: 1px solid var(--ui-line);
+    /* Inside the panel frame's ring (ADR 020): 10 px on the sides and below. */
+    padding: 10px calc(var(--rk-ring) + 12px) calc(var(--rk-ring) + 6px);
+    border-top: 2px solid var(--rk-olive-dark);
     background: var(--ui-bg);
     font-family: var(--font-ui);
   }

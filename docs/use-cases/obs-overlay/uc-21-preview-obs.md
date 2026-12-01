@@ -9,7 +9,7 @@
 ## Main scenario (happy path)
 
 1. The streamer opens the OBS page.
-2. The "Preview" card has a dashed frame: the preview needs a running page.
+2. The "Preview" card has a framed placeholder: the preview needs a running page.
 3. The streamer turns the OBS page on (UC-20, step 3).
 4. The frame becomes the OBS page itself.
    1. The same URL as OBS, plus `?sound=0`.
@@ -22,10 +22,10 @@
 
 ## Alternative scenarios and errors
 
-* **3a. The port is busy:** The status is "Error"; the dashed frame stays.
+* **3a. The port is busy:** The status is "Error"; the framed placeholder stays.
 * **3b. The port changes while running:** The preview loads the new URL.
   * A busy new port: the preview keeps the old one, which still serves.
-* **3c. The streamer turns the page off:** The dashed frame comes back.
+* **3c. The streamer turns the page off:** The framed placeholder comes back.
 * **4a. The preview cannot reach the page:** The pane stays dark.
   * OBS uses the same URL; check it in a browser.
 

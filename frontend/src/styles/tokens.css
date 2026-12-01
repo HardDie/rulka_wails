@@ -42,20 +42,27 @@
   --panel-bottom: 20px;
   --nav-height: 64px;
 
-  /* Plain style of the panel (ADR 017 §4). */
+  /* Text and spacing of the panel (ADR 017 §4; frames: ADR 020). */
   --ui-bg: #121212;
-  --ui-card: #1e1e1e;
-  --ui-line: #3a3a3a;
   --ui-text: #ffffff;
   --ui-muted: #a0a0a0;
   --ui-accent: #26b633;
-  --ui-on-accent: #121212;
   --ui-danger: #c71f29;
-  --ui-radius: 6px;
   --ui-gap: 16px;
   --ui-font: 22px;
   --ui-font-small: 18px;
   --ui-font-title: 26px;
+
+  /* Rulka's colors for the panel (ADR 020; lib/look.ts LOOK_COLORS). */
+  --rk-blue: #387ccd;
+  --rk-olive: #a9af47;
+  --rk-olive-dark: #62661a;
+  --rk-on-olive: #121212;
+  --rk-row: #133b17;
+  --rk-shell: #212121;
+  --rk-red: #c71f29;
+  /* Ring of the panel frame: 2 px outline, 6 px color, 2 px outline. */
+  --rk-ring: 10px;
 
   /* Buttons. */
   --button-size: 64px;

@@ -1,4 +1,5 @@
-<!-- A one-of-many group of the plain panel style (ADR 017 §4): text radios, no icons.
+<!-- A one-of-many group in Rulka's look (ADR 020): text radios, no icons;
+     real inputs over drawn boxes (styles/look.css .rk-choice).
      Option `label` is an i18n key; `text` is shown as is (degrees). -->
 <script lang="ts" generics="V extends string | number">
   import {t} from '../lib/i18n'
@@ -23,8 +24,9 @@
 
 <div class="ui-radio" class:row data-el={el} role="radiogroup">
   {#each options as o (o.value)}
-    <label class="option" data-el="{el}/{o.value}">
+    <label class="option rk-choice" data-el="{el}/{o.value}">
       <input type="radio" name={el} value={o.value} checked={o.value === value} onchange={() => onchange?.(o.value)} />
+      <span class="box rk-control" aria-hidden="true"></span>
       {#if o.label}
         <span data-i18n={o.label}>{$t(o.label)}</span>
       {:else}
@@ -45,25 +47,5 @@
     flex-direction: row;
     flex-wrap: wrap;
     gap: 6px 20px;
-  }
-
-  .option {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-  }
-
-  input {
-    width: 22px;
-    height: 22px;
-    margin: 0;
-    accent-color: var(--ui-accent);
-    cursor: pointer;
-  }
-
-  input:focus-visible {
-    outline: 2px solid var(--ui-accent);
-    outline-offset: 2px;
   }
 </style>

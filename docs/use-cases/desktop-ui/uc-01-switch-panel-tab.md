@@ -15,7 +15,7 @@
    3. Settings: the settings.
    4. OBS: the OBS page (UC-20, UC-21).
 3. That page opens below the nav row.
-   1. Its icon is bright, with a green underline.
+   1. Its icon is bright; its tab joins the blue frame.
    2. The other icons are dimmed.
 4. The previous page is unmounted.
 5. The work window keeps its place and size.

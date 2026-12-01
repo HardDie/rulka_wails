@@ -1,4 +1,5 @@
-<!-- A number field of the plain panel style (ADR 017 §8): digits only, no clamping.
+<!-- A number field (ADR 017 §8) in Rulka's look (ADR 020): digits only, no clamping.
+     Rulka's contorlWindow input frame, centred text; red ring when invalid.
      Empty is NaN. Out of range (`error`) turns it red; the field shows the
      "Allowed: min–max" text itself only when `message` is set. -->
 <script lang="ts">
@@ -29,6 +30,8 @@
 
 <span class="ui-number" data-el={el} data-invalid={error ? '' : null}>
   <input
+    class="rk-control"
+    class:rk-danger={!!error}
     type="text"
     inputmode="numeric"
     spellcheck="false"
@@ -51,26 +54,15 @@
   }
 
   input {
-    box-sizing: border-box;
     width: 120px;
-    height: 44px;
-    padding: 0 10px;
-    border: 1px solid var(--ui-line);
-    border-radius: var(--ui-radius);
-    background: var(--ui-bg);
-    color: var(--ui-text);
-    font: inherit;
-    font-size: var(--ui-font);
+    height: 48px;
+    padding: 0 12px;
+    text-align: center;
   }
 
   input:focus-visible {
     outline: 2px solid var(--ui-accent);
     outline-offset: 2px;
-  }
-
-  [data-invalid] input {
-    border-color: var(--ui-danger);
-    box-shadow: inset 0 0 0 1px var(--ui-danger);
   }
 
   .unit {

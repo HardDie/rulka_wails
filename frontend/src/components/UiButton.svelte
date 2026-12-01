@@ -1,5 +1,6 @@
-<!-- A text button of the plain panel style (ADR 017 §4). No icons.
-     `primary` uses the accent fill; `pressed` marks the chosen option of a group. -->
+<!-- A text button in Rulka's look (ADR 020; styles/look.css). No icons.
+     Rulka's contorlWindow frame; `primary` is the olive plate.
+     `pressed` marks the chosen option of a group. -->
 <script lang="ts">
   import {t} from '../lib/i18n'
 
@@ -20,6 +21,8 @@
   type="button"
   class="ui-button"
   class:primary
+  class:rk-control={!primary}
+  class:rk-primary={primary}
   data-el={el}
   data-i18n={label}
   {disabled}
@@ -30,41 +33,14 @@
 <style>
   .ui-button {
     min-height: 48px;
-    padding: 6px 12px;
-    border: 1px solid var(--ui-line);
-    border-radius: var(--ui-radius);
-    background: var(--ui-bg);
-    color: var(--ui-text);
-    font: inherit;
-    font-size: var(--ui-font);
+    padding: 6px 10px;
     line-height: 1.15;
     white-space: nowrap;
-    cursor: pointer;
   }
 
-  .ui-button:hover:not(:disabled) {
-    border-color: var(--ui-muted);
-  }
-
-  .primary {
-    border-color: var(--ui-accent);
-    background: var(--ui-accent);
-    color: var(--ui-on-accent);
-  }
-
-  /* The chosen option of a group: accent frame, not the primary fill. */
+  /* The chosen option of a group: the primary plate's color as text. */
   .ui-button[aria-pressed='true'] {
-    border-color: var(--ui-accent);
-    box-shadow: inset 0 0 0 1px var(--ui-accent);
-  }
-
-  .primary:hover:not(:disabled) {
-    border-color: var(--ui-text);
-  }
-
-  .ui-button:disabled {
-    opacity: 0.4;
-    cursor: default;
+    color: var(--rk-olive);
   }
 
   .ui-button:focus-visible {

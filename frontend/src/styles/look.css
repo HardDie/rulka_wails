@@ -1,0 +1,191 @@
+/* Rulka's look for the panel (ADR 020): one place for every control.
+   Frames are Rulka's 9-slice sprites at 1 sprite px = 1 reference px;
+   lib/look.ts sets their --rk-<name>-src/-slice/-width variables.
+   Without them (before the bake, jsdom) the plain border color shows. */
+
+/* Containers: the layout border is the sprite border, so padding starts inside the ring. */
+.rk-window,
+.rk-group,
+.rk-row {
+  border-style: solid;
+  border-width: 14px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+.rk-window {
+  border-color: var(--rk-blue);
+  border-image-source: var(--rk-window-src);
+  border-image-slice: var(--rk-window-slice);
+  border-image-width: var(--rk-window-width);
+  background: var(--ui-bg);
+}
+
+.rk-group {
+  border-color: var(--rk-olive-dark);
+  border-image-source: var(--rk-group-src);
+  border-image-slice: var(--rk-group-slice);
+  border-image-width: var(--rk-group-width);
+}
+
+.rk-row {
+  border-color: var(--rk-row);
+  border-image-source: var(--rk-row-src);
+  border-image-slice: var(--rk-row-slice);
+  border-image-width: var(--rk-row-width);
+}
+
+/* Controls: a thin layout border, the ring drawn over the padding.
+   Rulka centres the text of its 100 x 48 fields the same way. */
+.rk-control,
+.rk-primary {
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: 4px;
+  border-radius: 0;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  color: var(--ui-text);
+  font: inherit;
+  font-size: var(--ui-font);
+}
+
+.rk-control {
+  border-color: var(--rk-olive);
+  border-image-source: var(--rk-control-src);
+  border-image-slice: var(--rk-control-slice);
+  border-image-width: var(--rk-control-width);
+  background: var(--ui-bg);
+  background-clip: padding-box;
+}
+
+/* Invalid fields: the same ring in Rulka's red. */
+.rk-control.rk-danger {
+  border-color: var(--rk-red);
+  border-image-source: var(--rk-danger-src);
+  border-image-slice: var(--rk-danger-slice);
+  border-image-width: var(--rk-danger-width);
+}
+
+.rk-primary {
+  border-color: var(--rk-olive);
+  border-image-source: var(--rk-primary-src);
+  border-image-slice: var(--rk-primary-slice);
+  border-image-width: var(--rk-primary-width);
+  background: none;
+  color: var(--rk-on-olive);
+}
+
+/* Nav tab: Rulka's bookmark, open at the bottom. A 1 px layout border:
+   the 64 px icon keeps the whole tab; its transparent margin clears the ring. */
+.rk-tab {
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--rk-blue);
+  border-image-source: var(--rk-tab-src);
+  border-image-slice: var(--rk-tab-slice);
+  border-image-width: var(--rk-tab-width);
+  image-rendering: pixelated;
+  background: none;
+}
+
+/* Buttons: brighter on hover, darker while pressed. */
+button.rk-control,
+button.rk-primary {
+  cursor: pointer;
+}
+
+button.rk-control:hover:not(:disabled),
+button.rk-primary:hover:not(:disabled) {
+  filter: brightness(1.25);
+}
+
+button.rk-control:active:not(:disabled),
+button.rk-primary:active:not(:disabled) {
+  filter: brightness(0.8);
+}
+
+button.rk-control:disabled,
+button.rk-primary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Check box and radio: a real input over a drawn box (UiCheck, UiRadio). */
+.rk-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.rk-choice > input {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0;
+  opacity: 0;
+  cursor: pointer;
+  /* Above the drawn box: clicks reach the real input. */
+  z-index: 1;
+}
+
+.rk-choice > .box {
+  flex: none;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+}
+
+.rk-choice > input:focus-visible + .box {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.rk-choice:hover > .box {
+  filter: brightness(1.25);
+}
+
+/* Check mark: Rulka's UICheckMark at 2x, in the text color. */
+.rk-choice > input[type='checkbox']:checked + .box::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  background: var(--ui-text);
+  -webkit-mask: var(--rk-check-src) center / 22px 22px no-repeat;
+  mask: var(--rk-check-src) center / 22px 22px no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Radio dot: Rulka's sliderFill, an olive square with a black edge. */
+.rk-choice > input[type='radio']:checked + .box::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  background: var(--rk-olive);
+  box-shadow: 0 0 0 2px #000;
+}
+
+/* Scrollbars of the panel: Rulka's slider shell and olive fill. */
+[data-el='Panel'] ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+[data-el='Panel'] ::-webkit-scrollbar-track {
+  background: var(--rk-shell);
+}
+
+[data-el='Panel'] ::-webkit-scrollbar-thumb {
+  border: 2px solid #000;
+  background: var(--rk-olive);
+}
+
+[data-el='Panel'] ::-webkit-scrollbar-corner {
+  background: none;
+}

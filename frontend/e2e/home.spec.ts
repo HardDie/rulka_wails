@@ -123,6 +123,8 @@ test.describe('home screenshot', () => {
     await expect(el(page, 'HomeRoulette')).toBeVisible()
     await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))))
     await page.evaluate(() => document.fonts.ready)
+    // Rulka's tinted frames (ADR 020) are baked after start.
+    await expect(page.locator('html')).toHaveAttribute('data-look', 'ready')
     await page.screenshot({path: SHOT!})
   })
 })

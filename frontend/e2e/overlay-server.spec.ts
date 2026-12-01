@@ -177,7 +177,8 @@ test.describe('in-app preview of the Go server page', () => {
     const pane = await box(page, 'ObsPreview')
     const card = await box(page, 'ObsPreviewCard')
     expect(pane.x).toBeGreaterThan(1420)
-    expect(Math.abs(card.width - 2 * 17 - pane.width)).toBeLessThanOrEqual(1)
+    // Card: a 14 px Rulka ring and 4 px padding on each side (ADR 020).
+    expect(Math.abs(card.width - 2 * 18 - pane.width)).toBeLessThanOrEqual(1)
     // The page's boxes at the preview scale: the same ratios as the OBS page
     // at 1386 x 1040 (the tests above), the whole window inside the pane.
     const s = pane.width / 1386

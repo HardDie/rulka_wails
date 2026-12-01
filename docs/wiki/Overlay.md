@@ -112,7 +112,7 @@ The page imports neither `backend.ts` nor `wailsjs/` (except erased type imports
 
 ## OBS page in the app
 
-The panel's OBS page (P6.6, ADR 017 §11). Plain style (`UiCard`, `UiCheck`, `UiNumber`, `UiButton`), no Rulka sprites. Three cards, top to bottom:
+The panel's OBS page (P6.6, ADR 017 §11). Panel parts (`UiCard`, `UiCheck`, `UiNumber`, `UiButton`) in Rulka's look since P8.3 (ADR 020). Three cards, top to bottom:
 
 | Card `data-el` | Contents |
 |----------------|----------|
@@ -124,7 +124,7 @@ The page scrolls above the Save bar, which stays at the panel bottom ([Screen fr
 
 * **Enabled and Port.** Draft fields (`withOverlay`, `PORT` of `lib/form.ts`); the Save bar sends the form ([Settings panel](Settings-Panel#save-model)). `Settings.Save` sets the port, then starts or stops the server, then writes `overlay.json`. A start failure (busy port) is not a Save error: it shows as status `error`; the setting stays on, so the next app start tries again.
 * **Port field.** Digits only, never clamped. Empty or outside 1024–65535 (`LIMITS.port`): red border, the range text, Save disabled. Go saves the port the server has afterwards: a busy new port while running keeps the old one, and the field shows it after Save.
-* **Status and URL.** The applied server, not the draft. `obs.watch` takes `Status()` once, then every `overlay:status` event; an event that arrives first wins over the late snapshot. Dot: stopped `--ui-muted`, running `--ui-accent`, error `--ui-danger`. `status.url`: `0.0.0.0` and `::` show `127.0.0.1` (`PageURL`); selectable.
+* **Status and URL.** The applied server, not the draft. `obs.watch` takes `Status()` once, then every `overlay:status` event; an event that arrives first wins over the late snapshot. Dot: a 14 px square with a 2 px black edge (P8.3); stopped `--ui-muted`, running `--ui-accent`, error `--ui-danger`. `status.url`: `0.0.0.0` and `::` show `127.0.0.1` (`PageURL`); selectable.
 * **Copy URL.** Go's `CopyURL` (Wails clipboard); "Copied" for 1.5 s when it resolves; nothing on failure.
 * **Hints.** Source size 1386 × 1040 or `?scale=0.5`; sounds twice: `?sound=0` (UC-20).
 * **Strings.** `PORT_OBS_*` keys in `frontend/src/i18n/port.json` ([Strings](Strings)). No tooltips.
@@ -137,9 +137,9 @@ The "Preview" card shows the OBS page itself (P4.6, ADR 017 §11.3, UC-21).
 
 | `data-el` | Box | What |
 |-----------|-----|------|
-| `ObsPreview` | card width × `PREVIEW_ASPECT` | The pane: `aspect-ratio: 1386 / 1040` at the card's inner width (412 px at 1920 wide) |
+| `ObsPreview` | card width × `PREVIEW_ASPECT` | The pane: `aspect-ratio: 1386 / 1040` at the card's inner width (390 px at 1920 wide since P8.3: the card has a 14 px Rulka ring and 4 px padding a side) |
 | `ObsPreviewFrame` | the pane | `<iframe>` of `previewUrl(status)`: `status.url` with `sound=0`; `pointer-events: none`, `tabindex=-1` |
-| `ObsPreviewOff` | the pane | Placeholder: dashed `--ui-line` frame, muted text `PORT_OBS_PREVIEW_OFF` |
+| `ObsPreviewOff` | the pane | Placeholder: Rulka's `contorlWindow` frame (P8.3), muted text `PORT_OBS_PREVIEW_OFF` |
 
 * **When.** `previewUrl` returns the URL only for state `running` (an `error` text with it is fine: the old port still serves). Only the open panel page is mounted, so the iframe and its `/events` stream go away on any other page.
 * **Size.** The page fits its window into the iframe viewport (`fitScale` = pane width / 1386), so the pane is the picture of a 1386 × 1040 OBS source, scaled. No `?scale=` is passed. The app's own canvas scale applies on top, as for every window.

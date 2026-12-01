@@ -19,6 +19,7 @@ The Images page of the panel (P6.4); since P7.2 it is the only place that loads 
 * Thumbnails follow image filtering (`imageParameters.filtation`): `image-rendering` `auto` when on, `pixelated` when off, like the cells.
 * Thumbnails are `loading="lazy"` and `decoding="async"`. P3.4 saw lazy images hang while the old list was mounted but hidden; now only the open page is mounted, and `images.spec.ts` checks that the first and, after scrolling, the 300th thumbnail load. The server caps `/img/{id}` at 1600 px.
 * 300 rows render and scroll without windowing; none was added.
+* Since P8.3 (ADR 020) the list has no frame of its own; each row is a Rulka list row: `commonBorder` tinted `#133b17` (Rulka's `ContentElementView`), 4 px apart.
 * An empty list shows one line, `ImagesEmpty` ("No images loaded").
 * Text: `PORT_IMAGES_*` in `port.json`; the load buttons and the count label reuse `PORT_HOME_*`.
 

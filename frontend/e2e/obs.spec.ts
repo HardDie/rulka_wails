@@ -101,7 +101,8 @@ test.describe('OBS page', () => {
     // The pane: full card width, the work window's aspect.
     const card = await box(page, 'ObsPreviewCard')
     const pane = await box(page, 'ObsPreview')
-    expect(Math.abs(card.width - 2 * 17 - pane.width)).toBeLessThanOrEqual(1)
+    // Card: a 14 px Rulka ring and 4 px padding on each side (ADR 020).
+    expect(Math.abs(card.width - 2 * 18 - pane.width)).toBeLessThanOrEqual(1)
     expect(Math.abs(pane.height - (pane.width * 1040) / 1386)).toBeLessThanOrEqual(1)
     const f = await box(page, 'ObsPreviewFrame')
     expect([f.x, f.y, f.width, f.height]).toEqual([pane.x, pane.y, pane.width, pane.height])

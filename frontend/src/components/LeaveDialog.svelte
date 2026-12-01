@@ -1,5 +1,5 @@
 <!-- Leaving Settings or OBS with unsaved edits (ADR 017 §7.6): Save, Discard or Stay.
-     It covers the panel; Escape is Stay. A failed save shows its text and stays. -->
+     It covers the panel in a blue Rulka window (ADR 020); Escape is Stay. A failed save shows its text and stays. -->
 <script lang="ts">
   import UiButton from './UiButton.svelte'
   import {t} from '../lib/i18n'
@@ -23,7 +23,7 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && onStay?.()} />
 
 <div class="backdrop" data-el="LeaveDialog">
-  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-text" bind:this={box}>
+  <div class="dialog rk-window" role="alertdialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-text" bind:this={box}>
     <h2 id="leave-title" data-i18n="PORT_LEAVE_TITLE">{$t('PORT_LEAVE_TITLE')}</h2>
     <p id="leave-text" data-i18n="PORT_LEAVE_TEXT">{$t('PORT_LEAVE_TEXT')}</p>
     {#if error}
@@ -48,8 +48,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--ui-gap);
-    border-radius: var(--ui-radius);
+    padding: var(--rk-ring);
     background: rgb(0 0 0 / 0.6);
     font-family: var(--font-ui);
   }
@@ -60,16 +59,14 @@
     gap: 12px;
     width: 100%;
     box-sizing: border-box;
-    padding: var(--ui-gap);
-    border: 1px solid var(--ui-line);
-    border-radius: var(--ui-radius);
-    background: var(--ui-card);
+    padding: 8px;
   }
 
   h2 {
     margin: 0;
     font-size: var(--ui-font-title);
     font-weight: 400;
+    text-align: center;
   }
 
   p {
@@ -86,7 +83,7 @@
 
   .buttons {
     display: flex;
-    gap: 12px;
+    gap: 8px;
   }
 
   .buttons > :global(*) {

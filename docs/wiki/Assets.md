@@ -12,7 +12,7 @@ make re-assets      # scripts/re/assets.sh "$RULKA_DIR"
 2. `scripts/re/used-assets.tsv` lists what the port uses, by type and path ID (names repeat in Rulka, path IDs do not).
 3. `assets.sh` copies those files. Sprites stay PNG; audio becomes mono MP3 (`ffmpeg -ac 1 -q:a 4`).
 
-The list was built from the module's scene dump (`make re-layout`, see [Layout spec](Layout-Spec)): every Sprite and AudioClip that a component of `ImageRouletteModule`, its cell prefab `ImageCell`, the list row `ContentElementView#1733` or the file button `TextFileButton` references. Since P6.7 (ADR 017 §13.3) only what the work window, the OBS page and the sounds use is kept: the panel's icons and sprites went with Rulka's panel. P7.4 (owner decision 2026-12-01) brought three Rulka icons back for the nav buttons. `TestAssetsAreReferenced` in `assets_doc_test.go` fails when a file under `frontend/src/assets/` is not referenced by app source.
+The list was built from the module's scene dump (`make re-layout`, see [Layout spec](Layout-Spec)): every Sprite and AudioClip that a component of `ImageRouletteModule`, its cell prefab `ImageCell`, the list row `ContentElementView#1733` or the file button `TextFileButton` references. Since P6.7 (ADR 017 §13.3) only what the work window, the OBS page and the sounds use is kept: the panel's icons and sprites went with Rulka's panel. P7.4 (owner decision 2026-12-01) brought three Rulka icons back for the nav buttons. P8.3 (ADR 020) brought four frame sprites back for the panel's Rulka look: `contorlWindow`, `commonBorderBookmark`, `commonBorderFill` and `UICheckMark`; `commonBorder` now also frames the panel, the cards, the list rows and the dialog. `TestAssetsAreReferenced` in `assets_doc_test.go` fails when a file under `frontend/src/assets/` is not referenced by app source.
 
 ### UnityPy notes
 
@@ -57,7 +57,11 @@ Wine Tahoma has Tahoma's metrics, so text keeps its size and line breaks. CSS sh
 | `sounds/wrongGuess.mp3` | AudioClip `wrongGuess` | `sharedassets0.assets` #268 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/STOP_BUTTON_CLICK |
 | `sprites/arrowLeft.png` | Sprite `arrowLeft` | `sharedassets0.assets` #350 | 122×92 |  | WorkWindow/ArrowLeft; CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor (5) |
 | `sprites/arrowNew.png` | Sprite `arrowNew` | `sharedassets0.assets` #410 | 133×99 |  | WorkWindow/ArrowRight; CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor (6) |
-| `sprites/commonBorder.png` | Sprite `commonBorder` | `sharedassets0.assets` #527 | 48×48 | 14 14 14 14 | WorkWindow/View/Border; SaveButton/Border (+7) |
+| `sprites/commonBorder.png` | Sprite `commonBorder` | `sharedassets0.assets` #527 | 48×48 | 14 14 14 14 | WorkWindow/View/Border; SaveButton/Border (+7); panel frame, cards, list rows, invalid fields (`lib/look.ts`) |
+| `sprites/contorlWindow.png` | Sprite `contorlWindow` | `sharedassets0.assets` #411 | 100×64 | 14 13 13 13 | Rulka's input fields (MainWindow `RollSpeed` …); panel buttons, number fields, check boxes, radios (`lib/look.ts`) |
+| `sprites/commonBorderBookmark.png` | Sprite `commonBorderBookmark` | `sharedassets0.assets` #353 | 48×48 | 14 12 14 15 | Rulka's module tabs (`TabController`); nav tabs (`lib/look.ts`) |
+| `sprites/commonBorderFill.png` | Sprite `commonBorderFill` | `sharedassets0.assets` #380 | 48×48 | 14 14 14 14 | Primary buttons, tinted `#a9af47` (`lib/look.ts`) |
+| `sprites/UICheckMark.png` | Sprite `UICheckMark` | `resources.assets` #118 | 11×11 |  | Check box mark, drawn 2× as a mask (`lib/look.ts`) |
 | `icons/iconImageRoulette.png` | Sprite `iconImageRoulette` | `sharedassets0.assets` #342 | 64×64 |  | Nav button Home (`lib/nav.ts`); Rulka's `MainTab` |
 | `icons/iconImageViewer.png` | Sprite `iconImageViewer` | `sharedassets0.assets` #525 | 64×64 |  | Nav button Images (`lib/nav.ts`); Rulka's `Tab1` |
 | `icons/iconSettings.png` | Sprite `iconSettings` | `sharedassets0.assets` #397 | 64×64 |  | Nav button Settings (`lib/nav.ts`) |

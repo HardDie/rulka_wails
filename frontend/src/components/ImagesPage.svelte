@@ -2,7 +2,7 @@
   Images page of the panel (ADR 017 §6, P6.4): see and edit the loaded list.
   A card with Load folder, Load image, Clear and the count; then the list
   inside the page with native scroll, top-aligned. Rows: number, 112 x 63
-  thumbnail, name, "Remove". Go owns the list; the page draws the state
+  thumbnail, name, "Remove"; each row in Rulka's dark green ring (ADR 020). Go owns the list; the page draws the state
   and forwards clicks. The work window stays visible.
 -->
 <script lang="ts">
@@ -47,7 +47,7 @@
   {:else}
     <ol class="list" data-el="ImageList">
       {#each items as item, i (item.id)}
-        <li class="item" data-el="ImageRow" data-id={item.id}>
+        <li class="item rk-row" data-el="ImageRow" data-id={item.id}>
           <span class="num" data-el="ImageNumber">{i + 1}</span>
           <img
             class="thumb"
@@ -119,25 +119,22 @@
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
-    border: 1px solid var(--ui-line);
-    border-radius: var(--ui-radius);
-    background: var(--ui-card);
   }
 
+  /* Rulka's list row: commonBorder in #133b17 (ContentElementView). */
   .item {
+    flex: none;
     display: grid;
-    grid-template-columns: 2.4em 112px minmax(0, 1fr) auto;
+    grid-template-columns: 1.8em 112px minmax(0, 1fr) auto;
     align-items: center;
     gap: 10px;
-    padding: 6px 10px;
-    border-bottom: 1px solid var(--ui-line);
-  }
-
-  .item:last-child {
-    border-bottom: 0;
+    padding: 0 4px;
   }
 
   .num {

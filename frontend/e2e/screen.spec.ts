@@ -84,7 +84,7 @@ test.describe('screen frame at 1920x1080', () => {
     }
   })
 
-  test('nav icons fit the row; the open page keeps the accent underline', async ({page}) => {
+  test('nav icons fit the row; the open tab is above the frame (P8.3)', async ({page}) => {
     await page.goto('/')
     const nav = await box(page, 'PanelNav')
     for (const [name] of NAV) {
@@ -94,13 +94,14 @@ test.describe('screen frame at 1920x1080', () => {
       expect(img!.x, name).toBeGreaterThanOrEqual(b.x)
       expect(img!.x + img!.width, name).toBeLessThanOrEqual(b.x + b.width)
     }
-    const shadow = (name: string) => page.locator(`[data-el="${name}"]`).evaluate((e) => getComputedStyle(e).boxShadow)
-    // --ui-accent #26b633.
-    expect(await shadow('NavHome')).toContain('rgb(38, 182, 51)')
-    expect(await shadow('NavImages')).toBe('none')
+    // Rulka's bookmark tabs (ADR 020): the open one covers the frame's top line.
+    const z = (name: string) => page.locator(`[data-el="${name}"]`).evaluate((e) => Number(getComputedStyle(e).zIndex))
+    const frame = await z('PanelFrame')
+    expect(await z('NavHome')).toBeGreaterThan(frame)
+    expect(await z('NavImages')).toBeLessThan(frame)
     await page.locator('[data-el="NavImages"]').click()
-    expect(await shadow('NavImages')).toContain('rgb(38, 182, 51)')
-    expect(await shadow('NavHome')).toBe('none')
+    expect(await z('NavImages')).toBeGreaterThan(frame)
+    expect(await z('NavHome')).toBeLessThan(frame)
   })
 
   test('nav screenshot (set NAV_SHOT)', async ({page}) => {

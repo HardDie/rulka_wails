@@ -97,12 +97,12 @@ Use options 1, 4, 6, 10 and 12.
    3. So x 1420–1900; at 16:9 its top and bottom match the work window.
    4. Removed: `ControlPanel` sprite, `TabController`, `SaveButton`.
    5. Removed: ALT tooltips; hints replace them.
-   6. A 1 px `--ui-line` border and `--ui-radius` corners.
+   6. A 1 px border, transparent since P8.3 (ADR 020).
       1. Nav y 21–85; the page y 85–1059, 478 px wide.
 3. Navigation.
    1. `data-el="PanelNav"`: one row of four buttons, 64 px high; icons since P7.4 (§3.10).
    2. Home, Images, Settings, OBS; start page Home.
-   3. The current page has `aria-current="page"` and the accent underline.
+   3. The current page has `aria-current="page"`; its tab joins the frame (ADR 020).
    4. Below it, `data-el="PanelPage"`: the open page, `overflow-y: auto`.
    5. Only the open page is mounted.
    6. Pure rules in `lib/nav.ts` (replaces `lib/tabs.ts`).
@@ -117,34 +117,33 @@ Use options 1, 4, 6, 10 and 12.
        4. `PORT_NAV_*` is each button's `aria-label` and hover `title`.
        5. Rulka icons: 64 × 64 sprites, `image-rendering: pixelated`.
        6. OBS logo: 40 × 40, the size of the icons' drawn part.
-       7. Open page: full opacity, accent underline as an inset shadow.
+       7. Open page: full opacity; its tab joins the frame (ADR 020).
        8. Other buttons: 0.7 opacity until hovered.
        9. `lib/nav.ts`: `icon`, `pixel`, `iconSize`.
        10. App icon: Rulka's own, from `Rulka.exe` (`build/appicon.png`).
 4. Visual style.
    1. Tokens in `styles/tokens.css`, prefix `--ui-`.
    2. Font: `--font-ui` (Tahoma, then Wine Tahoma; ADR 002).
-   3. No Rulka sprites or icons in the panel, except the nav icons (§3.10).
+   3. Rulka's frame sprites since P8.3 (ADR 020); icons only in the nav (§3.10).
    4. Cards: one per group, title, then fields.
-   5. Buttons: text only, except the nav (§3.10); primary uses the accent fill.
+   5. Buttons: text only, except the nav (§3.10); primary is the olive plate (ADR 020).
    6. Fields: label, control, hint below in the muted color.
    7. Focus: 2 px accent outline.
 
    | Token | Value | Use |
    |-------|-------|-----|
    | `--ui-bg` | `#121212` | Panel background, as `--color-bg` |
-   | `--ui-card` | `#1e1e1e` | Card background |
-   | `--ui-line` | `#3a3a3a` | Card and field borders |
    | `--ui-text` | `#ffffff` | Text |
    | `--ui-muted` | `#a0a0a0` | Hints |
    | `--ui-accent` | `#26b633` | Primary button, current page, checks; Rulka's frame green |
-   | `--ui-on-accent` | `#121212` | Text on the accent |
    | `--ui-danger` | `#c71f29` | Errors, invalid fields |
-   | `--ui-radius` | `6px` | Cards, buttons, fields |
    | `--ui-gap` | `16px` | Padding and gaps |
    | `--ui-font` | `22px` | Labels, buttons |
    | `--ui-font-small` | `18px` | Hints, errors |
    | `--ui-font-title` | `26px` | Card titles, nav |
+
+   8. Frames and colors of every control: [ADR 020](020-rulka-look.md) (P8.3).
+      1. `--ui-card`, `--ui-line`, `--ui-radius`, `--ui-on-accent` went.
 
 5. Home page (P6.3).
    1. Card "Images": removed in P7.2 ([ADR 018](018-short-home.md)).
@@ -398,7 +397,7 @@ Use options 1, 4, 6, 10 and 12.
        2. Sounds twice: `?sound=0`.
     10. Dot colors are tokens.
         1. Stopped `--ui-muted`, running `--ui-accent`, error `--ui-danger`.
-    11. Placeholder: dashed `--ui-line` frame, muted text; no sprite.
+    11. Placeholder: Rulka's `contorlWindow` frame (ADR 020), muted text.
     12. At 16:9 the three cards fit above the Save bar, RU and EN.
     13. The iframe exists only while the page is open.
         1. `previewUrl(status)` lost its `open` flag.
@@ -535,7 +534,7 @@ Use options 1, 4, 6, 10 and 12.
 
 ### Negative and risks
 
-1. The panel no longer looks like Rulka (CLAUDE.md §1.7).
+1. The panel no longer looked like Rulka; P8.3 restored the look (ADR 020).
 2. Settings no longer preview while typing; Save shows the result.
 3. Rulka themes lose colors, files and arrow position on the next Save.
 4. Closing the app with a dirty draft drops it silently.
