@@ -29,7 +29,7 @@ describe('RouletteStrip', () => {
     expect(one(container, 'RouletteStrip').style.transform).toBe('')
   })
 
-  it('tints cells from the config', () => {
+  it('tints cells in the fixed colors', () => {
     const {container} = render(RouletteStrip, {state: refState(), offset: 0})
     expect(one(container, 'CellBackground').style.background).toBe('rgb(18, 18, 18)')
     expect(one(container, 'CellBorder').querySelector('feColorMatrix')?.getAttribute('values')).toBe(
@@ -103,20 +103,19 @@ describe('RouletteStrip', () => {
     expect(all(container, 'CellCover')).toHaveLength(4)
   })
 
-  it('uses smooth filtering, native size and tinted arrows from the config', () => {
+  it('uses smooth filtering and native size from the config; arrows untinted', () => {
     const st = makeState({images: 1, cells: [1]})
     st.items[0].width = 100
     st.items[0].height = 50
     st.config.imageParameters.filtation = true
     st.config.imageParameters.imageFill = 0
-    st.config.customSprites.find((s) => s.elementID === 'SPRITE_ARROW_RIGHT_IMG')!.outerColor = {r: 1, g: 0, b: 0, a: 1}
     const {container} = render(RouletteStrip, {state: st, offset: 0})
     const img = one(container, 'ImageContent')
     expect(img.style.imageRendering).toBe('auto')
     expect(img.style.width).toBe('100px')
     expect(img.style.objectFit).toBe('fill')
-    expect(one(container, 'ArrowRight').style.filter).toMatch(/^url\("?#arrow-right-/)
-    expect(container.querySelector('filter[id^="arrow-right-"]')).not.toBeNull()
+    expect(one(container, 'ArrowRight').style.filter).toBe('')
+    expect(container.querySelector('filter[id^="arrow-"]')).toBeNull()
   })
 
   it('passes clicks on Closed cells, including empty ones, to onCellClick', async () => {

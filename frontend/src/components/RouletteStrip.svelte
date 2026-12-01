@@ -22,14 +22,12 @@
     rotation,
     cellsInRange,
     visibleRange,
-    stripColors,
     viewSize,
     workSize,
     CELL_INSET,
     CellMode,
   } from '../lib/strip'
-  import {isWhite, tintMatrix} from '../lib/tint'
-  import {useTinted} from '../lib/tinted.svelte'
+  import {DEFAULT_THEME} from '../lib/theme'
   import arrowLeft from '../assets/sprites/arrowLeft.png'
   import arrowRight from '../assets/sprites/arrowNew.png'
 
@@ -46,7 +44,6 @@
   }
 
   let {state: st, offset, swing = 0, covers, onCellClick}: Props = $props()
-  const id = $props.id()
 
   let cfg = $derived(st.config)
   let rot = $derived(rotation(cfg.startRotation))
@@ -61,22 +58,15 @@
   let first = $derived(range[0])
   let last = $derived(range[1])
   let cells = $derived(cellsInRange(st, first, last, 0, covers))
-  let colors = $derived(stripColors(cfg))
   let arrowList = $derived(arrows(cfg, field))
   let smooth = $derived(cfg.imageParameters.filtation)
   // Rulka's CellCover sits on ImageContent: only Closed cells take clicks.
   let clickable = $derived(!!onCellClick && cfg.cellMode === CellMode.Closed)
   const SRC = {left: arrowLeft, right: arrowRight}
   const EL = {left: 'ArrowLeft', right: 'ArrowRight'}
-  let tint = $derived({left: colors.arrowLeft, right: colors.arrowRight})
-  // Tints baked into the arrow sprites; the filter only until they are ready.
-  const bakeLeft = useTinted(() => ({src: SRC.left, tint: tint.left}))
-  const bakeRight = useTinted(() => ({src: SRC.right, tint: tint.right}))
-  let arrowSrc = $derived({left: bakeLeft.url ?? SRC.left, right: bakeRight.url ?? SRC.right})
-  let arrowFilter = $derived({
-    left: !isWhite(tint.left) && !bakeLeft.url,
-    right: !isWhite(tint.right) && !bakeRight.url,
-  })
+  // Fixed colors (ADR 017 §12): cells, and the cover (SPRITE_CELL_ODD_IMG).
+  const cellLook = DEFAULT_THEME.cellEven
+  const coverLook = DEFAULT_THEME.cellOdd
 </script>
 
 <div
@@ -98,14 +88,12 @@
   >
     <div class="track" style:transform="translate3d(0, {-offset}px, 0)">
     {#each cells as c (c.index)}
-      {@const look = c.odd ? colors.cellOdd : colors.cellEven}
       {@const place = c.entry ? placeImage(box, {w: c.entry.width, h: c.entry.height}, cfg.imageParameters.imageFill) : null}
       <div
         class="cell"
         data-el="ImageCell"
         data-cell={c.index}
         data-item={c.entry?.id ?? 0}
-        data-odd={c.odd}
         data-tooltip-text={c.entry?.name}
         style:left="{c.rect.x}px"
         style:top="{c.rect.y}px"
@@ -121,9 +109,9 @@
           style:margin-top="{-view.h / 2}px"
           style:transform={rot ? `rotate(${rot}deg)` : null}
         >
-          <div class="inset" data-el="CellBackground" style:background={look.inner}
+          <div class="inset" data-el="CellBackground" style:background={cellLook.inner}
             style:inset="{CELL_INSET.y}px {CELL_INSET.x}px"></div>
-          <Sliced sprite={COMMON_BORDER} tint={look.outer} el="CellBorder" />
+          <Sliced sprite={COMMON_BORDER} tint={cellLook.outer} el="CellBorder" />
           {#if c.entry && place}
             <img
               class="image"
@@ -161,9 +149,9 @@
           <div class="cover-mask" data-el="CoverMask">
             <div class="cover" data-cover={c.cover}
               style:transform={c.cover ? `translate(${shift.x}px, ${shift.y}px)` : null}>
-              <div class="inset" data-el="CellCover" style:background={colors.cellOdd.inner}
+              <div class="inset" data-el="CellCover" style:background={coverLook.inner}
                 style:inset="{CELL_INSET.y}px {CELL_INSET.x}px"></div>
-              <Sliced sprite={COMMON_BORDER} tint={colors.cellOdd.outer} el="CellCoverBorder" />
+              <Sliced sprite={COMMON_BORDER} tint={coverLook.outer} el="CellCoverBorder" />
             </div>
           </div>
         {/if}
@@ -176,7 +164,7 @@
     <img
       class="arrow"
       data-el={EL[a.side]}
-      src={arrowSrc[a.side]}
+      src={SRC[a.side]}
       alt=""
       draggable="false"
       style:left="{a.rect.x}px"
@@ -185,15 +173,7 @@
       style:height="{a.rect.h}px"
       style:transform-origin="{a.pivot}px 50%"
       style:transform={arrowTransform(a, swing)}
-      style:filter={arrowFilter[a.side] ? `url(#arrow-${a.side}-${id})` : null}
     />
-    {#if arrowFilter[a.side]}
-      <svg class="defs" aria-hidden="true">
-        <filter id="arrow-{a.side}-{id}" color-interpolation-filters="sRGB">
-          <feColorMatrix type="matrix" values={tintMatrix(tint[a.side])} />
-        </filter>
-      </svg>
-    {/if}
   {/each}
 </div>
 
@@ -263,11 +243,5 @@
     border: 0;
     background: none;
     cursor: pointer;
-  }
-
-  .defs {
-    position: absolute;
-    width: 0;
-    height: 0;
   }
 </style>

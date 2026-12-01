@@ -211,7 +211,7 @@ export class Sound {
   ) {}
 
   // Volumes (customSounds) and active arrows (arrowsPresence).
-  // User clip files (filePath) are not loaded yet: defaults play.
+  // Own clip files are removed (ADR 017): the default clips play.
   setConfig(c: Config): void {
     this.volumes = new Map((c.customSounds ?? []).map((s) => [s.elementID, s.volume]))
     this.arrows = [!!c.arrowsPresence?.[0], !!c.arrowsPresence?.[1]]

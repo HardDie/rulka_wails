@@ -39,7 +39,8 @@ func TestDecodePartialUsesConstructor(t *testing.T) {
 	if c.CellWidth != 900 || c.CellHeight != 200 || c.MoveSpeed != 800 {
 		t.Errorf("top level = %v %v %v", c.CellWidth, c.CellHeight, c.MoveSpeed)
 	}
-	if c.ArrowConfig.Pivot != 0.5 || c.ArrowConfig.CellCoverage != 0.4 {
+	// Arrow geometry is removed (ADR 017): always the module default.
+	if c.ArrowConfig != Default().ArrowConfig {
 		t.Errorf("arrow = %+v", c.ArrowConfig)
 	}
 	// Default sprites and sounds are filled in.
@@ -95,7 +96,6 @@ func TestRoundTrip(t *testing.T) {
 	c.StartRotation = 270
 	c.ArrowsPresence = []bool{true, false}
 	c.ImageParameters.Filtration = true
-	c.CustomSprites[1].FilePath = "/tmp/cell.png"
 	c.CustomSounds[2].Volume = 0.25
 	c.RecentTextName = "cats"
 
@@ -114,7 +114,7 @@ func TestSaveLoad(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "nested", "dir", FileName)
 	c := Default()
 	c.MoveSpeed = 3333
-	c.CustomSprites[0].OuterColor = RGB(1, 2, 3)
+	c.CustomSounds[1].Volume = 0.5
 	if err := Save(path, c); err != nil {
 		t.Fatal(err)
 	}

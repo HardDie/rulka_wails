@@ -94,8 +94,8 @@ func TestDefaultValues(t *testing.T) {
 	if len(d.CustomSprites) != 5 || len(d.CustomSounds) != 4 {
 		t.Errorf("sprites %d sounds %d", len(d.CustomSprites), len(d.CustomSounds))
 	}
-	bg, ok := d.Sprite(SpriteBackground)
-	if !ok || bg.OuterColor != RGB(0x26, 0xb6, 0x33) || bg.InnerColor != RGB(0x12, 0x12, 0x12) {
+	bg := d.CustomSprites[0]
+	if bg.ElementID != SpriteBackground || bg.OuterColor != RGB(0x26, 0xb6, 0x33) || bg.InnerColor != RGB(0x12, 0x12, 0x12) {
 		t.Errorf("background sprite = %+v", bg)
 	}
 	snd, ok := d.Sound(SoundRollWinner)
@@ -124,9 +124,6 @@ func TestConstructorValues(t *testing.T) {
 
 func TestLookupMissing(t *testing.T) {
 	c := Constructor()
-	if _, ok := c.Sprite("NOPE"); ok {
-		t.Error("sprite found")
-	}
 	if _, ok := c.Sound("NOPE"); ok {
 		t.Error("sound found")
 	}
@@ -147,14 +144,12 @@ func TestClampLimits(t *testing.T) {
 	low := Default()
 	low.CellWidth, low.CellHeight, low.CellGap = -5, 0, -1
 	low.MoveSpeed, low.Acceleration, low.EvenMoveTimer, low.Deceleration = 0, -1, -1, 0
-	low.ArrowConfig = ArrowConfig{CellCoverage: 0, Pivot: -1, CellAttachPoint: -1}
 	low.FieldSize = uniform(-1)
 	low.ImageParameters.Padding = uniform(math.NaN())
 	c := low.Clamp()
-	want := []float64{1, 1, 0, 1, 0, 0, 1, 0.01, 0, 0, 0, 0}
+	want := []float64{1, 1, 0, 1, 0, 0, 1, 0, 0}
 	got := []float64{c.CellWidth, c.CellHeight, c.CellGap, c.MoveSpeed, c.Acceleration,
-		c.EvenMoveTimer, c.Deceleration, c.ArrowConfig.CellCoverage, c.ArrowConfig.Pivot,
-		c.ArrowConfig.CellAttachPoint, c.FieldSize.Left, c.ImageParameters.Padding.Top}
+		c.EvenMoveTimer, c.Deceleration, c.FieldSize.Left, c.ImageParameters.Padding.Top}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("low clamp = %v, want %v", got, want)
 	}
@@ -162,14 +157,12 @@ func TestClampLimits(t *testing.T) {
 	high := Default()
 	high.CellWidth, high.CellHeight, high.CellGap = 5000, 5000, 5000
 	high.MoveSpeed, high.Acceleration, high.EvenMoveTimer, high.Deceleration = 1e5, 1e5, 1e5, math.Inf(1)
-	high.ArrowConfig = ArrowConfig{CellCoverage: 2, Pivot: 2, CellAttachPoint: 20}
 	high.FieldSize = uniform(1e4)
 	high.ImageParameters.Padding = uniform(1e4)
 	c = high.Clamp()
-	want = []float64{1600, 900, 1600, 9999, 9999, 999, 9999, 1, 1, 10, 800, 500, 500, 250}
+	want = []float64{1600, 900, 1600, 9999, 9999, 999, 9999, 800, 500, 500, 250}
 	got = []float64{c.CellWidth, c.CellHeight, c.CellGap, c.MoveSpeed, c.Acceleration,
-		c.EvenMoveTimer, c.Deceleration, c.ArrowConfig.CellCoverage, c.ArrowConfig.Pivot,
-		c.ArrowConfig.CellAttachPoint, c.FieldSize.Right, c.FieldSize.Bottom,
+		c.EvenMoveTimer, c.Deceleration, c.FieldSize.Right, c.FieldSize.Bottom,
 		c.ImageParameters.Padding.Left, c.ImageParameters.Padding.Top}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("high clamp = %v, want %v", got, want)
@@ -204,6 +197,11 @@ func TestClampEnums(t *testing.T) {
 	if c.RandomMode != CycledRandomList || c.CellMode != CellClosed || c.ImageParameters.ImageFill != FillFull {
 		t.Errorf("valid enums changed")
 	}
+	// Alternate is removed (ADR 017 §12): it loads as Default.
+	c.CellMode = CellAlternate
+	if got := c.Clamp().CellMode; got != CellDefault {
+		t.Errorf("Alternate -> %v, want Default", got)
+	}
 }
 
 func TestClampArrowsPresence(t *testing.T) {
@@ -223,24 +221,89 @@ func TestClampArrowsPresence(t *testing.T) {
 
 func TestClampCustomElements(t *testing.T) {
 	c := Constructor()
-	c.CustomSounds = []Sound{{ElementID: "ARROW_STOP_IMG", Volume: 3}, {ElementID: SoundArrow, Volume: -1}}
+	c.CustomSounds = []Sound{
+		{ElementID: "SOUND_BUTTON_STOP_CLICK_IMG", FilePath: "stop.wav", ShowElement: true, Volume: 3},
+		{ElementID: SoundArrow, FilePath: "C:/tick.mp3", Volume: -1},
+		{ElementID: SoundRollWinner, FilePath: "win.ogg", Volume: 0.25},
+	}
 	c.CustomSprites = []Sprite{{ElementID: SpriteCellOdd, FilePath: "a.png",
-		InnerColor: Color{R: 2, G: -1, B: 0.5, A: 9}}}
+		InnerColor: Color{R: 2, G: -1, B: 0.5, A: 9}}, {ElementID: "UNKNOWN_IMG"}}
 	c = c.Clamp()
-	if len(c.CustomSounds) != 5 || c.CustomSounds[0].Volume != 1 || c.CustomSounds[1].Volume != 0 {
-		t.Errorf("sounds = %+v", c.CustomSounds)
+	// Sounds: files cleared, volumes clamped and kept, defaults appended.
+	if len(c.CustomSounds) != 5 {
+		t.Fatalf("sounds = %+v", c.CustomSounds)
 	}
-	if len(c.CustomSprites) != 5 || c.CustomSprites[0].FilePath != "a.png" {
-		t.Errorf("sprites = %+v", c.CustomSprites)
-	}
-	if c.CustomSprites[0].InnerColor != (Color{R: 1, G: 0, B: 0.5, A: 1}) {
-		t.Errorf("color = %+v", c.CustomSprites[0].InnerColor)
-	}
-	for _, id := range []string{SpriteBackground, SpriteArrowLeft} {
-		if _, ok := c.Sprite(id); !ok {
-			t.Errorf("missing %s", id)
+	for i, want := range []float64{1, 0, 0.25} {
+		s := c.CustomSounds[i]
+		if s.FilePath != "" || s.Volume != want {
+			t.Errorf("sound %d = %+v, want volume %v and no file", i, s, want)
 		}
 	}
+	if !c.CustomSounds[0].ShowElement {
+		t.Error("showElement of a sound changed")
+	}
+	// Sprites: always the module defaults (no colors, no files).
+	if !reflect.DeepEqual(c.CustomSprites, DefaultSprites()) {
+		t.Errorf("sprites = %+v", c.CustomSprites)
+	}
+}
+
+// An old file with Rulka customizations loads as the port's defaults
+// for every removed feature (ADR 017 §12); kept settings survive.
+func TestDecodeForcesRemovedFeatures(t *testing.T) {
+	old := `{
+	  "cellWidth": 900,
+	  "cellMode": 1,
+	  "arrowConfig": {"cellCoverage": 0.2, "pivot": 0.1, "cellAttachPoint": 3, "isOn": true},
+	  "arrowsPresence": [true, false],
+	  "customSounds": [
+	    {"elementID": "ARROW_SOUND_IMG", "filePath": "D:/sounds/tick.wav", "showElement": true, "volume": 0.4},
+	    {"elementID": "BACKGROUND_MUSIC_IMG", "filePath": "D:/music.mp3", "volume": 0}
+	  ],
+	  "customSprites": [
+	    {"elementID": "SPRITE_BACKGROUND_IMG", "filePath": "D:/bg.png", "showElement": true,
+	     "innerColor": {"r": 1, "g": 0, "b": 0, "a": 1}, "outerColor": {"r": 0, "g": 0, "b": 1, "a": 0.5},
+	     "textParameters": {"textColor": {"r": 0, "g": 1, "b": 0, "a": 1}, "fontPath": "D:/font.ttf"}},
+	    {"elementID": "SPRITE_ARROW_RIGHT_IMG", "outerColor": {"r": 1, "g": 1, "b": 0, "a": 1}}
+	  ]
+	}`
+	c, err := Decode([]byte(old))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.CellMode != CellDefault {
+		t.Errorf("cellMode = %v, want Default", c.CellMode)
+	}
+	if c.ArrowConfig != Default().ArrowConfig {
+		t.Errorf("arrowConfig = %+v", c.ArrowConfig)
+	}
+	if !reflect.DeepEqual(c.CustomSprites, DefaultSprites()) {
+		t.Errorf("sprites = %+v", c.CustomSprites)
+	}
+	for _, s := range c.CustomSounds {
+		if s.FilePath != "" {
+			t.Errorf("sound %s keeps file %q", s.ElementID, s.FilePath)
+		}
+	}
+	if s, _ := c.Sound(SoundArrow); s.Volume != 0.4 {
+		t.Errorf("arrow volume = %v, want 0.4", s.Volume)
+	}
+	if s, _ := c.Sound(SoundBackground); s.Volume != 0 {
+		t.Errorf("music volume = %v, want 0", s.Volume)
+	}
+	if c.CellWidth != 900 || !reflect.DeepEqual(c.ArrowsPresence, []bool{true, false}) {
+		t.Errorf("kept fields = %v %v", c.CellWidth, c.ArrowsPresence)
+	}
+	// Saving writes the forced values: a second load is the same.
+	data, err := Encode(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, err := Decode(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertApprox(t, again, c)
 }
 
 func TestNormalizeRotation(t *testing.T) {

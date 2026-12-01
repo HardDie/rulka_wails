@@ -12,10 +12,6 @@ const (
 	EvenMoveTimerMin, EvenMoveTimerMax = 0, 999
 	DecelerationMin, DecelerationMax   = 1, 9999
 
-	ArrowCoverageMin, ArrowCoverageMax = 0.01, 1
-	ArrowPivotMin, ArrowPivotMax       = 0, 1
-	ArrowAttachMin, ArrowAttachMax     = 0, 10
-
 	FieldSideMax, FieldTopMax     = 800, 500
 	PaddingSideMax, PaddingTopMax = 500, 250
 
@@ -45,10 +41,6 @@ func clampSize(s ContentSize, side, top float64) ContentSize {
 	}
 }
 
-func clampColor(c Color) Color {
-	return Color{R: clamp(c.R, 0, 1), G: clamp(c.G, 0, 1), B: clamp(c.B, 0, 1), A: clamp(c.A, 0, 1)}
-}
-
 // NormalizeRotation snaps an angle to 0, 90, 180 or 270.
 func NormalizeRotation(deg float64) float64 {
 	if math.IsNaN(deg) || math.IsInf(deg, 0) {
@@ -63,7 +55,11 @@ func NormalizeRotation(deg float64) float64 {
 
 // Clamp returns a copy with every value inside Rulka's limits.
 // Unknown enum values fall back to the module defaults.
-// Missing default sprites and sounds are appended.
+// Missing default sounds are appended.
+//
+// It also forces the fields of removed features (ADR 017 §12):
+// Alternate cell mode becomes Default, arrow geometry and sprites
+// are the module defaults, and sound files are cleared (volumes kept).
 func (c Config) Clamp() Config {
 	d := Default()
 	c = c.Clone()
@@ -79,17 +75,14 @@ func (c Config) Clamp() Config {
 	if c.RandomMode < FullRandom || c.RandomMode > CycledRandomList {
 		c.RandomMode = d.RandomMode
 	}
-	if c.CellMode < CellDefault || c.CellMode > CellClosed {
-		c.CellMode = d.CellMode
+	if c.CellMode != CellClosed {
+		c.CellMode = CellDefault
 	}
 	if p := &c.ImageParameters; p.ImageFill < FillNativeSize || p.ImageFill > FillFull {
 		p.ImageFill = d.ImageParameters.ImageFill
 	}
 
-	a := &c.ArrowConfig
-	a.CellCoverage = clamp(a.CellCoverage, ArrowCoverageMin, ArrowCoverageMax)
-	a.Pivot = clamp(a.Pivot, ArrowPivotMin, ArrowPivotMax)
-	a.CellAttachPoint = clamp(a.CellAttachPoint, ArrowAttachMin, ArrowAttachMax)
+	c.ArrowConfig = d.ArrowConfig
 
 	presence := Constructor().ArrowsPresence
 	copy(presence, c.ArrowsPresence)
@@ -100,6 +93,7 @@ func (c Config) Clamp() Config {
 	c.StartRotation = NormalizeRotation(c.StartRotation)
 
 	for i := range c.CustomSounds {
+		c.CustomSounds[i].FilePath = ""
 		c.CustomSounds[i].Volume = clamp(c.CustomSounds[i].Volume, 0, 1)
 	}
 	for _, s := range d.CustomSounds {
@@ -107,17 +101,7 @@ func (c Config) Clamp() Config {
 			c.CustomSounds = append(c.CustomSounds, s)
 		}
 	}
-	for i := range c.CustomSprites {
-		s := &c.CustomSprites[i]
-		s.InnerColor = clampColor(s.InnerColor)
-		s.OuterColor = clampColor(s.OuterColor)
-		s.TextParameters.TextColor = clampColor(s.TextParameters.TextColor)
-	}
-	for _, s := range d.CustomSprites {
-		if _, ok := c.Sprite(s.ElementID); !ok {
-			c.CustomSprites = append(c.CustomSprites, s)
-		}
-	}
+	c.CustomSprites = d.CustomSprites
 	return c
 }
 

@@ -18,11 +18,13 @@ const (
 // CellMode is Rulka's RouletteConfig.RouletteCellMode.
 type CellMode int
 
-// Cell modes offered by the image module. RepeatEven (3) is not offered.
+// Cell modes of the port: Default and Closed.
+// Alternate (1) is removed (ADR 017); RepeatEven (3) was never offered.
+// Clamp turns both into CellDefault.
 const (
-	CellDefault CellMode = iota
-	CellAlternate
-	CellClosed
+	CellDefault   CellMode = 0
+	CellAlternate CellMode = 1
+	CellClosed    CellMode = 2
 )
 
 // ImageFill is Rulka's ImageParameters.ImageFill.
@@ -233,16 +235,6 @@ func (c Config) Clone() Config {
 	c.CustomSounds = append([]Sound(nil), c.CustomSounds...)
 	c.CustomSprites = append([]Sprite(nil), c.CustomSprites...)
 	return c
-}
-
-// Sprite returns the sprite entry with the given ID.
-func (c Config) Sprite(id string) (Sprite, bool) {
-	for _, s := range c.CustomSprites {
-		if s.ElementID == id {
-			return s, true
-		}
-	}
-	return Sprite{}, false
 }
 
 // Sound returns the sound entry with the given ID.

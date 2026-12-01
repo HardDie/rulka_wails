@@ -74,7 +74,6 @@ type Service struct {
 	base              int
 	cells             []Cell
 	spawned, disposed int
-	color, colorMark  int
 	offset, high      float64
 	touched           int
 	plan              *spin.Plan

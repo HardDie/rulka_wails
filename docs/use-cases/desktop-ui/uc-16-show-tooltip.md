@@ -12,7 +12,7 @@
 2. The user holds the left ALT key.
 3. A grey box with a white border shows the tooltip text.
    1. Its bottom-right corner is at the pointer.
-   2. The text is in the current language.
+   2. The text is the file name, as is.
 4. The user releases ALT; the tooltip hides.
 
 ## Alternative scenarios and errors

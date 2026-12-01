@@ -7,7 +7,7 @@
 | File | Role |
 |------|------|
 | `frontend/src/lib/model.ts` | `State` types and `imageUrl(id)`; no Wails import |
-| `frontend/src/lib/strip.ts` | Pure geometry: frame, cells to draw, image fit, arrows, tints |
+| `frontend/src/lib/strip.ts` | Pure geometry: frame, cells to draw, image fit, arrows |
 | `frontend/src/components/RouletteStrip.svelte` | Maps `strip.ts` output to CSS |
 | `frontend/src/lib/backend.ts` | `watchState(cb)`: first snapshot plus events, newest `version` wins |
 | `frontend/test/states.ts` | Test states shaped like Go's, and the reference test images as SVG |
@@ -39,10 +39,10 @@
   * NativeSize → the entry's `width × height` centred, if it fits; else as PreserveAspect.
   * The entry size is the size after Rulka's 1600 px cap, so a large file still decides "fits" like Rulka.
 * `filtation`: `image-rendering: pixelated` when off, `auto` when on.
-* Cell modes: Alternate uses the odd tint on `cells[].odd`; Closed draws `CoverMask` + `CellCover` (odd tints) unless `cells[].open`. The cover sits outside the view, like in the prefab.
+* Cell modes: Closed draws `CoverMask` + `CellCover` (odd tints) unless `cells[].open`. The cover sits outside the view, like in the prefab.
 * Clicks (Closed mode, with `onCellClick`): Rulka's `CellCover` component sits on `ImageContent`, whose image is the raycast target; the cover and its mask are not. So the port puts a transparent `CellHit` button on the image rect (`placeImage`), or on the padded box when the cell is empty, and the cover mask has `pointer-events: none`. Rulka's empty `ImageContent` keeps the size of its last image; the port uses the padded box.
 * Arrows: `arrows(config, field)` ports `SetupArrow`. They sit in the local frame outside the mask, so they turn with the work window and can overhang its frame. The left one is mirrored around its pivot.
-* Tints come from `config.customSprites` (outer, inner); `DEFAULT_THEME` is the fallback.
+* Tints are the fixed `DEFAULT_THEME` of `lib/theme.ts` (ADR 017 §12): cells `cellEven`, the cover `cellOdd`. The arrows' default tint is white, so they are drawn untinted; `config.customSprites` is not read.
 * Each cell with an image carries `data-tooltip-text` with the entry name, like `ImageCell`'s `Tooltip` with `contentName`. The app's `Tooltip` shows it while ALT is held (see [Localization](Localization)); the OBS page mounts no tooltip. As in Rulka, a covered cell still shows its name.
 
 ## Versus the references
@@ -62,6 +62,5 @@ Known differences:
 ## Not done yet
 
 * Rulka ignores a cover click while its slide runs (`locked`); the port reverses the slide from where it is.
-* User sprite files in `customSprites` (`filePath`): only the default sprites are drawn.
 * Rulka keeps the filter an image had when it was loaded; the port applies `filtation` at once.
 * The image module has no "mark": `markSize` is used by text modules only.

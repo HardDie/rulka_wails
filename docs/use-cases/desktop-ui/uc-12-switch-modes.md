@@ -20,7 +20,7 @@
 ## Alternative scenarios and errors
 
 * **1a. "Smooth scaling" checkbox:** Images switch between pixelated and smooth.
-* **1b. A stored Alternate mode (1):** No radio is checked until P6.7.
+* **1b. A stored Alternate mode (1):** Go loads it as Open (ADR 017 §12); Open is checked.
 * **1c. "Shuffle" on Home:** The cells refill; the mode stays.
 * **5a. Cell mode during a spin:** Go cancels the spin and rebuilds.
 

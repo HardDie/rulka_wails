@@ -18,12 +18,13 @@ describe('WorkWindow', () => {
     expect(one(container, 'RouletteStrip')).toBeNull()
   })
 
-  it('tints from SPRITE_BACKGROUND_IMG and draws the strip at rest', () => {
+  it('keeps the fixed colors and draws the strip at rest', () => {
     const st = refState()
+    // Config colors are ignored (ADR 017 §12); Go forces the defaults anyway.
     const bg = st.config.customSprites.find((s) => s.elementID === 'SPRITE_BACKGROUND_IMG')!
     bg.innerColor = {r: 1, g: 0, b: 0, a: 1} as typeof bg.innerColor
     const {container} = render(WorkWindow, {state: st})
-    expect(one(container, 'RouletterBackground').style.background).toBe('rgb(255, 0, 0)')
+    expect(one(container, 'RouletterBackground').style.background).toBe('rgb(18, 18, 18)')
     expect(all(container, 'ImageCell').map((c) => c.dataset.item)).toEqual(['4', '2', '1', '5', '8'])
     expect(one(container, 'RouletteStrip')).not.toBeNull()
   })

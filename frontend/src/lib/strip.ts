@@ -7,7 +7,6 @@
 // Cell positions come from spin.ts (y up, 0 = field centre line).
 import {cellY, step, top} from './spin'
 import type {Config, Entry, State} from './model'
-import {DEFAULT_THEME, type BorderColors} from './theme'
 
 export interface Size {
   w: number
@@ -39,7 +38,8 @@ export const CELL_INSET = {x: 14.63 / 2, y: 14.6 / 2}
 // Arrow prefab box (sizeDelta 133×99); SetupArrow keeps its aspect.
 export const ARROW_BOX: Size = {w: 133, h: 99}
 
-export const CellMode = {Default: 0, Alternate: 1, Closed: 2} as const
+// Alternate (1) is removed (ADR 017); Go turns it into Default.
+export const CellMode = {Default: 0, Closed: 2} as const
 export const ImageFill = {NativeSize: 0, PreserveAspect: 1, Full: 2} as const
 
 // Rotation in degrees, 0 ≤ r < 360.
@@ -109,8 +109,6 @@ export interface CellView {
   rect: Rect
   // Shown entry, or null for an empty cell.
   entry: Entry | null
-  // Uses SPRITE_CELL_ODD_IMG (Alternate mode).
-  odd: boolean
   // Closed mode and the cover is not fully slid away.
   covered: boolean
   // Cover slide, 0 = covering, 1 = slid away (CellCover.Uncover).
@@ -167,7 +165,6 @@ export function cellsInRange(
       y,
       rect: {x: st.field.w / 2 - cell.w / 2, y: st.field.h / 2 - y - cell.h / 2, w: cell.w, h: cell.h},
       entry: (c.item && lookup.get(c.item)) || null,
-      odd: mode === CellMode.Alternate && c.odd,
       covered: cover < 1,
       cover,
     })
@@ -232,38 +229,3 @@ export function coverShift(view: Size, deg: number, k: number): {x: number; y: n
 }
 
 const round = (v: number) => Math.round(v * 1000) / 1000 + 0
-
-// "#rrggbb" (or "#rrggbbaa") from a config color in 0..1.
-export function colorHex(c: {r: number; g: number; b: number; a: number}): string {
-  const hex = (v: number) =>
-    Math.round(Math.min(Math.max(v, 0), 1) * 255)
-      .toString(16)
-      .padStart(2, '0')
-  return '#' + hex(c.r) + hex(c.g) + hex(c.b) + (c.a >= 1 ? '' : hex(c.a))
-}
-
-// Tints of a themed sprite (CustomImageSource rule 1) from the config.
-// Falls back to `fallback` when the config lacks the entry.
-export function spriteColors(c: Config, id: string, fallback: BorderColors): BorderColors {
-  const s = c.customSprites?.find((x) => x.elementID === id)
-  if (!s) return fallback
-  return {outer: colorHex(s.outerColor), inner: colorHex(s.innerColor)}
-}
-
-// Tints of everything the strip draws.
-export interface StripColors {
-  cellEven: BorderColors
-  cellOdd: BorderColors
-  arrowLeft: string
-  arrowRight: string
-}
-
-export function stripColors(c: Config): StripColors {
-  const white = {outer: '#ffffff', inner: '#ffffff'}
-  return {
-    cellEven: spriteColors(c, 'SPRITE_CELL_EVEN_IMG', DEFAULT_THEME.cellEven),
-    cellOdd: spriteColors(c, 'SPRITE_CELL_ODD_IMG', DEFAULT_THEME.cellOdd),
-    arrowLeft: spriteColors(c, 'SPRITE_ARROW_LEFT_IMG', white).outer,
-    arrowRight: spriteColors(c, 'SPRITE_ARROW_RIGHT_IMG', white).outer,
-  }
-}

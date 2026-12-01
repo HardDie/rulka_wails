@@ -28,8 +28,6 @@ type Entry struct {
 type Cell struct {
 	// Item is the Entry ID shown in the cell; 0 is an empty cell.
 	Item int `json:"item"`
-	// Odd is true when the cell uses SPRITE_CELL_ODD_IMG (Alternate mode).
-	Odd bool `json:"odd"`
 	// Open is true when a Closed-mode cover is slid away.
 	Open bool `json:"open"`
 }

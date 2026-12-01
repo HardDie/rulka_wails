@@ -50,7 +50,7 @@ func TestNewDefaults(t *testing.T) {
 		t.Errorf("strip = %+v", st.Strip)
 	}
 	for _, c := range st.Strip.Cells {
-		if c.Item != 0 || c.Odd || c.Open {
+		if c.Item != 0 || c.Open {
 			t.Errorf("cell %+v, want empty", c)
 		}
 	}
@@ -608,56 +608,17 @@ func TestRotateAndCellCount(t *testing.T) {
 	}
 }
 
-func TestAlternateParity(t *testing.T) {
-	c := listMode(config.RandomList)
-	c.CellMode = config.CellAlternate
-	s, clk := newTest(t, c, 10)
-	st := s.State()
-	for i, cell := range st.Strip.Cells {
-		if cell.Odd != (i%2 == 0) {
-			t.Fatalf("cell %d odd %v", i, cell.Odd)
-		}
-	}
-	// Spawns after Fill keep alternating.
-	st = spinToEnd(t, s, clk)
-	for k := 1; k < len(st.Strip.Cells); k++ {
-		if st.Strip.Cells[k].Odd == st.Strip.Cells[k-1].Odd {
-			t.Fatalf("cells %d and %d same parity", k-1, k)
-		}
-	}
-	// DeleteWinner keeps the counter; the next spawn continues it.
-	last := st.Strip.First + len(st.Strip.Cells) - 1
-	lastOdd := st.Strip.Cells[len(st.Strip.Cells)-1].Odd
-	s.DeleteWinner()
-	s.Spin()
-	st = s.State()
-	if got := st.Strip.Cells[last+1-st.Strip.First].Odd; got == lastOdd {
-		t.Errorf("after DeleteWinner next odd %v, last %v", got, lastOdd)
-	}
-	clk.AdvanceSec(st.Spin.Plan.Duration + 1)
-	// FillPresent resets the counter: the next spawn is odd.
-	st = s.State()
-	last = st.Strip.First + len(st.Strip.Cells) - 1
-	s.Regenerate()
-	s.Spin()
-	st = s.State()
-	if !st.Strip.Cells[last+1-st.Strip.First].Odd {
-		t.Error("after FillPresent the next cell is not odd")
-	}
-}
-
-func TestRewindColorBeforeMark(t *testing.T) {
+// Alternate is removed (ADR 017): a stored value applies as Default.
+func TestAlternateAppliesAsDefault(t *testing.T) {
 	c := listMode(config.RandomList)
 	c.CellMode = config.CellAlternate
 	s, _ := newTest(t, c, 10)
-	// FillPresent ran after cell 5 spawned, so a rewind there gives 0.
-	s.mu.Lock()
-	s.color = 1
-	s.rewind(s.high)
-	got := s.color
-	s.mu.Unlock()
-	if got != 0 {
-		t.Errorf("color = %d, want 0", got)
+	if got := s.State().Config.CellMode; got != config.CellDefault {
+		t.Errorf("start: cellMode = %v", got)
+	}
+	s.ApplyConfig(c)
+	if got := s.State().Config.CellMode; got != config.CellDefault {
+		t.Errorf("apply: cellMode = %v", got)
 	}
 }
 
@@ -802,7 +763,7 @@ func TestStateJSON(t *testing.T) {
 		}
 	}
 	cell := strip["cells"].([]any)[0].(map[string]any)
-	if len(cell) != 3 || cell["item"] == nil {
+	if len(cell) != 2 || cell["item"] == nil {
 		t.Errorf("cell = %v", cell)
 	}
 	item := m["items"].([]any)[0].(map[string]any)

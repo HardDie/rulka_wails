@@ -47,7 +47,6 @@ func (s *Service) fill() {
 	s.touched = s.layout.InitialTouched()
 	s.base, s.cells = 0, nil
 	s.spawned, s.disposed = -1, -1
-	s.color, s.colorMark = 0, -1
 	s.winner = nil
 	s.filler.Reset()
 	for range s.layout.Count + 1 {
@@ -55,15 +54,10 @@ func (s *Service) fill() {
 	}
 }
 
-// spawn is SpawnCell for the next cell: sprite, then content.
+// spawn is SpawnCell for the next cell: its content.
+// The Alternate sprite counter is gone with the mode (ADR 017).
 func (s *Service) spawn() {
-	c := Cell{}
-	if s.cfg.CellMode == config.CellAlternate {
-		c.Odd = s.color == 0
-		s.color = (s.color + 1) % 2
-	}
-	c.Item = s.next()
-	s.cells = append(s.cells, c)
+	s.cells = append(s.cells, Cell{Item: s.next()})
 	s.spawned++
 }
 
@@ -132,17 +126,10 @@ func (s *Service) rewind(high float64) {
 		s.spawned = last
 	}
 	s.disposed = first - 1
-	// Roulette.colorIndex as it was after cell `last` spawned.
-	s.color = 0
-	if c := s.cell(last); c != nil && last > s.colorMark && c.Odd {
-		s.color = 1
-	}
 }
 
 // fillPresent is Roulette.FillPresent: new content for every present cell.
 func (s *Service) fillPresent(high float64) {
-	s.color = 0
-	s.colorMark = s.spawned
 	first, last := s.layout.Range(high)
 	for i := max(first, s.base); i <= last; i++ {
 		s.cell(i).Item = s.next()

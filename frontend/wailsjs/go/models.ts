@@ -393,7 +393,6 @@ export namespace roulette {
 	
 	export class Cell {
 	    item: number;
-	    odd: boolean;
 	    open: boolean;
 	
 	    static createFrom(source: any = {}) {
@@ -403,7 +402,6 @@ export namespace roulette {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.item = source["item"];
-	        this.odd = source["odd"];
 	        this.open = source["open"];
 	    }
 	}

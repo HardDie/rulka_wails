@@ -79,6 +79,5 @@ Screenshots of the port and `ref-spin-mid.png`, `ref-spin-winner.png`, `ref-rot9
 
 ## Not done yet
 
-* User clip files (`customSounds[].filePath`).
 * Spin, Stop and timer buttons (they call the bindings and `Sound.stopClick`).
 * Pausing the music when the module hides: the port has one module.

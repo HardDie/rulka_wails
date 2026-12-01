@@ -13,7 +13,7 @@
 2. The text stays in the old language; "Unsaved changes" shows.
 3. The user clicks "Save changes" (UC-11).
 4. Go saves the language to `global.json`.
-5. Every label and tooltip switches to English.
+5. Every label and hint switches to English.
 6. The next start is in English.
 
 ## Alternative scenarios and errors

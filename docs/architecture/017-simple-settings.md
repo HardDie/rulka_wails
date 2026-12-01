@@ -404,6 +404,16 @@ Use options 1, 4, 6, 10 and 12.
     4. Theme buttons (`.rcf`) were inert; they go with tab 5.
     5. A Rulka theme's colors are lost on the next Save.
     6. Go test: an old file with colors, Alternate, arrows loads as defaults.
+    7. Built in P6.7.
+       1. Any `cellMode` but 2 becomes 0: Alternate, 3 and out of range.
+       2. Sounds keep `showElement` and unknown IDs; only `filePath` clears.
+       3. Test: `TestDecodeForcesRemovedFeatures` in `internal/config`.
+       4. Gone from Go: the arrow and color limits, `clampColor`, `Config.Sprite`.
+       5. Gone from `internal/roulette`: `Cell.odd` and the Alternate counter.
+    8. The frontend no longer reads `customSprites`.
+       1. Tints are the constants of `lib/theme.ts`.
+       2. The arrows' default tint is white: no arrow tint code.
+       3. Cells and the frame still bake their green tint (`Sliced`).
 13. Code and assets removed.
     1. Each sub-step deletes what it replaces.
        1. P6.2: `Screen`'s tabs, panel sprite, Save button; `lib/tabs.ts`.
@@ -470,6 +480,17 @@ Use options 1, 4, 6, 10 and 12.
        2. Expected to go: sprites `commonBorderBookmark`, `contorlWindow`, `InputFieldBackground`, `digitsOff`, `handle`, `slider*`.
        3. `NOTICE`, `scripts/re/used-assets.tsv` and wiki Assets follow.
     4. Rulka's `ru.json` and `en.json` stay as generated; unused keys are harmless.
+    5. Done in P6.7.
+       1. `GridButton` and `TintedImage` went earlier (P6.5, P6.6).
+       2. `Tooltip` and `lib/tooltip.ts` stay: the image cells use them.
+       3. `lib/theme.ts` stays: the fixed work window colors.
+       4. `lib/sprites.ts` keeps only `COMMON_BORDER`.
+       5. 63 assets went: all 53 icons and 10 sprites.
+       6. Sprites: §13.3.2's list, `sliderFill`, `sliderShell*`, `cellBorder`.
+       7. `cellBorder` was never drawn: Rulka's rule 1 uses `commonBorder`.
+       8. Kept: 2 fonts, 7 sounds, `arrowLeft`, `arrowNew`, `commonBorder`.
+       9. No `PORT_*` key was unused; none went.
+       10. `TestAssetsAreReferenced` fails on an asset no source references.
 14. Storage, unchanged.
     1. `config.json` (ADR 003), `content.json` (ADR 004).
     2. `global.json`: `{"currentLanguage": 0|1}`, default RU (from ADR 013).

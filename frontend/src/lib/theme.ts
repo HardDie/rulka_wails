@@ -1,5 +1,7 @@
-// Sprite tints of the default theme (Layout-Spec "Runtime colors").
-// The config's customSprites override the themed ones (strip.spriteColors).
+// Sprite tints of the work window (Layout-Spec "Runtime colors").
+// Colors are not configurable (ADR 017 §12): Go forces the default
+// customSprites, so these constants are what Rulka draws by default.
+// The arrows' default tint is white, so they are drawn untinted.
 
 export interface BorderColors {
   // Sprite tint (Image.color of the border).
@@ -11,7 +13,7 @@ export interface BorderColors {
 export interface Theme {
   background: BorderColors // SPRITE_BACKGROUND_IMG
   cellEven: BorderColors // SPRITE_CELL_EVEN_IMG
-  cellOdd: BorderColors // SPRITE_CELL_ODD_IMG
+  cellOdd: BorderColors // SPRITE_CELL_ODD_IMG: the Closed-mode cover
 }
 
 export const DEFAULT_THEME: Theme = {

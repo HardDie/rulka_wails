@@ -86,59 +86,6 @@ Paths are under frontend/src/assets/. Sounds were re-encoded to mono MP3.
 
 File in this repository                   Rulka asset name
 --------------------------------------------------------------
-icons/ENOn.png                            Sprite ENOn
-icons/RUOn.png                            Sprite RUOn
-icons/allowDuplicatesNew.png              Sprite allowDuplicatesNew
-icons/buttonRegenerate.png                Sprite buttonRegenerate
-icons/buttonRemoveElement.png             Sprite buttonRemoveElement
-icons/cellModeAlternate.png               Sprite cellModeAlternate
-icons/cellModeDefault.png                 Sprite cellModeDefault
-icons/cellModeHidden.png                  Sprite cellModeHidden
-icons/changeDirection.png                 Sprite changeDirection
-icons/filtrationOff.png                   Sprite filtrationOff
-icons/filtrationOn.png                    Sprite filtrationOn
-icons/fontColor.png                       Sprite fontColor
-icons/fontSize.png                        Sprite fontSize
-icons/forwardDirection.png                Sprite forwardDirection
-icons/iconCustomization.png               Sprite iconCustomization
-icons/iconImageRoulette.png               Sprite iconImageRoulette
-icons/iconImageViewer.png                 Sprite iconImageViewer
-icons/iconKinamania.png                   Sprite iconKinamania
-icons/iconLineEditor.png                  Sprite iconLineEditor
-icons/iconLog.png                         Sprite iconLog
-icons/iconViewersCount.png                Sprite iconViewersCount
-icons/imageFillFull.png                   Sprite imageFillFull
-icons/imageFillNative.png                 Sprite imageFillNative
-icons/imageFillPreserve.png               Sprite imageFillPreserve
-icons/innerColor.png                      Sprite innerColor
-icons/leftArrowOff.png                    Sprite leftArrowOff
-icons/leftArrowOn.png                     Sprite leftArrowOn
-icons/loadButton.png                      Sprite loadButton
-icons/loadImage.png                       Sprite loadImage
-icons/makeFavoriteOff.png                 Sprite makeFavoriteOff
-icons/makeFavoriteOn.png                  Sprite makeFavoriteOn
-icons/modeAllRandom.png                   Sprite modeAllRandom
-icons/modeRandomList.png                  Sprite modeRandomList
-icons/modeRandomUniqueList.png            Sprite modeRandomUniqueList
-icons/modeUniqueScreen.png                Sprite modeUniqueScreen
-icons/openFolder.png                      Sprite openFolder
-icons/openSound.png                       Sprite openSound
-icons/outerColor.png                      Sprite outerColor
-icons/pause.png                           Sprite pause
-icons/pauseButton.png                     Sprite pauseButton
-icons/remove.png                          Sprite remove
-icons/removeSelectedElement.png           Sprite removeSelectedElement
-icons/removeSound.png                     Sprite removeSound
-icons/revertedDirection.png               Sprite revertedDirection
-icons/rightArrowOn.png                    Sprite rightArrowOn
-icons/rollButton.png                      Sprite rollButton
-icons/saveButton.png                      Sprite saveButton
-icons/saveSettingsIcon.png                Sprite saveSettingsIcon
-icons/saveTxt.png                         Sprite saveTxt
-icons/stop.png                            Sprite stop
-icons/textColor.png                       Sprite textColor
-icons/usersOff.png                        Sprite usersOff
-icons/usersOn.png                         Sprite usersOn
 sounds/arrowImpact.mp3                    AudioClip arrowImpact
 sounds/buttonClick.mp3                    AudioClip buttonClick
 sounds/rollMusic.mp3                      AudioClip rollMusic
@@ -146,19 +93,9 @@ sounds/rouletteStop.mp3                   AudioClip rouletteStop
 sounds/timerStart.mp3                     AudioClip timerStart
 sounds/timerStop.mp3                      AudioClip timerStop
 sounds/wrongGuess.mp3                     AudioClip wrongGuess
-sprites/InputFieldBackground.png          Sprite InputFieldBackground
 sprites/arrowLeft.png                     Sprite arrowLeft
 sprites/arrowNew.png                      Sprite arrowNew
-sprites/cellBorder.png                    Sprite cellBorder
 sprites/commonBorder.png                  Sprite commonBorder
-sprites/commonBorderBookmark.png          Sprite commonBorderBookmark
-sprites/contorlWindow.png                 Sprite contorlWindow
-sprites/digitsOff.png                     Sprite digitsOff
-sprites/handle.png                        Sprite handle
-sprites/sliderFill.png                    Sprite sliderFill
-sprites/sliderShell.png                   Sprite sliderShell
-sprites/sliderShellGreen.png              Sprite sliderShellGreen
-sprites/sliderfillGreen.png               Sprite sliderfillGreen
 
 Test fixture outside frontend/src/assets/:
 

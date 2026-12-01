@@ -5,18 +5,15 @@ import {
   arrowTransform,
   cellSize,
   coverShift,
-  colorHex,
   contentBox,
   entries,
   fieldRect,
   placeImage,
   rotation,
   sideways,
-  spriteColors,
   stripCells,
   visibleRange,
   cellsInRange,
-  stripColors,
   viewSize,
   workSize,
   CellMode,
@@ -155,18 +152,10 @@ describe('stripCells', () => {
     st.strip.cells[1].open = true
     const look = (mode: number) => {
       st.config.cellMode = mode
-      return stripCells(st, 0).map((c) => [c.odd, c.covered])
+      return stripCells(st, 0).map((c) => c.covered)
     }
-    expect(look(CellMode.Default).flat().every((v) => !v)).toBe(true)
-    expect(look(CellMode.Alternate).map(([odd]) => odd)).toEqual([true, false, true, false, true])
-    expect(look(CellMode.Alternate).some(([, cov]) => cov)).toBe(false)
-    expect(look(CellMode.Closed)).toEqual([
-      [false, true],
-      [false, false],
-      [false, true],
-      [false, true],
-      [false, true],
-    ])
+    expect(look(CellMode.Default).every((v) => !v)).toBe(true)
+    expect(look(CellMode.Closed)).toEqual([true, false, true, true, true])
   })
 
   it('takes cover slides from the animator in Closed mode', () => {
@@ -241,26 +230,5 @@ describe('arrows', () => {
     expect(arrows(c, field)).toEqual([])
     c.arrowsPresence = [true, true]
     expect(arrows(c, field).map((x) => x.side)).toEqual(['left', 'right'])
-  })
-})
-
-describe('colors', () => {
-  it('converts config colors to hex', () => {
-    expect(colorHex({r: 0.2039, g: 0.5294, b: 0.2314, a: 1})).toBe('#34873b')
-    expect(colorHex({r: 2, g: -1, b: 1, a: 0.5})).toBe('#ff00ff80')
-  })
-
-  it('reads sprite tints from the config, with a fallback', () => {
-    const c = config()
-    expect(stripColors(c)).toEqual({
-      cellEven: {outer: '#34873b', inner: '#121212'},
-      cellOdd: {outer: '#34873b', inner: '#121212'},
-      arrowLeft: '#ffffff',
-      arrowRight: '#ffffff',
-    })
-    const fb = {outer: '#010203', inner: '#040506'}
-    expect(spriteColors(c, 'NOPE', fb)).toBe(fb)
-    c.customSprites = undefined as never
-    expect(stripColors(c).arrowRight).toBe('#ffffff')
   })
 })

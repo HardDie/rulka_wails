@@ -90,7 +90,14 @@ Since P6.3 the timer is the Home page's "Auto-roll timer" card: see [Screen fram
 * `lib/settings.ts`, `lib/customization.ts`, the scroll rule of `lib/contentList.ts`, `Preview` of `lib/sound.ts`.
 * Bindings `Roulette.UpdateConfig`, `Rotate`, `SetCellCount`, `SaveConfig`; `Overlay.Settings`, `SetEnabled`, `SetPort`; the whole `Global`.
 * `State.unsaved` and `Options.SaveConfig` in Go.
-* Their sprites and icons stay until P6.7.
+* Their sprites and icons went in P6.7, with every other unused asset.
+
+## Removed in P6.7
+
+* Go: Alternate cell mode in `internal/roulette` (`Cell.odd`, the sprite counter); `Config.Sprite`; arrow geometry and color limits in `internal/config`.
+* `Clamp()` forces the removed fields; see [Config](Config) "For the port" item 7.
+* Frontend: `CellMode.Alternate`, `colorHex`, `spriteColors`, `stripColors` of `lib/strip.ts`; the arrow tint of `RouletteStrip.svelte`.
+* Assets: all of `assets/icons/` and the panel-only sprites (63 files). `TestAssetsAreReferenced` (`assets_doc_test.go`) fails on any asset no source references.
 
 ## Tests
 

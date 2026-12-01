@@ -38,7 +38,7 @@ export function makeState(opts: {images?: number; cells?: number[]; rotation?: n
     return {id, name: `img${String(id).padStart(2, '0')}`, path: `/ref/img${id}.png`, width: s.w, height: s.h}
   })
   const ids = opts.cells ?? []
-  const cells = Array.from({length: g.count + 1}, (_, i) => ({item: ids[i] ?? 0, odd: i % 2 === 0, open: false}))
+  const cells = Array.from({length: g.count + 1}, (_, i) => ({item: ids[i] ?? 0, open: false}))
   return {
     version: 1,
     at: 0,
@@ -96,7 +96,7 @@ export function spinState(opts: {rotation?: number; startedAt?: number; cellMode
   const plan = roll(motion, l, {offset: 0, speed: 0})
   const [, last] = range(l, planMax(plan))
   const order = REF_ORDER[rot]
-  const cells = Array.from({length: last + 1}, (_, i) => ({item: order[i] ?? ((i * 7) % 10) + 1, odd: i % 2 === 0, open: false}))
+  const cells = Array.from({length: last + 1}, (_, i) => ({item: order[i] ?? ((i * 7) % 10) + 1, open: false}))
   return {
     ...st,
     version: 2,

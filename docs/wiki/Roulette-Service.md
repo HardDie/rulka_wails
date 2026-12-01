@@ -71,7 +71,7 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
   "layout": {"cellHeight": 196, "rawCellHeight": 196, "gap": 10, "field": 1020, "count": 5},
   "strip": {
     "gen": 1, "offset": 0, "high": 0, "touched": 0, "first": 0,
-    "cells": [{"item": 1, "odd": false, "open": false}],
+    "cells": [{"item": 1, "open": false}],
     "retained": []
   },
   "spinning": true,
@@ -88,7 +88,7 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
 * `strip.retained`: entries still shown by cells but no longer in `items` (after Delete winner). Look up IDs in `items` and `retained`.
 * Cell `first + k` is `cells[k]`, drawn at `layout.Y(i, offset)` = `top − i·step + offset`.
 * `strip.cells` holds every cell the running plan will reach. Cells outside the field are under the mask; draw them all or cull by `y`.
-* Sprite: Default → even; Alternate → `odd ? ODD : EVEN`; Closed → even plus a cover (`SPRITE_CELL_ODD_IMG`) unless `open`.
+* Sprite: Default → even; Closed → even plus a cover (`SPRITE_CELL_ODD_IMG`) unless `open`. Alternate is removed (ADR 017 §12): `Clamp()` turns `cellMode` 1 into Default, so cells carry no odd flag.
 * Motion: at rest `strip.offset`; while `spin` is set, `offset(plan, (Date.now() − startedAt)/1000)`.
 * Arrow ticks: start each spin from `prev = strip.touched`, then `ticks(layout, prev, offset)` per frame.
 * At the end of a plan, play the winner sound (also when `plan.winner` is −1, as `AnnounceWinner(null)` does). The next state has `winner`.
@@ -105,12 +105,11 @@ Rulka spawns and disposes cells while the strip moves (`CheckForSpawn`, `Dispose
 * cell j is disposed once `offset > disposeY − top + j·step`;
 * equal offsets: spawn first, as in `MoveCells`.
 
-So when a plan starts, Go runs these events up to the plan's highest offset. Each spawn takes its sprite parity and its content from the filler; each dispose in RandomOnScreen returns the content to the pool. The winner snap's `has(i)` spawns cells on demand. The result is the same for any frame rate and any number of views.
+So when a plan starts, Go runs these events up to the plan's highest offset. Each spawn takes its content from the filler; each dispose in RandomOnScreen returns the content to the pool. The winner snap's `has(i)` spawns cells on demand. The result is the same for any frame rate and any number of views.
 
 * `spawned` / `disposed` are the processed events. They can run ahead of the strip (a plan was cut short by a width change); the present cells are always `layout.Range(high)`.
 * A content change (load, remove, clear, regenerate, mode change, delete winner) rewinds the events to the current moment, then resets the filler. Rulka resets the filler on all of them, so no undo of the pool is needed.
 * During a spin, after a content change, the snap is planned again from the same decelerate end. Once the snap runs, the winner cell is fixed (Rulka's `AdjustWinner` holds the cell).
-* `colorIndex` (Alternate parity) restarts on Fill and FillPresent, as in Rulka; after a rewind it is recovered from the last present cell.
 
 ## Config changes
 

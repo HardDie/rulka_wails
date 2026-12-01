@@ -10,7 +10,6 @@
   import type {State} from '../lib/model'
   import type {Frame} from '../lib/animator'
   import {COMMON_BORDER} from '../lib/sprites'
-  import {spriteColors} from '../lib/strip'
   import {DEFAULT_THEME} from '../lib/theme'
 
   interface Props {
@@ -24,10 +23,8 @@
 
   let {state: st = null, frame = null, onCellClick}: Props = $props()
 
-  // SPRITE_BACKGROUND_IMG colors; the default theme before the first state.
-  let background = $derived(
-    st ? spriteColors(st.config, 'SPRITE_BACKGROUND_IMG', DEFAULT_THEME.background) : DEFAULT_THEME.background,
-  )
+  // SPRITE_BACKGROUND_IMG colors: fixed (ADR 017 §12).
+  const background = DEFAULT_THEME.background
 </script>
 
 <div class="work" data-el="WorkWindow">
