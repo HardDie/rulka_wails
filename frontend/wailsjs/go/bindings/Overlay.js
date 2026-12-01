@@ -6,18 +6,6 @@ export function CopyURL() {
   return window['go']['bindings']['Overlay']['CopyURL']();
 }
 
-export function SetEnabled(arg1) {
-  return window['go']['bindings']['Overlay']['SetEnabled'](arg1);
-}
-
-export function SetPort(arg1) {
-  return window['go']['bindings']['Overlay']['SetPort'](arg1);
-}
-
-export function Settings() {
-  return window['go']['bindings']['Overlay']['Settings']();
-}
-
 export function Status() {
   return window['go']['bindings']['Overlay']['Status']();
 }

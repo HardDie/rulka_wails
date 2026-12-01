@@ -289,49 +289,6 @@ export class Sound {
   }
 }
 
-/**
- * Preview is the play button of each Customization sound row
- * (CustomAudioEditor.TestSound): a click plays the clip, a second click
- * stops it. Rows play independently. `changed` gets the playing IDs.
- */
-export class Preview {
-  private voices = new Map<string, Voice>()
-
-  constructor(
-    private sound: Sound,
-    private changed: (playing: Set<string>) => void = () => {},
-  ) {}
-
-  playing(id: string): boolean {
-    return this.voices.has(id)
-  }
-
-  toggle(id: SoundId): void {
-    const cur = this.voices.get(id)
-    if (cur) {
-      cur.stop()
-      return
-    }
-    const v = this.sound.play(id)
-    if (!v) return
-    this.voices.set(id, v)
-    v.onEnd(() => {
-      if (this.voices.get(id) !== v) return
-      this.voices.delete(id)
-      this.emit()
-    })
-    this.emit()
-  }
-
-  dispose(): void {
-    for (const v of [...this.voices.values()]) v.stop()
-  }
-
-  private emit(): void {
-    this.changed(new Set(this.voices.keys()))
-  }
-}
-
 /** Animator events that play the spin sounds and pass frames to `frame`. */
 export function spinSounds(sound: Sound, frame: (f: Frame) => void): Events {
   return {

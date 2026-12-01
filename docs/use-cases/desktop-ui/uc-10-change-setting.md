@@ -1,6 +1,6 @@
 # UC-10: Change a setting
 
-**Module:** `frontend/src/lib/settings.ts`
+**Module:** `frontend/src/components/SettingsPage.svelte`, `frontend/src/lib/form.ts`
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** A number setting takes a new value
@@ -9,23 +9,23 @@
 ## Main scenario (happy path)
 
 1. The user types in a number field (e.g. "Speed").
-   1. Until P6.5 the eight main fields sit below the customization window.
-2. Only digits are kept, up to Rulka's character limit.
-3. The value is clamped to Rulka's range; the field shows it.
-4. The frontend sends the new config with `UpdateConfig`.
-5. Go clamps it again, applies it and sends the state.
-6. The strip and the arrows follow; "Unsaved changes" shows (UC-11).
+2. Only digits are kept.
+3. The draft holds the typed number; nothing is clamped.
+4. "Unsaved changes" shows in the Save bar.
+5. The work window keeps the saved value until Save (UC-11).
 
 ## Alternative scenarios and errors
 
-* **2a. The field is emptied:** Nothing changes; leaving it shows the value.
-* **2b. "Cell count":** The frontend calls `SetCellCount`; Go rewrites the cell height.
-* **2c. Arrow fields:** They show percent; the config holds value / 100.
-* **4a. Geometry changed during a spin:** Go cancels the spin.
-* **1a. Settings color button:** A native color picker sets the sprite tint.
-* **1b. Settings volume slider:** A drag sets the sound volume (0–1).
-* **1c. Settings arrow toggle:** The left or right arrow shows or hides.
+* **2a. Empty or out of range:** The field turns red.
+  * "Allowed: min–max" shows below it.
+  * "Save changes" is disabled until it is fixed.
+* **2b. "Cell count":** A valid count rewrites the cell height.
+* **2c. "Cell height" or "Gap":** The shown count changes.
+* **2d. Field padding:** The cells are recounted; the height changes.
+* **2e. Volumes:** They show percent; the config holds value / 100.
+* **2f. The value is typed back:** The draft equals the saved form; the note hides.
+* **1a. A checkbox:** Smooth scaling, left arrow or right arrow.
 
 ## Postconditions
 
-* The config holds the value; it is not saved yet.
+* The draft holds the value; Go and the files are unchanged.

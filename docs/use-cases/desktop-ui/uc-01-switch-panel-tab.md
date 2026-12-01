@@ -25,8 +25,13 @@
 * **2a. The user clicks the open page:** Nothing changes.
 * **4a. The Images list was scrolled:** It starts at the top next time.
 * **4b. The OBS preview was running:** The iframe and its stream stop.
+* **2b. Unsaved edits, leaving Settings or OBS for Home or Images:** A dialog asks.
+  * "Save": save (UC-11), then go; on an error it stays and shows it.
+  * "Discard": the draft returns to the saved form, then go.
+  * "Stay" or Escape: nothing changes.
+* **2c. Unsaved edits, between Settings and OBS:** No dialog; they share the draft.
 
 ## Postconditions
 
 * Exactly one page is open and mounted.
-* Until P6.3–P6.6 each page hosts the old window (ADR 017 §13.1).
+* Until P6.6 the OBS page hosts the old window (ADR 017 §13.1).

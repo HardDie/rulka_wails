@@ -26,18 +26,6 @@ export function Remove(arg1) {
   return window['go']['bindings']['Roulette']['Remove'](arg1);
 }
 
-export function Rotate() {
-  return window['go']['bindings']['Roulette']['Rotate']();
-}
-
-export function SaveConfig() {
-  return window['go']['bindings']['Roulette']['SaveConfig']();
-}
-
-export function SetCellCount(arg1) {
-  return window['go']['bindings']['Roulette']['SetCellCount'](arg1);
-}
-
 export function SetTimerClock(arg1, arg2, arg3, arg4) {
   return window['go']['bindings']['Roulette']['SetTimerClock'](arg1, arg2, arg3, arg4);
 }
@@ -72,8 +60,4 @@ export function TimerToggle() {
 
 export function ToggleCover(arg1) {
   return window['go']['bindings']['Roulette']['ToggleCover'](arg1);
-}
-
-export function UpdateConfig(arg1) {
-  return window['go']['bindings']['Roulette']['UpdateConfig'](arg1);
 }

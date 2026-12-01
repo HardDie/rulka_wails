@@ -1,12 +1,35 @@
 // The OBS page (P6.2: hosts ADR 016's window), against the Wails mock.
+// Since P6.5 the toggle and port edit the settings draft; Save applies them.
 // The mock has no real listener: "the URL responds" is checked in Go
-// (bindings/overlay_test.go TestOverlayToggle, real server on a free port).
+// (bindings/settings_test.go TestSettingsSave, real server on a free port).
 import {expect, test} from './fixtures'
 import type {Page} from '@playwright/test'
 
 const el = (page: Page, name: string) => page.locator(`[data-el="${name}"]`)
 const calls = (page: Page) => page.evaluate(() => (window as any).__wailsCalls as unknown[][])
 const input = (page: Page) => el(page, 'ObsPort').locator('input')
+
+const overlaySaves = async (page: Page) =>
+  (await calls(page)).filter((c) => c[0] === 'Settings.Save').map((c) => (c[1] as any).overlay)
+
+// The Save bar of the OBS page.
+async function saveObs(page: Page) {
+  await el(page, 'SaveChanges').click()
+  await expect(el(page, 'SaveChanges')).toBeDisabled()
+}
+
+// Toggle (a draft edit), then Save.
+async function toggle(page: Page) {
+  await el(page, 'ObsToggle').click()
+  await saveObs(page)
+}
+
+// A port typed and committed with Enter, then Save.
+async function setPort(page: Page, port: string) {
+  await input(page).fill(port)
+  await input(page).press('Enter')
+  await saveObs(page)
+}
 
 async function openObs(page: Page) {
   await page.goto('/')
@@ -45,25 +68,28 @@ test.describe('OBS overlay window', () => {
     }
   })
 
-  test('toggle on: running, URL shown, saved across a reload', async ({page}) => {
+  test('toggle on is a draft; Save runs it; saved across a reload', async ({page}) => {
     await openObs(page)
     await expect(el(page, 'ObsToggle')).toHaveAttribute('aria-pressed', 'false')
     await el(page, 'ObsToggle').click()
-    await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'running')
     await expect(el(page, 'ObsToggle')).toHaveAttribute('aria-pressed', 'true')
+    await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'stopped')
+    await expect(el(page, 'SaveNote')).toBeVisible()
+    await saveObs(page)
+    await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'running')
     await expect(el(page, 'ObsUrl')).toHaveText('http://127.0.0.1:4747/')
-    expect(await calls(page)).toContainEqual(['Overlay.SetEnabled', true])
+    expect(await overlaySaves(page)).toEqual([{enabled: true, port: 4747}])
     await page.reload()
     await el(page, 'NavObs').click()
     await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'running')
     await expect(el(page, 'ObsToggle')).toHaveAttribute('aria-pressed', 'true')
-    await el(page, 'ObsToggle').click()
+    await toggle(page)
     await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'stopped')
   })
 
-  test('port: invalid input is red and never sent; a valid one moves the URL', async ({page}) => {
+  test('port: invalid input is red and never sent; a valid one moves the URL on Save', async ({page}) => {
     await openObs(page)
-    await el(page, 'ObsToggle').click()
+    await toggle(page)
     await input(page).fill('80')
     await expect(el(page, 'ObsPort')).toHaveAttribute('data-invalid', '')
     await input(page).press('Enter')
@@ -76,16 +102,18 @@ test.describe('OBS overlay window', () => {
     await input(page).fill('')
     await input(page).pressSequentially('5a000')
     await expect(input(page)).toHaveValue('5000')
-    expect((await calls(page)).filter((c) => c[0] === 'Overlay.SetPort')).toEqual([])
+    await expect(el(page, 'SaveChanges')).toBeDisabled()
     await input(page).press('Enter')
+    await expect(el(page, 'ObsUrl')).toHaveText('http://127.0.0.1:4747/')
+    await saveObs(page)
     await expect(el(page, 'ObsUrl')).toHaveText('http://127.0.0.1:5000/')
     await expect(input(page)).toHaveValue('5000')
-    expect((await calls(page)).filter((c) => c[0] === 'Overlay.SetPort')).toEqual([['Overlay.SetPort', 5000]])
+    expect((await overlaySaves(page)).map((o) => o.port)).toEqual([4747, 5000])
   })
 
   test('copy URL: the clipboard gets it and "Copied" shows', async ({page}) => {
     await openObs(page)
-    await el(page, 'ObsToggle').click()
+    await toggle(page)
     await el(page, 'CopyUrl').click()
     await expect(el(page, 'ObsCopied')).toBeVisible()
     expect(await page.evaluate(() => (window as any).__wailsClipboard)).toBe('http://127.0.0.1:4747/')
@@ -114,7 +142,7 @@ test.describe('OBS overlay preview', () => {
     expect([pane.x, pane.y, pane.width].map(Math.round)).toEqual([1435, 85 + 272, 404])
     expect(Math.abs(pane.height - (404 * 1040) / 1386)).toBeLessThanOrEqual(1)
 
-    await el(page, 'ObsToggle').click()
+    await toggle(page)
     await expect(frame(page)).toHaveAttribute('src', 'http://127.0.0.1:4747/?sound=0')
     await expect(el(page, 'ObsPreviewOff')).toHaveCount(0)
     await expect(page.frameLocator('[data-el="ObsPreviewFrame"]').locator('#stub')).toBeVisible()
@@ -128,17 +156,15 @@ test.describe('OBS overlay preview', () => {
     await expect(frame(page)).toHaveCount(1)
 
     // A new port moves the preview with the URL.
-    await input(page).fill('5000')
-    await input(page).press('Enter')
+    await setPort(page, '5000')
     await expect(frame(page)).toHaveAttribute('src', 'http://127.0.0.1:5000/?sound=0')
 
     // A busy new port while running: the old page stays in the preview.
-    await input(page).fill('4800')
-    await input(page).press('Enter')
+    await setPort(page, '4800')
     await expect(el(page, 'ObsError')).toContainText('4800')
     await expect(frame(page)).toHaveAttribute('src', 'http://127.0.0.1:5000/?sound=0')
 
-    await el(page, 'ObsToggle').click()
+    await toggle(page)
     await expect(frame(page)).toHaveCount(0)
     await expect(el(page, 'ObsPreviewOff')).toBeVisible()
   })
@@ -147,9 +173,10 @@ test.describe('OBS overlay preview', () => {
 test.describe('OBS overlay on a busy port', () => {
   test.use({viewport: {width: 1920, height: 1080}, overlayBusy: [4747, 4800]})
 
-  test('error status with the message; a free port starts it', async ({page}) => {
+  test('error status with the message, not a Save error; a free port starts it', async ({page}) => {
     await openObs(page)
-    await el(page, 'ObsToggle').click()
+    await toggle(page)
+    await expect(el(page, 'SaveError')).toHaveCount(0)
     await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'error')
     await expect(el(page, 'ObsStatus')).toHaveAttribute('data-tooltip-text', /address already in use/)
     await expect(el(page, 'ObsError')).toContainText('4747')
@@ -158,13 +185,11 @@ test.describe('OBS overlay on a busy port', () => {
     // Error: the placeholder, no page.
     await expect(el(page, 'ObsPreviewOff')).toBeVisible()
     await expect(el(page, 'ObsPreviewFrame')).toHaveCount(0)
-    await input(page).fill('4900')
-    await input(page).press('Enter')
+    await setPort(page, '4900')
     await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'running')
     await expect(el(page, 'ObsError')).toHaveCount(0)
     // Running: a busy new port keeps the old one and says why.
-    await input(page).fill('4800')
-    await input(page).press('Enter')
+    await setPort(page, '4800')
     await expect(el(page, 'ObsError')).toContainText('4800')
     await expect(el(page, 'ObsUrl')).toHaveText('http://127.0.0.1:4900/')
     await expect(input(page)).toHaveValue('4900')
@@ -177,13 +202,12 @@ test.describe('OBS overlay window screenshot', () => {
   test('running and error (visual check, not asserted)', async ({page}, info) => {
     await openObs(page)
     await page.evaluate(() => document.fonts.ready)
-    await el(page, 'ObsToggle').click()
+    await toggle(page)
     await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'error')
     await expect(el(page, 'ObsToggle')).toHaveAttribute('aria-pressed', 'true')
     const err = await page.screenshot({path: info.outputPath('obs-error.png')})
     await info.attach('error', {body: err, contentType: 'image/png'})
-    await input(page).fill('4800')
-    await input(page).press('Enter')
+    await setPort(page, '4800')
     await el(page, 'CopyUrl').click()
     const ok = await page.screenshot({path: info.outputPath('obs-running.png')})
     await info.attach('running', {body: ok, contentType: 'image/png'})

@@ -3,6 +3,7 @@
   Laid out in reference px, then scaled like Unity's Canvas Scaler (ADR 008).
   The work window is WorkWindow.svelte, shared with the OBS page.
   The panel: a row of text buttons (lib/nav.ts), then the open page from the `panel` snippet.
+  `dialog` renders over the panel (the leave dialog, ADR 017 §7.6).
 -->
 <script lang="ts">
   import type {Snippet} from 'svelte'
@@ -22,9 +23,19 @@
     onCellClick?: (cell: number) => void
     // The open page; only it is mounted.
     panel?: Snippet<[PageId]>
+    // A nav click. Without it the click opens the page at once;
+    // with it the parent decides (ADR 017 §7.6: the leave dialog).
+    onNavigate?: (next: PageId) => void
+    // Over the panel: the leave dialog.
+    dialog?: Snippet
   }
 
-  let {page = $bindable(START_PAGE), state: st = null, frame = null, onCellClick, panel}: Props = $props()
+  let {page = $bindable(START_PAGE), state: st = null, frame = null, onCellClick, panel, onNavigate, dialog}: Props = $props()
+
+  function click(id: PageId) {
+    if (onNavigate) onNavigate(go(page, id))
+    else page = go(page, id)
+  }
 
   let innerWidth = $state(0)
   let innerHeight = $state(0)
@@ -53,13 +64,14 @@
             data-el={p.el}
             data-i18n={p.label}
             aria-current={ariaCurrent(page, p.id)}
-            onclick={() => (page = go(page, p.id))}
+            onclick={() => click(p.id)}
           >{$t(p.label)}</button>
         {/each}
       </nav>
       {#key page}
         <div class="page" data-el="PanelPage" data-page={page}>{@render panel?.(page)}</div>
       {/key}
+      {@render dialog?.()}
     </section>
   </div>
 </div>

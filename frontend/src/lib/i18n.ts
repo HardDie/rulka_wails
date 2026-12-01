@@ -30,7 +30,8 @@ export function translate(lang: Language, key: string): string {
   return TABLES[lang]?.[key] ?? TABLES[DEFAULT_LANGUAGE][key] ?? key
 }
 
-// The current language. Go keeps it (bindings.Global); App.svelte loads it.
+// The current language. Go keeps it (bindings.Settings); App.svelte sets it
+// from the saved form.
 export const language = writable<Language>(DEFAULT_LANGUAGE)
 
 // `$t(key)`: the string for `key` in the current language.
@@ -45,8 +46,3 @@ export function setLanguage(lang: unknown): void {
 export function text(key: string): string {
   return translate(get(language), key)
 }
-
-// Not localized in Rulka: the customization rows show these English
-// placeholders in both languages (Strings.md).
-export const DEFAULT_SPRITE = 'Default Sprite'
-export const DEFAULT_SOUND = 'Default Sound'

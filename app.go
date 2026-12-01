@@ -51,8 +51,9 @@ type App struct {
 	wails    *bindings.WailsRuntime
 	cancel   func()
 	Roulette *bindings.Roulette
-	Global   *bindings.Global
-	// OverlayUI binds the overlay settings window (ADR 016).
+	// Settings is the one Save of the Settings and OBS pages (ADR 017 §7).
+	Settings *bindings.Settings
+	// OverlayUI binds the OBS page's status, URL and copy (ADR 016).
 	OverlayUI *bindings.Overlay
 	// Images serves media.Prefix{id} through the Wails AssetServer.
 	Images http.Handler
@@ -92,7 +93,6 @@ func newApp(p Paths, rt bindings.Runtime, page fs.FS) *App {
 	svc := roulette.New(roulette.Options{
 		Config:      cfg,
 		LastFolder:  st.LastFolder,
-		SaveConfig:  func(c config.Config) error { return config.Save(p.Config, c) },
 		SaveContent: func(s content.State) error { return content.SaveState(p.Content, s) },
 	})
 	images := media.Handler(func(id int) (string, bool) {
@@ -109,11 +109,12 @@ func newApp(p Paths, rt bindings.Runtime, page fs.FS) *App {
 		Logf:     log.Printf,
 	})
 	return &App{
-		svc:             svc,
-		rt:              rt,
-		Roulette:        bindings.NewRoulette(svc, rt),
-		Global:          bindings.NewGlobal(gs),
-		OverlayUI:       bindings.NewOverlay(srv, ov, p.Overlay, rt),
+		svc:      svc,
+		rt:       rt,
+		Roulette: bindings.NewRoulette(svc, rt),
+		Settings: bindings.NewSettings(svc, gs, srv, ov,
+			bindings.SettingsPaths{Config: p.Config, Overlay: p.Overlay}),
+		OverlayUI:       bindings.NewOverlay(srv, rt),
 		Images:          images,
 		Overlay:         srv,
 		overlaySettings: ov,

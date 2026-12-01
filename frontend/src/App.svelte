@@ -1,43 +1,84 @@
 <script lang="ts">
   import Screen from './components/Screen.svelte'
   import HomePage from './components/HomePage.svelte'
-  import MainSettings from './components/MainSettings.svelte'
   import ImagesPage from './components/ImagesPage.svelte'
-  import CustomizationWindow from './components/CustomizationWindow.svelte'
+  import SettingsPage from './components/SettingsPage.svelte'
+  import SaveBar from './components/SaveBar.svelte'
+  import LeaveDialog from './components/LeaveDialog.svelte'
   import ObsWindow from './components/ObsWindow.svelte'
   import Tooltip from './components/Tooltip.svelte'
   import LegacyWindow from './components/LegacyWindow.svelte'
-  import PlainSave from './components/PlainSave.svelte'
-  import {content, language, obs, roulette, timer, watchState, type State} from './lib/backend'
-  import {language as currentLanguage} from './lib/i18n'
+  import {content, obs, roulette, settings, timer, watchState, type State} from './lib/backend'
+  import {setLanguage} from './lib/i18n'
   import {Animator, type Frame} from './lib/animator'
-  import {defaultAudio, Preview, Sound, spinSounds, type SoundId} from './lib/sound'
+  import {defaultAudio, Sound, spinSounds} from './lib/sound'
   import {TimerSounds} from './lib/timer'
   import {OBS_DEFAULT, type ObsStatus} from './lib/obs'
-  import {MAIN_SETTINGS_HEIGHT} from './lib/settings'
+  import {START_PAGE, type PageId} from './lib/nav'
+  import {asksOnLeave, canSave, draftOf, formOf, isDirty, validate, withOverlay, type Draft, type Form} from './lib/form'
 
   // Raw: each state replaces the last; lib functions clone the config.
   let st = $state.raw<State | null>(null)
   let frame = $state<Frame | null>(null)
-  let playing = $state<Set<string>>(new Set())
-  // Created with the window; buttons use them for click sounds and previews.
+  // Created with the window; Stop uses it for the click sound.
   let sound: Sound | null = null
-  let preview: Preview | null = null
 
-  // OBS overlay (OBS page): Go keeps overlay.json and the server status.
-  let obsStatus = $state.raw<ObsStatus>(OBS_DEFAULT)
-  let obsEnabled = $state(false)
-  const syncObs = () => obs.settings().then((s) => s && (obsEnabled = s.enabled))
-  // The toggle flips at once; Go's answer settles it.
-  function toggleObs() {
-    obsEnabled = !obsEnabled
-    obs.setEnabled(obsEnabled).then(syncObs)
+  // Settings form (ADR 017 §7.4): base is the last form from Go, draft is
+  // what Settings and OBS edit. State events never touch the draft.
+  let base = $state.raw<Form | null>(null)
+  let draft = $state.raw<Draft | null>(null)
+  let saving = $state(false)
+  let saveError = $state('')
+  let dirty = $derived(isDirty(base, draft))
+  let errors = $derived(validate(draft))
+
+  function loaded(f: Form) {
+    base = f
+    draft = draftOf(f)
+    setLanguage(f.language)
   }
 
-  $effect(() => {
-    syncObs()
-    return obs.watch((s) => (obsStatus = s))
-  })
+  // Save changes: one call; on success base and draft become Go's form.
+  async function save(): Promise<boolean> {
+    if (!draft || !canSave(base, draft, saving)) return false
+    saving = true
+    try {
+      loaded(await settings.save(formOf(draft)))
+      saveError = ''
+      return true
+    } catch (e) {
+      saveError = e instanceof Error ? e.message : String(e)
+      return false
+    } finally {
+      saving = false
+    }
+  }
+
+  // Navigation: leaving Settings or OBS with a dirty draft asks first.
+  let page = $state<PageId>(START_PAGE)
+  let leaving = $state<PageId | null>(null)
+  function navigate(next: PageId) {
+    if (next === page) return
+    if (asksOnLeave(page, next, dirty)) leaving = next
+    else page = next
+  }
+  function go() {
+    if (leaving) page = leaving
+    leaving = null
+    saveError = ''
+  }
+  async function leaveSave() {
+    if (!dirty) return go()
+    if (await save()) go()
+  }
+  function leaveDiscard() {
+    if (base) draft = draftOf(base)
+    go()
+  }
+
+  // OBS overlay (OBS page): Go keeps the server status.
+  let obsStatus = $state.raw<ObsStatus>(OBS_DEFAULT)
+  $effect(() => obs.watch((s) => (obsStatus = s)))
 
   // Stop button: Rulka's ClickSound plays on every click.
   function stop() {
@@ -47,11 +88,10 @@
 
   $effect(() => {
     sound = new Sound(defaultAudio())
-    preview = new Preview(sound, (ids) => (playing = ids))
     const anim = new Animator(spinSounds(sound, (f) => (frame = f)))
     const timerSounds = new TimerSounds()
     sound.startMusic()
-    language.load()
+    settings.get().then((f) => f && loaded(f))
     const off = watchState((next) => {
       st = next
       sound?.setConfig(next.config)
@@ -65,19 +105,17 @@
       off()
       window.removeEventListener('pointerdown', unlock)
       anim.dispose()
-      preview?.dispose()
       sound?.dispose()
-      sound = preview = null
+      sound = null
     }
   })
 </script>
 
 <!-- Rulka shows a loading cursor while images load (AssetsLoader.LoadingStart). -->
 <main id="root" style:cursor={st?.loading ? 'progress' : null}>
-  <Screen state={st} {frame} onCellClick={roulette.toggleCover}>
-    <!-- Stop-gaps (ADR 017 §13.1): Settings and OBS host old windows until P6.5–P6.6. -->
-    {#snippet panel(page)}
-      {#if page === 'home'}
+  <Screen {page} onNavigate={navigate} state={st} {frame} onCellClick={roulette.toggleCover}>
+    {#snippet panel(p)}
+      {#if p === 'home'}
         <HomePage
           state={st}
           onOpenFolder={content.openFolder}
@@ -92,7 +130,7 @@
           onTimerClock={timer.setClock}
           onTimerPeriod={timer.setPeriod}
         />
-      {:else if page === 'images'}
+      {:else if p === 'images'}
         <ImagesPage
           state={st}
           onOpenFolder={content.openFolder}
@@ -100,41 +138,44 @@
           onClear={content.clear}
           onRemove={content.remove}
         />
-      {:else if page === 'settings'}
-        <!-- P6.3: MainWindow's settings part sits below the customization window. -->
-        <LegacyWindow flow>
-          <CustomizationWindow
-            config={st?.config}
-            {playing}
-            onConfig={roulette.updateConfig}
-            onTestSound={(id: SoundId) => preview?.toggle(id)}
-            language={$currentLanguage}
-            onLanguage={language.set}
-          />
-        </LegacyWindow>
-        <!-- Extra 80 px below: room for the plain Save over the page's end. -->
-        <LegacyWindow flow el="MainSettingsWindow" height={MAIN_SETTINGS_HEIGHT + 80}>
-          <MainSettings
-            config={st?.config}
-            cellCount={st?.layout.count ?? 0}
-            onRotate={roulette.rotate}
-            onConfig={roulette.updateConfig}
-            onCellCount={roulette.setCellCount}
-          />
-        </LegacyWindow>
-        <PlainSave unsaved={st?.unsaved ?? false} onSave={roulette.saveConfig} />
-      {:else if page === 'obs'}
-        <LegacyWindow>
-          <ObsWindow
-            enabled={obsEnabled}
-            status={obsStatus}
-            onToggle={toggleObs}
-            onPort={obs.setPort}
-            onCopy={obs.copyUrl}
-          />
-        </LegacyWindow>
+      {:else if p === 'settings'}
+        <SettingsPage {draft} {errors} onchange={(d) => (draft = d)} />
+        {@render saveBar()}
+      {:else if p === 'obs'}
+        <!-- P6.6 stop-gap (ADR 017 §13.1): the old window, its toggle and port in the draft. -->
+        <div class="fill">
+          <LegacyWindow>
+            <ObsWindow
+              enabled={draft?.overlay.enabled ?? false}
+              port={draft?.overlay.port}
+              status={obsStatus}
+              onToggle={() => draft && (draft = withOverlay(draft, {enabled: !draft.overlay.enabled}))}
+              onPort={(port) => draft && (draft = withOverlay(draft, {port}))}
+              onCopy={obs.copyUrl}
+            />
+          </LegacyWindow>
+          {@render saveBar()}
+        </div>
+      {/if}
+    {/snippet}
+    {#snippet dialog()}
+      {#if leaving}
+        <LeaveDialog {saving} error={saveError} onSave={leaveSave} onDiscard={leaveDiscard} onStay={() => (leaving = null)} />
       {/if}
     {/snippet}
   </Screen>
   <Tooltip />
 </main>
+
+{#snippet saveBar()}
+  <SaveBar {dirty} valid={Object.keys(errors).length === 0} {saving} error={leaving ? '' : saveError} onSave={save} />
+{/snippet}
+
+<style>
+  /* The OBS page: the old window is placed against the panel; the bar sits at the bottom. */
+  .fill {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+</style>

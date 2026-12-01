@@ -1,398 +1,262 @@
-import {readFileSync} from 'node:fs'
-import {fileURLToPath} from 'node:url'
+// The Settings page and the save model (ADR 017 §7–§10), against the Wails mock.
+// Go's side (one call applies and writes, clamps, rejects) is bindings/settings_test.go.
 import {expect, test} from './fixtures'
-import {makeState, refState} from '../test/states'
-import type {Locator, Page, TestInfo} from '@playwright/test'
+import {makeState} from '../test/states'
+import type {Page} from '@playwright/test'
 
-type Box = [number, number, number, number]
+// Folder for the two screenshots; the test is skipped without it.
+const SHOTS = process.env.SETTINGS_SHOTS
 
-const ref = (name: string) => readFileSync(fileURLToPath(new URL(`../../docs/wiki/images/${name}`, import.meta.url)))
-
-async function box(l: Locator): Promise<Box> {
-  const b = await l.boundingBox()
-  if (!b) throw new Error('no box')
-  return [b.x, b.y, b.width, b.height]
-}
-
-// Bounding box of the yellow frame (or white text) pixels of each region in a PNG,
-// decoded in the page. Regions are layout boxes in reference px, scaled by 0.7.
-type Kind = 'yellow' | 'white'
-async function drawnBoxes(page: Page, png: Buffer, regions: [Kind, Box][]): Promise<(Box | null)[]> {
-  return page.evaluate(
-    async ({src, regions}) => {
-      const img = new Image()
-      img.src = src
-      await img.decode()
-      const c = document.createElement('canvas')
-      c.width = img.width
-      c.height = img.height
-      const g = c.getContext('2d')!
-      g.drawImage(img, 0, 0)
-      const d = g.getImageData(0, 0, c.width, c.height).data
-      const hit = {
-        yellow: (r: number, gr: number, b: number) => r > 150 && gr > 150 && b < 110,
-        white: (r: number, gr: number, b: number) => r > 150 && gr > 150 && b > 150,
-      }
-      return regions.map(([kind, [x, y, w, h]]) => {
-        const k = 0.7
-        let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
-        for (let py = Math.floor(y * k); py < Math.ceil((y + h) * k); py++) {
-          for (let px = Math.floor(x * k); px < Math.ceil((x + w) * k); px++) {
-            const i = (py * c.width + px) * 4
-            if (hit[kind](d[i], d[i + 1], d[i + 2])) {
-              x0 = Math.min(x0, px)
-              y0 = Math.min(y0, py)
-              x1 = Math.max(x1, px)
-              y1 = Math.max(y1, py)
-            }
-          }
-        }
-        return x1 < 0 ? null : ([x0, y0, x1 - x0 + 1, y1 - y0 + 1] as [number, number, number, number])
-      })
-    },
-    {src: 'data:image/png;base64,' + png.toString('base64'), regions},
-  )
-}
-
-// Port screenshot vs reference: the drawn frames and texts of each region
-// have their centres within 3 px and sizes within 4 px.
-async function compareShots(page: Page, info: TestInfo, refName: string, regions: Record<string, [Kind, Box]>) {
-  await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))))
-  await page.evaluate(() => document.fonts.ready)
-  const shot = await page.screenshot({path: info.outputPath(refName.replace('ref-', 'port-'))})
-  await info.attach('port', {body: shot, contentType: 'image/png'})
-  const want = ref(refName)
-  await info.attach('reference', {body: want, contentType: 'image/png'})
-  const names = Object.keys(regions)
-  const got = await drawnBoxes(page, shot, Object.values(regions))
-  const exp = await drawnBoxes(page, want, Object.values(regions))
-  names.forEach((n, i) => {
-    const [a, b] = [got[i], exp[i]]
-    expect(a, `${n}: port draws nothing`).not.toBeNull()
-    expect(b, `${n}: reference draws nothing`).not.toBeNull()
-    const centre = (q: Box) => [q[0] + q[2] / 2, q[1] + q[3] / 2]
-    const [ca, cb] = [centre(a!), centre(b!)]
-    const msg = `${n}: port ${a} ref ${b}`
-    expect(Math.abs(ca[0] - cb[0]), msg).toBeLessThanOrEqual(3)
-    expect(Math.abs(ca[1] - cb[1]), msg).toBeLessThanOrEqual(3)
-    expect(Math.abs(a![2] - b![2]), msg).toBeLessThanOrEqual(4)
-    expect(Math.abs(a![3] - b![3]), msg).toBeLessThanOrEqual(4)
-  })
-}
-
-const mockState = (page: Page) => page.evaluate(() => (window as any).__wailsState)
+const el = (page: Page, name: string) => page.locator(`[data-el="${name}"]`)
+const field = (page: Page, name: string) => el(page, name).locator('input')
+const radio = (page: Page, group: string, value: string | number) => el(page, `${group}/${value}`).locator('input')
 const calls = (page: Page) => page.evaluate(() => (window as any).__wailsCalls as unknown[][])
-const callNames = async (page: Page) => (await calls(page)).map((c) => c[0])
-// P6.3 stop-gap: MainWindow's settings part, below the customization window on Settings.
-const main = (page: Page) => page.locator('[data-el="MainSettings"]')
+const saves = async (page: Page) => (await calls(page)).filter((c) => c[0] === 'Settings.Save').map((c) => c[1] as any)
+const mockState = (page: Page) => page.evaluate(() => (window as any).__wailsState)
+const save = (page: Page) => el(page, 'SaveChanges')
+
 async function openSettings(page: Page) {
   await page.goto('/')
-  await page.locator('[data-el="NavSettings"]').click()
-  await expect(main(page)).toBeAttached()
+  await el(page, 'NavSettings').click()
+  await expect(field(page, 'moveSpeed')).toHaveValue('2000')
 }
-const custom = (page: Page) => page.locator('[data-el="CustomizationWindowPrefab"]')
-const input = (scope: Locator, el: string) => scope.locator(`[data-el="${el}"] input`).first()
 
-test.describe('customization tab vs ref-settings-customization.png', () => {
-  test.use({viewport: {width: 1344, height: 756}, wailsState: refState()})
+test.describe('settings page', () => {
+  test.use({viewport: {width: 1920, height: 1080}, wailsState: makeState({images: 10, cells: [4, 2, 1, 5, 8]})})
 
-  test('frames, samples and screenshot', async ({page}, info) => {
-    await page.goto('/')
-    await page.locator('[data-el="NavSettings"]').click()
-    await compareShots(page, info, 'ref-settings-customization.png', {
-      saveTheme: ['yellow', [1435, 85, 64, 64]],
-      defaultTheme: ['yellow', [1571, 85, 64, 64]],
-      bgLoad: ['yellow', [1603, 217, 32, 32]],
-      bgInner: ['yellow', [1671, 217, 32, 32]],
-      bgOuter: ['yellow', [1705, 217, 32, 32]],
-      rightToggle: ['yellow', [1705, 497, 32, 32]],
-      arrowSize: ['yellow', [1455, 553, 64, 48]],
-      arrowPivot: ['yellow', [1622, 553, 64, 48]],
-      musicLoad: ['yellow', [1636, 701, 32, 32]],
-      musicPlay: ['yellow', [1671, 701, 32, 32]],
-      winClear: ['yellow', [1706, 911, 32, 32]],
-      imagesHeader: ['white', [1435, 153, 404, 45]],
-      audioHeader: ['white', [1435, 637, 404, 45]],
-      bgSample: ['white', [1553, 209, 48, 48]],
-      musicHandle: ['white', [1786, 710, 18, 14]],
-    })
+  test('eight groups with the module defaults; no Rulka windows', async ({page}) => {
+    await openSettings(page)
+    await expect(el(page, 'SettingsPage').locator(':scope > section > h2')).toHaveText([
+      'Вращение', 'Ячейки', 'Выбор картинок', 'Картинка в ячейке', 'Стрелки', 'Поле', 'Звуки', 'Язык',
+    ])
+    const values = await el(page, 'SettingsPage').locator('input[inputmode="numeric"]').evaluateAll(
+      (els) => els.map((e) => (e as HTMLInputElement).value))
+    expect(values).toEqual([
+      '2000', '800', '300', '2', '1000', '196', '10', '5', '15', '15', '15', '15', '10', '10', '10', '10',
+      '100', '100', '100', '100',
+    ])
+    for (const gone of ['CustomizationWindowPrefab', 'MainSettings', 'PlainSave', 'Windows']) {
+      await expect(el(page, gone), gone).toHaveCount(0)
+    }
+    await expect(save(page)).toBeDisabled()
+    await expect(el(page, 'SettingsPage').locator('img')).toHaveCount(0)
+  })
+
+  test('edit, Save, reload: the value persists', async ({page}) => {
+    await openSettings(page)
+    await field(page, 'moveSpeed').fill('1500')
+    await expect(el(page, 'SaveNote')).toHaveText('Есть несохранённые изменения')
+    // A draft: nothing reaches Go before Save.
+    expect((await mockState(page)).config.moveSpeed).toBe(2000)
+    expect(await saves(page)).toEqual([])
+    await expect(save(page)).toBeEnabled()
+    await save(page).click()
+    await expect(save(page)).toBeDisabled()
+    await expect(el(page, 'SaveNote')).toHaveCount(0)
+    expect((await saves(page)).map((f) => f.config.moveSpeed)).toEqual([1500])
+    expect((await mockState(page)).config.moveSpeed).toBe(1500)
+
+    await page.reload()
+    await el(page, 'NavSettings').click()
+    await expect(field(page, 'moveSpeed')).toHaveValue('1500')
+    await expect(save(page)).toBeDisabled()
+  })
+
+  test('the Save bar sticks to the bottom while the page scrolls', async ({page}) => {
+    await openSettings(page)
+    const bottom = async () => {
+      const b = (await el(page, 'SaveBar').boundingBox())!
+      return b.y + b.height
+    }
+    const before = await bottom()
+    expect(before).toBeGreaterThan(1000)
+    expect(before).toBeLessThanOrEqual(1060)
+    await el(page, 'SetLanguage').scrollIntoViewIfNeeded()
+    expect(await bottom()).toBeCloseTo(before, 0)
+  })
+
+  test('an invalid value blocks Save and shows the range; digits only', async ({page}) => {
+    await openSettings(page)
+    await field(page, 'moveSpeed').fill('0')
+    await expect(el(page, 'moveSpeed')).toHaveAttribute('data-invalid', '')
+    await expect(el(page, 'moveSpeed/Error')).toHaveText('Допустимо: 1–9999')
+    await expect(el(page, 'SaveNote')).toHaveText('Исправьте поля, выделенные красным')
+    await expect(save(page)).toBeDisabled()
+    // No clamping in the frontend: the typed number stays.
+    await expect(field(page, 'moveSpeed')).toHaveValue('0')
+
+    await field(page, 'moveSpeed').fill('')
+    await expect(el(page, 'moveSpeed/Error')).toHaveText('Допустимо: 1–9999')
+    await field(page, 'moveSpeed').pressSequentially('12a3')
+    await expect(field(page, 'moveSpeed')).toHaveValue('123')
+    await expect(el(page, 'moveSpeed/Error')).toHaveCount(0)
+    await expect(save(page)).toBeEnabled()
+
+    await field(page, 'fieldTop').fill('600')
+    await expect(el(page, 'FieldPaddingY/Error')).toHaveText('Допустимо: 0–500')
+    await expect(save(page)).toBeDisabled()
+    await field(page, 'fieldTop').fill('10')
+    await field(page, 'volume:ROLL_WINNER_IMG').fill('101')
+    await expect(el(page, 'volume:ROLL_WINNER_IMG/Error')).toHaveText('Допустимо: 0–100')
+    await field(page, 'volume:ROLL_WINNER_IMG').fill('50')
+    await save(page).click()
+    const [sent] = await saves(page)
+    expect(sent.config.moveSpeed).toBe(123)
+    expect(sent.config.customSounds.find((s: any) => s.elementID === 'ROLL_WINNER_IMG').volume).toBe(0.5)
+  })
+
+  test('cell count rewrites the height; height changes the count', async ({page}) => {
+    await openSettings(page)
+    await field(page, 'cellCount').fill('3')
+    // (1020 − 2·10) / 3 = 333.
+    await expect(field(page, 'cellHeight')).toHaveValue('333')
+    await field(page, 'cellHeight').fill('100')
+    await expect(field(page, 'cellCount')).toHaveValue('9')
+    await field(page, 'cellCount').fill('100')
+    await expect(el(page, 'cellCount/Error')).toHaveText('Допустимо: 1–99')
+    await expect(save(page)).toBeDisabled()
+  })
+
+  test('radio groups: rotation, cell mode, order, size; checkboxes', async ({page}) => {
+    await openSettings(page)
+    await expect(radio(page, 'Rotation', 0)).toBeChecked()
+    await radio(page, 'Rotation', 90).check()
+    // Recounted as Go does: 7 cells of 187 (wiki Mechanics §8).
+    await expect(field(page, 'cellHeight')).toHaveValue('187')
+    await expect(field(page, 'cellCount')).toHaveValue('7')
+    await radio(page, 'CellMode', 2).check()
+    await expect(el(page, 'CellMode').locator('label')).toHaveText(['Открытые', 'Закрытые'])
+    await radio(page, 'Order', 3).check()
+    await expect(el(page, 'OrderField/Hint')).toHaveText('Один перемешанный порядок по кругу.')
+    await radio(page, 'Size', 2).check()
+    await expect(el(page, 'SizeField/Hint')).toHaveText('Заполняет ячейку, пропорции меняются.')
+    await field(page, 'Smooth').check()
+    await field(page, 'ArrowLeftOn').check()
+    // Nothing applied yet: the work window is unchanged.
+    await expect(el(page, 'ArrowLeft')).toHaveCount(0)
+    await save(page).click()
+    await expect(save(page)).toBeDisabled()
+    const st = await mockState(page)
+    expect([st.config.startRotation, st.config.cellHeight, st.config.cellMode, st.config.allowDuplicates]).toEqual([90, 187, 2, 3])
+    expect([st.config.imageParameters.imageFill, st.config.imageParameters.filtation, st.config.arrowsPresence]).toEqual([2, true, [true, true]])
+    await expect(el(page, 'ArrowLeft')).toHaveCount(1)
+    await page.reload()
+    await el(page, 'NavSettings').click()
+    await expect(radio(page, 'Rotation', 90)).toBeChecked()
+    await expect(radio(page, 'CellMode', 2)).toBeChecked()
+    await expect(radio(page, 'Order', 3)).toBeChecked()
+    await expect(radio(page, 'Size', 2)).toBeChecked()
+  })
+
+  test('language: applies on Save, persists after reload', async ({page}) => {
+    await openSettings(page)
+    await radio(page, 'Language', 'en').check()
+    await expect(el(page, 'NavHome')).toHaveText('Главная')
+    await save(page).click()
+    await expect(el(page, 'PanelNav').locator('button')).toHaveText(['Home', 'Images', 'Settings', 'OBS'])
+    await expect(el(page, 'SetSpin').locator('h2')).toHaveText('Spin')
+    expect((await saves(page)).map((f) => f.language)).toEqual(['en'])
+    await page.reload()
+    await expect(page.locator('[data-i18n="PORT_HOME_ROLL"]')).toHaveText('Roll')
+    await el(page, 'NavSettings').click()
+    await expect(radio(page, 'Language', 'en')).toBeChecked()
+  })
+
+  test('a failed save shows the error; the draft stays and Save retries', async ({page}) => {
+    await openSettings(page)
+    await page.evaluate(() => ((window as any).__wailsSaveError = 'save config: disk full'))
+    await field(page, 'cellGap').fill('20')
+    await save(page).click()
+    await expect(el(page, 'SaveError')).toContainText('disk full')
+    await expect(field(page, 'cellGap')).toHaveValue('20')
+    await page.evaluate(() => ((window as any).__wailsSaveError = ''))
+    await save(page).click()
+    await expect(el(page, 'SaveError')).toHaveCount(0)
+    await expect(save(page)).toBeDisabled()
+    expect((await mockState(page)).config.cellGap).toBe(20)
   })
 })
 
-test.describe('settings at 1920x1080', () => {
+test.describe('settings screenshot', () => {
+  test.skip(!SHOTS, 'set SETTINGS_SHOTS to a folder')
   test.use({viewport: {width: 1920, height: 1080}, wailsState: makeState({images: 10, cells: [4, 2, 1, 5, 8]})})
 
-  // MainSettings boxes from its top-left corner: one row of buttons, then the fields.
-  const MAIN: [string, ...Box][] = [
-    ['SwitchDireciton', 0, 0, 64, 64],
-    ['CellsModeSwitcher', 68, 0, 64, 64],
-    ['RandomMode', 136, 0, 64, 64],
-    ['ImageFillSwitcher', 204, 0, 64, 64],
-    ['ToggleFiltration', 272, 0, 64, 64],
-    ['RollSpeed', 0, 84, 100, 48],
-    ['Acceleration', 0, 136, 100, 48],
-    ['CellCount', 0, 448, 100, 48],
-    ['RollSpeed/FieldName', 110, 83, 294.5, 50],
-  ]
+  test('Settings at 1920x1080: top and scrolled bottom', async ({page}) => {
+    await openSettings(page)
+    await page.evaluate(() => document.fonts.ready)
+    await field(page, 'moveSpeed').fill('0')
+    await page.locator('body').click({position: {x: 5, y: 5}})
+    await page.screenshot({path: `${SHOTS}/settings-p65-top.png`})
+    await el(page, 'SetLanguage').scrollIntoViewIfNeeded()
+    await page.screenshot({path: `${SHOTS}/settings-p65-bottom.png`})
+  })
+})
 
-  const CUSTOM: [string, ...Box][] = [
-    ['SaveTheme', 1435, 85, 64, 64],
-    ['LoadTheme', 1503, 85, 64, 64],
-    ['DefaultTheme', 1571, 85, 64, 64],
-    ['ImageCustomizationPart', 1435, 153, 404, 476],
-    ['ImageHeader', 1435, 153, 404, 45],
-    ['ImageCustomizationPart/Viewport', 1435, 203, 374, 426],
-    ['SpritesScrollbar', 1814, 203, 20, 426],
-    ['SpritesScrollbar/Handle', 1814, 203, 20, 293],
-    ['AudioCustomizationPart', 1435, 637, 404, 340],
-    ['AudioHeader', 1435, 637, 404, 45],
-    ['AudioCustomizationPart/Viewport', 1435, 687, 374, 290],
-    ['AudioScrollbar', 1814, 687, 20, 290],
-    ['AudioScrollbar/Handle', 1814, 687, 20, 211],
-    ['SpriteElementEditor', 1435, 203, 374, 60],
-    ['SpriteElementEditor (6)', 1435, 483, 374, 60],
-    ['ArrowsConfiguration (1)', 1435, 553, 374, 100],
-    ['ArrowSize', 1455, 553, 64, 48],
-    ['ArrowPivot', 1622, 553, 64, 48],
-    ['ArrowAttach', 1500, 605, 64, 48],
-    ['FieldParameters', 1435, 663, 374, 82.2],
-    ['BACKGROUND_MUSIC', 1435, 687, 374, 60],
-  ]
+test.describe('leaving with unsaved edits', () => {
+  test.use({viewport: {width: 1920, height: 1080}})
 
-  const ROW: [string, ...Box][] = [
-    ['SpriteName', 1435, 203, 118, 30],
-    ['SpriteSample', 1553, 209, 48, 48],
-    ['LoadButton', 1603, 217, 32, 32],
-    ['ClearButton', 1637, 217, 32, 32],
-    ['InnerColor', 1671, 217, 32, 32],
-    ['OuterColor', 1705, 217, 32, 32],
-    ['PreferedSize', 1738, 203, 71, 60],
-  ]
-
-  const SOUND_ROW: [string, ...Box][] = [
-    ['LoadButton', 1636, 701, 32, 32],
-    ['PlayButton', 1671, 701, 32, 32],
-    ['ClearButton', 1706, 701, 32, 32],
-    ['VolumeSlider', 1741, 710, 64, 14],
-    ['Fill', 1741, 713.5, 54, 7],
-    ['Handle', 1786, 710, 18, 14],
-  ]
-
-  const check = async (scope: Locator, boxes: [string, ...Box][]) => {
-    for (const [name, ...want] of boxes) {
-      const got = await box(scope.locator(`[data-el="${name}"]`).first())
-      want.forEach((v, i) => expect(Math.abs(got[i] - v), `${name} [${i}] got ${got}`).toBeLessThanOrEqual(1))
-    }
+  const edit = async (page: Page) => {
+    await field(page, 'cellGap').fill('30')
+    await expect(save(page)).toBeEnabled()
   }
 
-  test('main settings sit below the customization window, in the scrolling page', async ({page}) => {
+  test('no dialog when clean, or between Settings and OBS', async ({page}) => {
     await openSettings(page)
-    const win = page.locator('[data-el="MainSettingsWindow"]')
-    await win.scrollIntoViewIfNeeded()
-    const [x0, y0] = await box(main(page))
-    expect(Math.abs(x0 - 1435)).toBeLessThanOrEqual(1)
-    for (const [name, ...want] of MAIN) {
-      const got = await box(main(page).locator(`[data-el="${name}"]`).first())
-      const rel = [got[0] - x0, got[1] - y0, got[2], got[3]]
-      want.forEach((v, i) => expect(Math.abs(rel[i] - v), `${name} [${i}] got ${rel}`).toBeLessThanOrEqual(1))
-    }
-    // The page scrolled; the plain Save stays at the panel's bottom right.
-    const save = await box(page.locator('[data-el="PlainSaveButton"]'))
-    expect(save[1] + save[3]).toBeGreaterThan(1000)
-    expect(save[1] + save[3]).toBeLessThanOrEqual(1060)
+    await el(page, 'NavHome').click()
+    await expect(el(page, 'HomePage')).toBeVisible()
+    await el(page, 'NavSettings').click()
+    await edit(page)
+    await el(page, 'NavObs').click()
+    await expect(el(page, 'ObsWindow')).toBeVisible()
+    await expect(el(page, 'LeaveDialog')).toHaveCount(0)
+    // One draft: the OBS page's bar has the same edit.
+    await expect(el(page, 'SaveNote')).toHaveText('Есть несохранённые изменения')
+    await el(page, 'NavSettings').click()
+    await expect(field(page, 'cellGap')).toHaveValue('30')
   })
 
-  test('customization tab spec boxes', async ({page}) => {
-    await page.goto('/')
-    await page.locator('[data-el="NavSettings"]').click()
-    await check(custom(page), CUSTOM)
-    await check(custom(page).locator('[data-el="SpriteElementEditor"]'), ROW)
-    await check(custom(page).locator('[data-el="BACKGROUND_MUSIC"]'), SOUND_ROW)
-  })
-
-  test('fields show the module defaults', async ({page}) => {
+  test('Stay keeps the page and the draft', async ({page}) => {
     await openSettings(page)
-    const values = await main(page).locator('[data-el="NumericalBlock"] input').evaluateAll(
-      (els) => els.map((e) => (e as HTMLInputElement).value))
-    expect(values).toEqual(['2000', '800', '300', '2', '1000', '196', '10', '5'])
-    const maxlen = await main(page).locator('[data-el="NumericalBlock"] input').evaluateAll(
-      (els) => els.map((e) => (e as HTMLInputElement).maxLength))
-    expect(maxlen).toEqual([4, 4, 4, 3, 4, 4, 4, 2])
-    await expect(main(page).locator('[data-el="RollSpeed/FieldName"]')).toHaveText('Скорость')
+    await edit(page)
+    await el(page, 'NavHome').click()
+    await expect(el(page, 'LeaveDialog')).toBeVisible()
+    await expect(el(page, 'LeaveDialog').locator('button')).toHaveText(['Сохранить', 'Отменить', 'Остаться'])
+    await el(page, 'LeaveStay').click()
+    await expect(el(page, 'LeaveDialog')).toHaveCount(0)
+    await expect(el(page, 'NavSettings')).toHaveAttribute('aria-current', 'page')
+    await expect(field(page, 'cellGap')).toHaveValue('30')
+    await el(page, 'NavImages').click()
+    await page.keyboard.press('Escape')
+    await expect(el(page, 'LeaveDialog')).toHaveCount(0)
+    await expect(field(page, 'cellGap')).toHaveValue('30')
   })
 
-  test('change a value: state updates, save, value persists after reload', async ({page}) => {
+  test('Discard drops the draft and goes', async ({page}) => {
     await openSettings(page)
-    const save = page.locator('[data-el="PlainSaveButton"]')
-    await expect(save).not.toHaveAttribute('data-unsaved')
-    const speed = input(main(page), 'RollSpeed')
-
-    await speed.fill('1500')
-    await expect.poll(async () => (await mockState(page)).config.moveSpeed).toBe(1500)
-    await expect(save).toHaveAttribute('data-unsaved', '')
-    // P6.2 stop-gap: the plain Save shows the unsaved note.
-    await expect(page.locator('[data-el="PlainSaveNote"]')).toBeVisible()
-
-    await save.click()
-    await expect(save).not.toHaveAttribute('data-unsaved')
-    expect(await callNames(page)).toContain('SaveConfig')
-
-    await page.reload()
-    await page.locator('[data-el="NavSettings"]').click()
-    await expect(input(main(page), 'RollSpeed')).toHaveValue('1500')
-    await expect(page.locator('[data-el="PlainSaveButton"]')).not.toHaveAttribute('data-unsaved')
+    await edit(page)
+    await el(page, 'NavImages').click()
+    await el(page, 'LeaveDiscard').click()
+    await expect(el(page, 'ImagesPage')).toBeVisible()
+    expect(await saves(page)).toEqual([])
+    await el(page, 'NavSettings').click()
+    await expect(field(page, 'cellGap')).toHaveValue('10')
+    await expect(save(page)).toBeDisabled()
   })
 
-  test('inputs clamp like Rulka and keep empty text while typing', async ({page}) => {
+  test('Save saves, then goes; a failed save stays with the error', async ({page}) => {
     await openSettings(page)
-    const speed = input(main(page), 'RollSpeed')
-    await speed.fill('0')
-    await expect(speed).toHaveValue('1')
-    await expect.poll(async () => (await mockState(page)).config.moveSpeed).toBe(1)
-
-    await speed.fill('')
-    await expect(speed).toHaveValue('')
-    expect((await mockState(page)).config.moveSpeed).toBe(1)
-    await speed.blur()
-    await expect(speed).toHaveValue('1')
-
-    const time = input(main(page), 'EvenTime')
-    await time.fill('')
-    await time.pressSequentially('12a34')
-    await expect(time).toHaveValue('123')
-    await expect.poll(async () => (await mockState(page)).config.evenMoveTimer).toBe(123)
-
-    const width = input(main(page), 'CellWidth')
-    await width.fill('5000')
-    await expect(width).toHaveValue('1600')
-  })
-
-  test('cell count rewrites the cell height', async ({page}) => {
-    await openSettings(page)
-    await input(main(page), 'CellCount').fill('3')
-    await expect.poll(async () => (await calls(page)).filter((c) => c[0] === 'SetCellCount')).toEqual([['SetCellCount', 3]])
-    await input(main(page), 'CellCount').blur()
-    // (1020 − 2·10) / 3 = 333.
-    await expect(input(main(page), 'CellHeight')).toHaveValue('333')
-    await expect(input(main(page), 'CellCount')).toHaveValue('3')
-  })
-
-  test('switchers cycle and the filtration toggles', async ({page}) => {
-    await openSettings(page)
-    const mode = main(page).locator('[data-el="RandomMode"]')
-    await expect(mode).toHaveAttribute('data-tooltip', 'TOOLTIP_MODE_RANDOM_SCREEN')
-    const seen: number[] = []
-    for (let i = 0; i < 4; i++) {
-      await mode.click()
-      seen.push((await mockState(page)).config.allowDuplicates)
-    }
-    expect(seen).toEqual([2, 3, 0, 1])
-    await expect(mode.locator('img')).toHaveAttribute('src', /modeUniqueScreen/)
-
-    const cells = main(page).locator('[data-el="CellsModeSwitcher"]')
-    await cells.click()
-    await expect(cells).toHaveAttribute('data-tooltip', 'TOOLTIP_CELL_MODE_ALTERNATE')
-    await cells.click()
-    await cells.click()
-    expect((await mockState(page)).config.cellMode).toBe(0)
-
-    const fill = main(page).locator('[data-el="ImageFillSwitcher"]')
-    await fill.click()
-    await expect(fill.locator('img')).toHaveAttribute('src', /imageFillFull/)
-    expect((await mockState(page)).config.imageParameters.imageFill).toBe(2)
-
-    const filt = main(page).locator('[data-el="ToggleFiltration"]')
-    await expect(filt).toHaveAttribute('aria-pressed', 'false')
-    await filt.click()
-    await expect(filt).toHaveAttribute('aria-pressed', 'true')
-    await expect(filt.locator('img')).toHaveAttribute('src', /filtrationOn/)
-    expect((await mockState(page)).config.imageParameters.filtation).toBe(true)
-  })
-
-  test('rotate calls the binding and lights the plain Save', async ({page}) => {
-    await openSettings(page)
-    await main(page).locator('[data-el="SwitchDireciton"]').click()
-    await expect.poll(() => callNames(page)).toContain('Rotate')
-    expect((await mockState(page)).config.startRotation).toBe(90)
-    await expect(page.locator('[data-el="PlainSaveButton"]')).toHaveAttribute('data-unsaved', '')
-  })
-
-  test('customization edits arrows, geometry, padding, colors and volumes', async ({page}) => {
-    await page.addInitScript(() => {
-      // Fall back to <audio> elements so the spy sees every clip.
-    delete (window as any).AudioContext
-    HTMLMediaElement.prototype.play = () => Promise.resolve()
-    })
-    await page.goto('/')
-    await page.locator('[data-el="NavSettings"]').click()
-    const c = custom(page)
-
-    await expect(page.locator('[data-el="ArrowLeft"]')).toHaveCount(0)
-    const left = c.locator('[data-el="LeftArrowToggle"]')
-    await left.click()
-    await expect(left).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.locator('[data-el="ArrowLeft"]')).toHaveCount(1)
-    expect((await mockState(page)).config.arrowsPresence).toEqual([true, true])
-
-    const size = input(c, 'ArrowSize')
-    await expect(size).toHaveValue('50')
-    await size.fill('30')
-    await expect.poll(async () => (await mockState(page)).config.arrowConfig.cellCoverage).toBeCloseTo(0.3)
-    await input(c, 'ArrowAttach').fill('2000')
-    await expect(input(c, 'ArrowAttach')).toHaveValue('1000')
-    expect((await mockState(page)).config.arrowConfig.cellAttachPoint).toBe(10)
-
-    const pad = c.locator('[data-el="FieldParameters (1)"] [data-el="Top"] input')
-    await expect(pad).toHaveValue('15')
-    await pad.fill('300')
-    await expect(pad).toHaveValue('250')
-    await expect.poll(async () => (await mockState(page)).config.imageParameters.padding.top).toBe(250)
-    await c.locator('[data-el="FieldParameters"] [data-el="Left"] input').fill('20')
-    await expect.poll(async () => (await mockState(page)).config.fieldSize.left).toBe(20)
-
-    await c.locator('[data-el="SpriteElementEditor"] [data-el="OuterColor"] input').fill('#ff0000')
-    await expect.poll(async () => {
-      const s = (await mockState(page)).config.customSprites.find((x: any) => x.elementID === 'SPRITE_BACKGROUND_IMG')
-      return [s.outerColor.r, s.outerColor.g, s.outerColor.b]
-    }).toEqual([1, 0, 0])
-    // The work window frame follows the theme color.
-    await expect(page.locator('[data-el="View"] > [data-el="Border"]')).toHaveAttribute('data-tint', /^#ff0000/i)
-    // The tint is baked into the sprite once; no filter is left to re-run.
-    const border = page.locator('[data-el="View"] > [data-el="Border"]')
-    await expect.poll(() => border.evaluate((e) => getComputedStyle(e).borderImageSource)).toMatch(/^url\("data:image\/png/)
-    await expect(border).not.toHaveCSS('filter', /url/)
-
-    const slider = c.locator('[data-el="ROLL_WINNER"] [data-el="VolumeSlider"]')
-    const [x, y, w, h] = await box(slider)
-    // Middle of the handle slide area: 10 + 22 of 64 reference px.
-    await page.mouse.click(x + (32 / 64) * w, y + h / 2)
-    await expect.poll(async () => {
-      const s = (await mockState(page)).config.customSounds.find((x: any) => x.elementID === 'ROLL_WINNER_IMG')
-      return s.volume
-    }).toBeCloseTo(0.5, 1)
-
-    const play = c.locator('[data-el="ROLL_WINNER"] [data-el="PlayButton"]')
-    await play.click()
-    await expect(play).toHaveAttribute('aria-pressed', 'true')
-    await expect(play.locator('img')).toHaveAttribute('src', /stop/)
-    await play.click()
-    await expect(play).toHaveAttribute('aria-pressed', 'false')
-
-    await expect(c.locator('[data-el="SaveTheme"]')).toHaveAttribute('data-inert', '')
-    await expect(c.locator('[data-el="SpriteElementEditor"] [data-el="LoadButton"]')).toHaveAttribute('data-inert', '')
-    await expect(page.locator('[data-el="PlainSaveButton"]')).toHaveAttribute('data-unsaved', '')
-  })
-
-  test('the lists scroll with the wheel', async ({page}) => {
-    await page.goto('/')
-    await page.locator('[data-el="NavSettings"]').click()
-    const handle = custom(page).locator('[data-el="SpritesScrollbar/Handle"]')
-    const [, top] = await box(handle)
-    await custom(page).locator('[data-el="ImageCustomizationPart/Viewport"]').hover()
-    await page.mouse.wheel(0, 1000)
-    await expect.poll(async () => (await box(handle))[1]).toBeGreaterThan(top + 100)
-    // Scrolled to the end: the cell padding block ends at the view bottom (629).
-    const [, py, , ph] = await box(custom(page).locator('[data-el="FieldParameters (1)"]'))
-    expect(Math.abs(py + ph - 629)).toBeLessThanOrEqual(1)
+    await edit(page)
+    await page.evaluate(() => ((window as any).__wailsSaveError = 'save config: disk full'))
+    await el(page, 'NavHome').click()
+    await el(page, 'LeaveSave').click()
+    await expect(el(page, 'LeaveError')).toContainText('disk full')
+    await expect(el(page, 'NavSettings')).toHaveAttribute('aria-current', 'page')
+    await page.evaluate(() => ((window as any).__wailsSaveError = ''))
+    await el(page, 'LeaveSave').click()
+    await expect(el(page, 'HomePage')).toBeVisible()
+    expect((await mockState(page)).config.cellGap).toBe(30)
+    await el(page, 'NavSettings').click()
+    await expect(field(page, 'cellGap')).toHaveValue('30')
+    await expect(save(page)).toBeDisabled()
   })
 })

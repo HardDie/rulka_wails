@@ -1,33 +1,33 @@
 # Localization
 
-Russian and English UI text, the language buttons and Rulka's ALT tooltips (P3.7). Decision record: ADR 013 (`docs/architecture/013-language-switch.md`). The string tables: [Strings](Strings).
+Russian and English UI text, the language choice and Rulka's ALT tooltips (P3.7). Decision records: ADR 013 (`docs/architecture/013-language-switch.md`) and, since P6.5, ADR 017 §7.10 (the language follows Save). The string tables: [Strings](Strings).
 
 ## Files
 
 | File | Role |
 |------|------|
 | `frontend/src/lib/i18n.ts` | `language` store, `$t(key)`, `translate(lang, key)`, `text(key)`; no Wails import |
-| `frontend/src/lib/backend.ts` | `language.load()` / `language.set(l)` call `bindings.Global` |
+| `frontend/src/lib/backend.ts` | `settings.get()` / `settings.save(form)`: the language is part of the form (`bindings.Settings`) |
 | `frontend/src/lib/tooltip.ts` | Tooltip target, text, ALT key and position (`TooltipManager.CalculatePosition`) |
 | `frontend/src/components/Tooltip.svelte` | The single tooltip body, mounted by `App.svelte` |
 | `frontend/src/components/strings.test.ts` | Fails on literal words in component markup or Cyrillic outside the tables |
 | `internal/global` | `global.json`: Rulka's `GlobalConfig.currentLanguage` |
-| `bindings/global.go` | `Global.Language()`, `Global.SetLanguage(code)` |
+| `bindings/settings.go` | `Settings.Get()` gives `language`; `Settings.Save(form)` sets it and writes `global.json` |
 
 ## Text
 
-* Components write `{$t('KEY')}` and mark the element with `data-i18n="KEY"`; tooltips are `data-tooltip="KEY"`. Switcher keys come from `lib/settings.ts`.
+* Components write `{$t('KEY')}` and mark the element with `data-i18n="KEY"`; tooltips are `data-tooltip="KEY"`. Settings page keys are `PORT_SET_*`.
 * Lookup: current language, then Russian, then the key name itself. Rulka returns `EMPTY_STRING` for a missing key; the port shows the key, which is easier to spot.
 * Russian is the default, as in Rulka (`GlobalConfig.currentLanguage = RU`); Rulka does not read the system locale.
-* `App.svelte` asks Go for the stored language on start, so the first frame is Russian.
-* Not localized, as in Rulka: `Default Sprite`, `Default Sound` and the picker titles.
+* `App.svelte` asks Go for the form on start (`Settings.Get`) and applies its language, so the first frame is Russian.
+* Not localized, as in Rulka: the picker titles. The language names "Русский" and "English" are the same in both tables.
 * Port-only text (the OBS overlay window) comes from `i18n/port.json`, merged over Rulka's tables ([Strings](Strings)).
 
-## Language buttons
+## Language choice
 
 Rulka's language toggles are `ENToggle` and `RUToggle` in `SettingsWindow` of the main menu (`SettingsPanel.langToggles`): 64×64 at x 0 and 68, sprites `ENOn` / `RUOn`, tooltips `TOOLTIP_EN` / `TOOLTIP_RU`. Their `ToggleImage` has the same sprite for on and off, so the current language is not marked.
 
-The port has no main menu. The two buttons sit in tab 5 at columns 4 and 5 of the top row, right of the theme buttons. A click switches at once and Go writes `global.json` (Rulka marks its own Save button instead).
+The port has no main menu. Until P6.5 the two buttons sat in tab 5 and switched at once. Since P6.5 the language is the "Language" card of the Settings page: two radios, "Русский" and "English". A pick edits the draft; "Save changes" applies it and Go writes `global.json` (ADR 017 §7.10). The `ENOn` / `RUOn` icons stay until P6.7.
 
 ## Tooltips
 
@@ -58,5 +58,5 @@ The port: `data-tooltip` / `data-tooltip-text` on any element; `Tooltip.svelte` 
 ## Tests
 
 * Vitest: `lib/i18n.test.ts` (fallback to the key, switch changes strings), `lib/tooltip.test.ts`, `components/Tooltip.test.ts`, `components/strings.test.ts`, `lib/backend.test.ts`.
-* Go: `internal/global`, `bindings/global_test.go`, `app_test.go`.
-* Playwright: `e2e/i18n.spec.ts` — switch, persistence after reload (mock keeps the language in `localStorage`), button boxes, ALT + hover on a button and on an image cell.
+* Go: `internal/global`, `bindings/settings_test.go`, `app_test.go`.
+* Playwright: `e2e/i18n.spec.ts` — switch on Save, persistence after reload (mock keeps the language in `localStorage`), untranslated names, ALT + hover on the OBS toggle and on an image cell.

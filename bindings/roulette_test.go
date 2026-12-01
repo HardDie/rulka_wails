@@ -132,7 +132,6 @@ func newEnv(t *testing.T, last string) *env {
 		Config:      config.Default(),
 		LastFolder:  last,
 		RNG:         random.NewRNG(7),
-		SaveConfig:  func(c config.Config) error { return config.Save(e.cfgPath, c) },
 		SaveContent: func(st content.State) error { return content.SaveState(e.statePath, st) },
 	})
 	t.Cleanup(e.svc.Close)
@@ -144,15 +143,15 @@ func newEnv(t *testing.T, last string) *env {
 func TestForward(t *testing.T) {
 	e := newEnv(t, "")
 	e.r.Regenerate()
-	e.r.Rotate()
+	e.r.Spin()
 	if len(e.rt.names) != 2 || e.rt.names[0] != StateEvent || e.rt.names[1] != StateEvent {
 		t.Fatalf("events %v", e.rt.names)
 	}
 	if e.rt.events[0].Version >= e.rt.events[1].Version {
 		t.Error("versions out of order")
 	}
-	if got := e.r.State(); got.Version != e.rt.lastEvent().Version || got.Config.StartRotation != 90 {
-		t.Errorf("State() version %d rotation %v", got.Version, got.Config.StartRotation)
+	if got := e.r.State(); got.Version != e.rt.lastEvent().Version || !got.Spinning {
+		t.Errorf("State() version %d spinning %v", got.Version, got.Spinning)
 	}
 
 	svc := roulette.New(roulette.Options{Config: config.Default()})
@@ -360,7 +359,7 @@ func TestActions(t *testing.T) {
 	e := newEnv(t, "")
 	c := e.r.State().Config
 	c.RandomMode = config.FullRandom // every cell gets an image
-	e.r.UpdateConfig(c)
+	e.svc.ApplyConfig(c)
 	e.rt.dir = returns(dir, nil)
 	if _, err := e.r.OpenFolder(); err != nil {
 		t.Fatal(err)
@@ -392,27 +391,9 @@ func TestActions(t *testing.T) {
 	c = e.r.State().Config
 	c.CellMode = config.CellClosed
 	c.CellGap = 20
-	e.r.UpdateConfig(c)
-	if st := e.r.State(); st.Config.CellGap != 20 || st.Spinning {
-		t.Errorf("UpdateConfig: gap %v spinning %v", st.Config.CellGap, st.Spinning)
-	}
+	e.svc.ApplyConfig(c)
 	if !e.r.ToggleCover(2) {
 		t.Error("ToggleCover in Closed mode")
-	}
-	e.r.SetCellCount(3)
-	if n := e.r.State().Layout.Count; n != 3 {
-		t.Errorf("SetCellCount: count %d", n)
-	}
-	e.r.Rotate()
-	if r := e.r.State().Config.StartRotation; r != 90 {
-		t.Errorf("Rotate: %v", r)
-	}
-	if err := e.r.SaveConfig(); err != nil {
-		t.Fatal(err)
-	}
-	disk, err := config.Load(e.cfgPath)
-	if err != nil || disk.CellGap != 20 || disk.StartRotation != 90 {
-		t.Errorf("saved config gap %v rotation %v, %v", disk.CellGap, disk.StartRotation, err)
 	}
 	before := e.r.State().Version
 	e.r.Regenerate()

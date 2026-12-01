@@ -1,6 +1,6 @@
 # Screen frame
 
-The module screen in Svelte: Rulka's work window and the port's plain panel with text navigation and the Home page. Decision records: ADR 008 (`docs/architecture/008-canvas-scaling.md`, scaling) and ADR 017 (`docs/architecture/017-simple-settings.md`, panel). The work window came in P3.1; the panel shell in P6.2; the Home page in P6.3.
+The module screen in Svelte: Rulka's work window and the port's plain panel with text navigation and the Home page. Decision records: ADR 008 (`docs/architecture/008-canvas-scaling.md`, scaling) and ADR 017 (`docs/architecture/017-simple-settings.md`, panel). The work window came in P3.1; the panel shell in P6.2; the Home page in P6.3; the Settings page in P6.5.
 
 ## Files
 
@@ -20,9 +20,10 @@ The module screen in Svelte: Rulka's work window and the port's plain panel with
 | `frontend/src/lib/home.ts` | Home rules: image count, last folder, which buttons are enabled |
 | `frontend/src/components/UiCard.svelte`, `UiButton.svelte`, `UiField.svelte` | Plain style parts: card with title, text button, field with label and hint; for every new page |
 | `frontend/src/components/TimerInput.svelte` | Four timer fields (d, h, m, s) in the plain style; logic in `lib/timer.ts` |
-| `frontend/src/components/LegacyWindow.svelte` | Stop-gap: hosts an old Rulka-style window at Rulka's `Windows` rect, or in the page's flow (`flow`) |
-| `frontend/src/components/MainSettings.svelte` | P6.3 stop-gap: the settings part of the old tab 0 (`MainWindow`), on Settings |
-| `frontend/src/components/PlainSave.svelte` | P6.2 stop-gap: a text "Save changes" button calling `SaveConfig` |
+| `frontend/src/components/LegacyWindow.svelte` | Stop-gap: hosts the old OBS window at Rulka's `Windows` rect until P6.6 |
+| `frontend/src/components/SettingsPage.svelte` | Settings: the eight cards of the form (P6.5; [Settings panel](Settings-Panel)) |
+| `frontend/src/components/SaveBar.svelte`, `LeaveDialog.svelte` | The sticky Save bar of Settings and OBS; the Save / Discard / Stay dialog over the panel |
+| `frontend/src/components/UiNumber.svelte`, `UiRadio.svelte`, `UiCheck.svelte` | Plain style form controls (P6.5) |
 
 ## How it works
 
@@ -33,6 +34,7 @@ The module screen in Svelte: Rulka's work window and the port's plain panel with
 * `PanelNav` is one row of four text buttons, 64 px high (its bottom line included): Home, Images, Settings, OBS (`PORT_NAV_*` in `port.json`). The open one has `aria-current="page"`, white text and a 4 px `--ui-accent` underline; the others are `--ui-muted`. Labels follow the language at once.
 * `PanelPage` fills the rest (y 85–1059, 478 wide) and scrolls (`overflow-y: auto`). `Screen` renders the `panel` snippet for the open page inside a `{#key}`, so only that page is mounted; switching drops the others' local state.
 * Page state lives in `Screen` (`page`, bindable); the rules are in `lib/nav.ts` (`go` ignores unknown pages).
+* Since P6.5 `App.svelte` owns `page` and passes `onNavigate`: a nav click asks it first, so leaving Settings or OBS with unsaved edits opens the leave dialog ([Settings panel](Settings-Panel#leaving-a-page)). The `dialog` snippet renders over the panel.
 
 ## Home page
 
@@ -53,22 +55,21 @@ P6.3 (ADR 017 §5). `HomePage.svelte` fills `PanelPage` (`min-height: 100%`, `--
 
 ## P6.2 stop-gap
 
-Until P6.5–P6.6 build the real pages, Settings and OBS host old windows (ADR 017 §13.1). Home is real since P6.3, Images since P6.4.
+Until P6.6 builds the real page, OBS hosts the old window (ADR 017 §13.1). Home is real since P6.3, Images since P6.4, Settings since P6.5.
 
-| Page | Hosted window | Plain Save |
-|------|---------------|------------|
+| Page | Hosted window | Save bar |
+|------|---------------|----------|
 | Home | none: `HomePage` | no |
 | Images | none: `ImagesPage` ([Content panel](Content-Panel)) | no |
-| Settings | `CustomizationWindow`, then `MainSettings` below it (P6.3); the page scrolls | yes |
-| OBS | `ObsWindow` with its preview | no |
+| Settings | none: `SettingsPage` ([Settings panel](Settings-Panel)) | yes |
+| OBS | `ObsWindow` with its preview | yes |
 
-* `LegacyWindow` puts the window at Rulka's `Windows` rect (x 1435, y 85, 404 × 960). So every old window keeps its layout and its spec-box tests.
+* `LegacyWindow` puts the window at Rulka's `Windows` rect (x 1435, y 85, 404 × 960). So the old window keeps its layout and its spec-box tests.
 * It is positioned against the panel, not against the scrolling `PanelPage` (which is not positioned). An absolute box whose containing block lies outside a scroll container is not clipped by it; until P6.4 this let the old content list's `Viewer` reach over the work window. Images no longer uses `LegacyWindow`, so nothing covers the work window.
-* `PlainSave` sits at the panel's bottom right (`--ui-gap` inset): "Save changes", accent filled with "Unsaved changes" while `state.unsaved`. It replaces the old top-right Save button and calls the same `SaveConfig`. Since P6.3 it is on Settings only: Home has no setting.
-* P6.3 stop-gap on Settings: `MainSettings` is the settings part of the old `MainWindow` (Rotate, the cell mode / random mode / image fill switchers, filtration, the eight number fields). Its buttons moved up to one row; the fields start 84 px below. Both old windows sit in `LegacyWindow flow` boxes: relative, in the page's flow, so the page scrolls and `CustomizationWindow` still starts at x 1435, y 85. The `MainSettings` box is 80 px taller than its content, so the end of the page scrolls clear of `PlainSave`. The page has no visible scrollbar in an overlay-scrollbar webview: scroll down below the sound list.
-* `CustomizationWindow`'s two lists call `preventDefault` on the wheel, so scrolling them does not also scroll the page.
-* ALT tooltips still work inside the hosted windows; the nav and `PlainSave` have none.
+* Since P6.5 the OBS window's toggle and port edit the settings draft; the Save bar at the page's bottom applies them. The page is a `min-height: 100%` column, so the bar sits at the bottom under the absolute window.
+* `PlainSave`, `MainSettings` and `CustomizationWindow` went in P6.5.
+* ALT tooltips still work inside the hosted OBS window; the nav, the Settings page and the Save bar have none.
 
 ## Versus the reference
 
-At 1344×756 the work window lines up with `ref-idle-empty.png` within about one screen pixel. Cells and the arrow: see [Roulette strip](Roulette-Strip). The panel no longer copies Rulka (ADR 017); the hosted old windows still match their references: see [Settings panel](Settings-Panel). The old list's `ref-list-tab.png` check went with it in P6.4.
+At 1344×756 the work window lines up with `ref-idle-empty.png` within about one screen pixel. Cells and the arrow: see [Roulette strip](Roulette-Strip). The panel no longer copies Rulka (ADR 017). The old list's `ref-list-tab.png` check went with it in P6.4; the customization window's `ref-settings-customization.png` check went with it in P6.5.

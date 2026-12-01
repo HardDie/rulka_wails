@@ -243,6 +243,18 @@ Use options 1, 4, 6, 10 and 12.
    11. The ADR 012 race is gone.
        1. No call per keystroke; one call carries the whole form.
        2. Go applies it under one lock.
+   12. Built in P6.5.
+       1. Parts: `SettingsPage`, `SaveBar`, `LeaveDialog`; `UiNumber`, `UiRadio`, `UiCheck`.
+       2. `global.Store.SetLanguage` sets the language and writes `global.json`.
+       3. `SettingsPaths` holds the other two files.
+       4. Every write error is joined into one; the form is still applied.
+       5. A failed Save keeps `base`; the draft stays dirty, so Save retries.
+       6. The OBS page has the Save bar from P6.5.
+       7. Until P6.6 the old `ObsWindow`'s toggle and port edit the draft.
+       8. An invalid typed cell count stays in `draft.cellCount` and blocks Save.
+       9. The leave dialog covers the panel; Save has the focus; Escape is Stay.
+       10. `Screen` takes `onNavigate`; `App.svelte` owns the open page.
+       11. No volume preview: the page has no play buttons; `Preview` went.
 8. Number fields.
    1. `<input type="text" inputmode="numeric">`, digits only.
    2. Empty or out of range: red border, error "Allowed: min–max".
@@ -255,7 +267,8 @@ Use options 1, 4, 6, 10 and 12.
    2. `lib/form.ts` mirrors `FieldSize`, `CellsCount`, `WithCellsCount`.
    3. Editing count rewrites the draft height.
    4. Editing height or gap changes the shown count.
-   5. Editing rotation or field padding keeps the count, rewrites height.
+   5. Editing rotation or field padding recounts, as Go does.
+      1. The count at the new field, then the height for that count.
    6. Go repeats the same recount on apply; the result is the same.
    7. Vitest: 5 × 196 at defaults; 7 × 187 at 90° (wiki Mechanics §8).
 10. Settings page groups and fields (P6.5).
@@ -304,7 +317,7 @@ Use options 1, 4, 6, 10 and 12.
     | Cell height | In px. Less than 30 is drawn as 30. Changes the count. | В пикселях. Меньше 30 рисуется как 30. Меняет число ячеек. |
     | Gap | Space between cells, px. | Расстояние между ячейками, пикселей. |
     | Cell count | Cells in the field. Changes the cell height. | Ячеек в поле. Меняет высоту ячейки. |
-    | Rotation | Turns the roulette. Keeps the cell count. | Поворачивает рулетку. Число ячеек сохраняется. |
+    | Rotation | Turns the roulette. The cell count is recounted, as in Rulka. | Поворачивает рулетку. Число ячеек пересчитывается, как в Rulka. |
     | Cell mode | Closed: images stay hidden until the winner opens or you click a cell. | Закрытые: картинки скрыты, пока не выпадет победитель или вы не нажмёте на ячейку. |
     | Order | The hint of the chosen option, below. | Подсказка выбранного варианта, ниже. |
     | Size | The hint of the chosen option, below. | Подсказка выбранного варианта, ниже. |
@@ -332,6 +345,12 @@ Use options 1, 4, 6, 10 and 12.
     8. Volumes: the form shows percent; the config stores 0–1.
     9. A missing sound entry is added on save, as `withVolume` does.
     10. Language names are not translated: "Русский", "English".
+    11. Built in P6.5.
+        1. Number fields' `data-el` is the field id: `moveSpeed`, `fieldTop`, `volume:<sound ID>`.
+        2. Two-input rows show one range text below the row.
+        3. Arrows and Sounds show their group hint once, after the last field.
+        4. Also `PORT_SET_ALLOWED`, `PORT_SAVE_INVALID`, `PORT_SAVE_FAILED`, `PORT_LEAVE_*`.
+        5. Volumes show a "%" after the field.
 11. OBS page (P6.6).
     1. Card "OBS page": Enabled (cb, default off), Port (num, 1024–65535, 4747).
        1. Both are part of the same draft and Save.
@@ -403,8 +422,15 @@ Use options 1, 4, 6, 10 and 12.
            2. P6.4 dropped the list parts of `contentList.ts`; the rest goes in P6.5–P6.7.
            3. Also gone: `SLIDER_*_GREEN`, `ROW_BORDER`, `LIST_NAME_BORDER`.
            4. `content.spec.ts` and its `ref-list-tab.png` check went; `images.spec.ts` replaces it.
+       18. P6.5 removed `MainSettings`, `NumberField`, `PlainSave`, `lib/settings.ts`.
+           1. Also `CustomizationWindow` and `lib/customization.ts`: they used `NumberField`.
+           2. Then unused: `Scrollbar`, `TintedImage`, the scroll rule of `contentList.ts`.
+           3. Also `Preview` (sound.ts), `SLIDER_SHELL`, `SLIDER_FILL`, `DEFAULT_SPRITE`, `DEFAULT_SOUND`, `ObsSettings`.
+           4. `LegacyWindow` lost `flow` and `height`; only OBS uses it.
+           5. The `ref-settings-customization.png` check went with the window.
+           6. Their sprites and icons stay until P6.7.
     2. P6.7 sweeps the rest.
-       1. `CustomizationWindow.svelte`, `lib/customization.ts`.
+       1. `CustomizationWindow.svelte`, `lib/customization.ts` (gone early, in P6.5).
        2. `GridButton`, `TintedImage`, `Tooltip`, `lib/tooltip.ts` if unused.
        3. Panel parts of `lib/theme.ts` and `lib/sprites.ts`.
     3. Assets: one stays only if the work window, OBS page or sounds import it.

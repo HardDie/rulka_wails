@@ -1,11 +1,12 @@
 // Names shared with the Go side. app_test.go checks they match.
 import {EventsOn} from '../../wailsjs/runtime/runtime'
 import * as Roulette from '../../wailsjs/go/bindings/Roulette'
-import * as Global from '../../wailsjs/go/bindings/Global'
+import * as Settings from '../../wailsjs/go/bindings/Settings'
 import * as Overlay from '../../wailsjs/go/bindings/Overlay'
-import {isLanguage, setLanguage, type Language} from './i18n'
+import {isLanguage} from './i18n'
 import {newer, type State} from './model'
-import {OBS_DEFAULT, asStatus, type ObsSettings, type ObsStatus} from './obs'
+import {OBS_DEFAULT, asStatus, type ObsStatus} from './obs'
+import type {Form} from './form'
 
 export type {State} from './model'
 export {IMAGE_PREFIX, imageUrl} from './model'
@@ -45,16 +46,11 @@ export const content = {
   clear: () => drop(Roulette.Clear()),
 }
 
-// Roulette and settings actions (bindings.Roulette). Go clamps the config,
-// applies it and pushes the new state; nothing here keeps a copy.
+// Roulette actions (bindings.Roulette). The new state arrives as an event.
 export const roulette = {
   spin: () => drop(Roulette.Spin()),
   stop: () => drop(Roulette.Stop()),
-  rotate: () => drop(Roulette.Rotate()),
   regenerate: () => drop(Roulette.Regenerate()),
-  updateConfig: (c: State['config']) => drop(Roulette.UpdateConfig(c)),
-  setCellCount: (n: number) => drop(Roulette.SetCellCount(n)),
-  saveConfig: () => drop(Roulette.SaveConfig()),
   // DeleteCurrentElementButton (DeleteWinnerRelatedContent).
   deleteWinner: () => drop(Roulette.DeleteWinner()),
   // A click on a Closed-mode cell (CellCover.OnPointerClick).
@@ -72,25 +68,35 @@ export const timer = {
   setPeriod: (f: Fields) => drop(Roulette.SetTimerPeriod(f[0], f[1], f[2], f[3])),
 }
 
-// UI language (bindings.Global). Go stores it in global.json (ADR 013).
-export const language = {
-  // Applies the stored language; Russian stays when the call fails.
-  load: (): Promise<void> =>
+// The settings form (bindings.Settings, ADR 017 §7): config, language
+// and overlay. Go applies and writes a whole form in one Save.
+const asForm = (f: unknown): Form | null => {
+  const x = f as Form | null
+  return x && typeof x === 'object' && x.config && isLanguage(x.language) && x.overlay ? x : null
+}
+
+export const settings = {
+  // The form Go holds; null when the call fails.
+  get: (): Promise<Form | null> =>
     Promise.resolve()
-      .then(() => Global.Language())
-      .then((l) => setLanguage(l), () => {}),
-  // A language button: switch at once, Go saves it.
-  set: (l: Language): Promise<void> => {
-    if (!isLanguage(l)) return Promise.resolve()
-    setLanguage(l)
-    return drop(Promise.resolve().then(() => Global.SetLanguage(l)))
-  },
+      .then(() => Settings.Get())
+      .then(asForm, () => null),
+  // Applies and writes `f`; resolves to the form Go now holds.
+  // Rejects with Go's error text (bad value, write failure).
+  save: (f: Form): Promise<Form> =>
+    Promise.resolve()
+      .then(() => Settings.Save(f as unknown as Parameters<typeof Settings.Save>[0]))
+      .then(
+        (x) => asForm(x) ?? Promise.reject(new Error('bad form from Go')),
+        (e) => Promise.reject(e instanceof Error ? e : new Error(String(e))),
+      ),
 }
 
 // Wails event with every overlay server status (bindings.OverlayStatusEvent).
 export const OVERLAY_STATUS_EVENT = 'overlay:status'
 
-// OBS overlay server (bindings.Overlay, ADR 016). Go saves overlay.json.
+// OBS overlay server (bindings.Overlay, ADR 016): the live parts.
+// Enabled and port are part of the settings form.
 export const obs = {
   // Calls `cb` with the current status and every change.
   // Returns the unsubscribe function.
@@ -106,15 +112,6 @@ export const obs = {
       .then((x) => !pushed && cb((cur = asStatus(x, cur))), () => {})
     return off
   },
-  // overlay.json now; null when the call fails.
-  settings: (): Promise<ObsSettings | null> =>
-    Promise.resolve()
-      .then(() => Overlay.Settings())
-      .then((s) => s as ObsSettings, () => null),
-  // The toggle. Failures show in the status.
-  setEnabled: (on: boolean) => drop(Promise.resolve().then(() => Overlay.SetEnabled(on))),
-  // The port field. Failures show in the status.
-  setPort: (p: number) => drop(Promise.resolve().then(() => Overlay.SetPort(p))),
   // Go puts the URL on the clipboard; true when it did.
   copyUrl: (): Promise<boolean> =>
     Promise.resolve()

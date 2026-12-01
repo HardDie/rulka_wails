@@ -4,12 +4,6 @@ import {overlay} from '../models';
 
 export function CopyURL():Promise<string>;
 
-export function SetEnabled(arg1:boolean):Promise<void>;
-
-export function SetPort(arg1:number):Promise<void>;
-
-export function Settings():Promise<overlay.Settings>;
-
 export function Status():Promise<overlay.Status>;
 
 export function URL():Promise<string>;

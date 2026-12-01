@@ -70,7 +70,6 @@ func TestIntegration(t *testing.T) {
 		Config:      cfg,
 		Clock:       clk,
 		RNG:         random.NewRNG(42),
-		SaveConfig:  func(c config.Config) error { return config.Save(cfgPath, c) },
 		SaveContent: func(st content.State) error { return content.SaveState(statePath, st) },
 	})
 	defer s.Close()
@@ -118,11 +117,12 @@ func TestIntegration(t *testing.T) {
 	c := s.State().Config
 	c.RandomMode = config.RandomList
 	c.CellGap = 20
-	s.UpdateConfig(c)
-	if disk, _ := config.Load(cfgPath); disk.CellGap == 20 {
-		t.Error("config saved without Save")
+	applied := s.ApplyConfig(c)
+	if _, err := os.Stat(cfgPath); err == nil {
+		t.Error("the service wrote the config")
 	}
-	if err := s.SaveConfig(); err != nil {
+	// The caller (bindings.Settings) saves what was applied.
+	if err := config.Save(cfgPath, applied); err != nil {
 		t.Fatal(err)
 	}
 	disk, err := config.Load(cfgPath)
@@ -227,10 +227,9 @@ func TestIntegrationAutoRoll(t *testing.T) {
 	cfgPath := filepath.Join(home, config.AppDir, config.FileName)
 	clk := newClock()
 	s := New(Options{
-		Config:     config.Default(),
-		Clock:      clk,
-		RNG:        random.NewRNG(7),
-		SaveConfig: func(c config.Config) error { return config.Save(cfgPath, c) },
+		Config: config.Default(),
+		Clock:  clk,
+		RNG:    random.NewRNG(7),
 	})
 	defer s.Close()
 	if _, err := s.LoadFolder(imageFolder(t)); err != nil {
@@ -253,7 +252,7 @@ func TestIntegrationAutoRoll(t *testing.T) {
 	if st.AutoRoll.Running || st.AutoRoll.Event != autoroll.Ended || st.Winner == nil || st.Spinning {
 		t.Errorf("after the count-down: %+v, winner %+v", st.AutoRoll, st.Winner)
 	}
-	if err := s.SaveConfig(); err != nil {
+	if err := config.Save(cfgPath, st.Config); err != nil {
 		t.Fatal(err)
 	}
 	if b, err := os.ReadFile(cfgPath); err == nil && strings.Contains(string(b), "autoRoll") {

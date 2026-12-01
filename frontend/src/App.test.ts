@@ -42,13 +42,27 @@ describe('App', () => {
     await vi.waitFor(() => expect(container.querySelectorAll('[data-el="ImageCell"]')).toHaveLength(7))
   })
 
-  it('shows the overlay settings and status from Go on the OBS page', async () => {
+  // A Settings binding over `form`: Save keeps what it got, or fails with `fail`.
+  function mockSettings(form: any, fail = '') {
+    const w = window as any
+    const saved: any[] = []
+    w.go.bindings.Settings = {
+      Get: () => Promise.resolve(structuredClone(form)),
+      Save: vi.fn((f: any) => {
+        saved.push(f)
+        return fail ? Promise.reject(fail) : Promise.resolve(structuredClone(f))
+      }),
+    }
+    return saved
+  }
+  const baseForm = () => ({config: refState().config, language: 'ru', overlay: {enabled: true, port: 4800}})
+
+  it('shows the overlay status from Go and the draft toggle on the OBS page', async () => {
     mockWails(null)
     const w = window as any
+    mockSettings(baseForm())
     w.go.bindings.Overlay = {
-      Settings: () => Promise.resolve({enabled: true, port: 4800, host: '127.0.0.1'}),
       Status: () => Promise.resolve({state: 'running', host: '127.0.0.1', port: 4800, url: 'http://127.0.0.1:4800/', error: ''}),
-      SetEnabled: vi.fn(() => Promise.resolve(null)),
     }
     const {container} = render(App)
     const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)!
@@ -60,30 +74,142 @@ describe('App', () => {
     expect(el('HomePage')).toBeNull()
     expect(el('ObsStatus').dataset.state).toBe('running')
     await vi.waitFor(() => expect(el('ObsPreviewFrame').getAttribute('src')).toBe('http://127.0.0.1:4800/?sound=0'))
-    el('NavHome').click()
-    await vi.waitFor(() => expect(el('ObsPreviewFrame')).toBeNull())
-    el('NavObs').click()
     await vi.waitFor(() => expect(el('ObsToggle').getAttribute('aria-pressed')).toBe('true'))
+    expect(el('SaveBar')).not.toBeNull()
+    // The toggle edits the draft only; Save sends it.
     el('ObsToggle').click()
-    await vi.waitFor(() => expect(w.go.bindings.Overlay.SetEnabled).toHaveBeenCalledWith(false))
+    await vi.waitFor(() => expect(el('ObsToggle').getAttribute('aria-pressed')).toBe('false'))
+    expect(el('SaveBar').dataset.dirty).toBe('')
+    el('SaveChanges').click()
+    await vi.waitFor(() => expect(w.go.bindings.Settings.Save).toHaveBeenCalledTimes(1))
+    expect(w.go.bindings.Settings.Save.mock.calls[0][0].overlay).toEqual({enabled: false, port: 4800})
+    await vi.waitFor(() => expect(el('SaveBar').dataset.dirty).toBeUndefined())
   })
 
-  it('Home and Images are new pages; Settings and OBS host old windows, the plain Save only on Settings', async () => {
+  it('Home and Images are new pages; Settings is the form; OBS hosts the old window; the Save bar on both', async () => {
     mockWails(null)
+    mockSettings(baseForm())
     const {container} = render(App)
     const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)
-    const pages: [string, string[], number, boolean][] = [
-      ['NavHome', ['HomePage'], 0, false],
-      ['NavImages', ['ImagesPage'], 0, false],
-      ['NavSettings', ['CustomizationWindowPrefab', 'MainSettings'], 1, true],
-      ['NavObs', ['ObsWindow'], 1, false],
+    const pages: [string, string, number, boolean][] = [
+      ['NavHome', 'HomePage', 0, false],
+      ['NavImages', 'ImagesPage', 0, false],
+      ['NavSettings', 'SetSpin', 0, true],
+      ['NavObs', 'ObsWindow', 1, true],
     ]
-    for (const [nav, wins, legacy, save] of pages) {
+    for (const [nav, win, legacy, bar] of pages) {
       el(nav)!.click()
-      for (const win of wins) await vi.waitFor(() => expect(el(win), win).not.toBeNull())
+      await vi.waitFor(() => expect(el(win), win).not.toBeNull())
       expect(container.querySelectorAll('[data-el="Windows"]'), nav).toHaveLength(legacy)
-      expect(el('PlainSave') !== null, nav).toBe(save)
+      expect(el('SaveBar') !== null, nav).toBe(bar)
     }
+    for (const gone of ['CustomizationWindowPrefab', 'MainSettings', 'PlainSave']) expect(el(gone), gone).toBeNull()
+  })
+
+  it('saves the draft; the language follows the saved form', async () => {
+    mockWails(null)
+    const saved = mockSettings(baseForm())
+    const {container} = render(App)
+    const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)!
+    el('NavSettings').click()
+    await vi.waitFor(() => expect(el('SetLanguage')).not.toBeNull())
+    const save = el('SaveChanges') as HTMLButtonElement
+    expect(save.disabled).toBe(true)
+    el('Language/en').querySelector('input')!.click()
+    await vi.waitFor(() => expect(save.disabled).toBe(false))
+    // Not applied before Save.
+    expect(el('NavHome').textContent).toBe('Главная')
+    save.click()
+    await vi.waitFor(() => expect(el('NavHome').textContent).toBe('Home'))
+    expect(saved[0].language).toBe('en')
+    expect(save.disabled).toBe(true)
+  })
+
+  it('a failed save shows the error and keeps the draft', async () => {
+    mockWails(null)
+    mockSettings(baseForm(), 'save config: disk full')
+    const {container} = render(App)
+    const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)!
+    el('NavSettings').click()
+    await vi.waitFor(() => expect(el('SetLanguage')).not.toBeNull())
+    el('Language/en').querySelector('input')!.click()
+    await vi.waitFor(() => expect((el('SaveChanges') as HTMLButtonElement).disabled).toBe(false))
+    el('SaveChanges').click()
+    await vi.waitFor(() => expect(el('SaveError').textContent).toContain('disk full'))
+    expect(el('SaveBar').dataset.dirty).toBe('')
+    expect((el('SaveChanges') as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('leaving with unsaved edits asks: Stay, Discard, Save', async () => {
+    mockWails(null)
+    const saved = mockSettings(baseForm())
+    const {container} = render(App)
+    const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)
+    const edit = async () => {
+      el('Language/en')!.querySelector('input')!.click()
+      await vi.waitFor(() => expect(el('SaveBar')!.dataset.dirty).toBe(''))
+    }
+    el('NavSettings')!.click()
+    await vi.waitFor(() => expect(el('SetLanguage')).not.toBeNull())
+    // Clean: no dialog.
+    el('NavHome')!.click()
+    await vi.waitFor(() => expect(el('HomePage')).not.toBeNull())
+    el('NavSettings')!.click()
+    await vi.waitFor(() => expect(el('SetLanguage')).not.toBeNull())
+    await edit()
+    // Settings and OBS share the draft: no dialog between them.
+    el('NavObs')!.click()
+    await vi.waitFor(() => expect(el('ObsWindow')).not.toBeNull())
+    expect(el('LeaveDialog')).toBeNull()
+    el('NavSettings')!.click()
+    await vi.waitFor(() => expect(el('SetLanguage')).not.toBeNull())
+
+    el('NavImages')!.click()
+    await vi.waitFor(() => expect(el('LeaveDialog')).not.toBeNull())
+    el('LeaveStay')!.click()
+    await vi.waitFor(() => expect(el('LeaveDialog')).toBeNull())
+    expect(el('SetLanguage')).not.toBeNull()
+    expect(el('SaveBar')!.dataset.dirty).toBe('')
+
+    el('NavHome')!.click()
+    await vi.waitFor(() => expect(el('LeaveDialog')).not.toBeNull())
+    window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
+    await vi.waitFor(() => expect(el('LeaveDialog')).toBeNull())
+
+    el('NavHome')!.click()
+    await vi.waitFor(() => expect(el('LeaveDialog')).not.toBeNull())
+    el('LeaveDiscard')!.click()
+    await vi.waitFor(() => expect(el('HomePage')).not.toBeNull())
+    expect(saved).toHaveLength(0)
+    el('NavSettings')!.click()
+    await vi.waitFor(() => expect(el('SaveBar')).not.toBeNull())
+    expect(el('SaveBar')!.dataset.dirty).toBeUndefined()
+    expect(el('Language/ru')!.querySelector('input')!.checked).toBe(true)
+
+    await edit()
+    el('NavImages')!.click()
+    await vi.waitFor(() => expect(el('LeaveDialog')).not.toBeNull())
+    el('LeaveSave')!.click()
+    await vi.waitFor(() => expect(el('ImagesPage')).not.toBeNull())
+    expect(saved.map((f) => f.language)).toEqual(['en'])
+    expect(el('LeaveDialog')).toBeNull()
+  })
+
+  it('a failed save in the dialog stays and shows the error', async () => {
+    mockWails(null)
+    mockSettings(baseForm(), 'save config: disk full')
+    const {container} = render(App)
+    const el = (n: string) => container.querySelector<HTMLElement>(`[data-el="${n}"]`)
+    el('NavSettings')!.click()
+    await vi.waitFor(() => expect(el('SetLanguage')).not.toBeNull())
+    el('Language/en')!.querySelector('input')!.click()
+    await vi.waitFor(() => expect(el('SaveBar')!.dataset.dirty).toBe(''))
+    el('NavHome')!.click()
+    await vi.waitFor(() => expect(el('LeaveDialog')).not.toBeNull())
+    el('LeaveSave')!.click()
+    await vi.waitFor(() => expect(el('LeaveError')!.textContent).toContain('disk full'))
+    expect(el('HomePage')).toBeNull()
+    expect(el('SetLanguage')).not.toBeNull()
   })
 
   it('starts the music and animates a spin from the state', async () => {

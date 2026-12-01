@@ -23,7 +23,7 @@ const BOXES: [string, number, number, number, number][] = [
 const NAV: [string, string, string][] = [
   ['NavHome', 'Главная', 'HomePage'],
   ['NavImages', 'Картинки', 'ImagesPage'],
-  ['NavSettings', 'Настройки', 'CustomizationWindowPrefab'],
+  ['NavSettings', 'Настройки', 'SettingsPage'],
   ['NavObs', 'OBS', 'ObsWindow'],
 ]
 

@@ -54,7 +54,7 @@ describe('Overlay', () => {
     const {container, sources, urls} = mountOverlay()
     expect(urls).toEqual(['/events'])
     expect(one(container, 'WorkWindow')).not.toBeNull()
-    for (const name of ['Panel', 'PanelNav', 'PlainSave', 'RouletteStrip']) expect(one(container, name), name).toBeNull()
+    for (const name of ['Panel', 'PanelNav', 'SaveBar', 'RouletteStrip']) expect(one(container, name), name).toBeNull()
     // jsdom window: 1024 x 768.
     const place = one(container, 'OverlayWindow')
     const s = Math.min(1024 / 1386, 768 / 1040)

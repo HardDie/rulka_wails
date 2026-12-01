@@ -21,7 +21,8 @@
 * **1b. Pointer on an element without a tooltip:** Nothing shows.
 * **2a. ALT held first, then the pointer moves onto a button:** The tooltip shows there.
 * **2b. Right ALT:** Nothing shows, as in Rulka.
-* **3a. Click on a switcher while shown:** The tooltip shows the new option.
+* **3a. Click on the OBS toggle while shown:** The tooltip stays.
+* **1c. Home, Images and Settings:** They have hints, not tooltips (ADR 017).
 * **3b. Text wider than 1300 px:** It wraps.
 * **4a. Window loses focus:** The tooltip hides.
 

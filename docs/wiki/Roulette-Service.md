@@ -8,7 +8,6 @@
 s := roulette.New(roulette.Options{
     Config: cfg, LastFolder: last,          // from config.Load, content.LoadState
     RNG: nil, Clock: nil,                   // nil: math/rand from time, SystemClock
-    SaveConfig:  func(c config.Config) error { return config.Save(path, c) },
     SaveContent: func(st content.State) error { return content.SaveState(path, st) },
 })
 cancel := s.Subscribe(roulette.Func(func(st roulette.State) { /* push */ }))
@@ -26,10 +25,7 @@ cancel := s.Subscribe(roulette.Func(func(st roulette.State) { /* push */ }))
 | `Stop()` | `StopRoll` | Repeated-stop quirk kept. |
 | `DeleteWinner()` | `DeleteWinnerRelatedContent` | Works at rest and while spinning. |
 | `ToggleCover(cell)` | click on a `CellCover` | Closed mode only. |
-| `UpdateConfig(c)` | settings fields | Clamped; see below. Not saved. |
-| `Rotate()` | `RotateModuleButton(90)` | Recounts the cell height. |
-| `SetCellCount(n)` | "Cell count" field | Rewrites the cell height. |
-| `SaveConfig()` | Save button | ADR 003: only on explicit save. Clears `unsaved`. |
+| `ApplyConfig(c)` | settings Save | Clamps, applies under one lock, returns the applied config; see below. No IO. |
 | `TimerToggle()` | `CustomTimer.StartTimer` | Auto-roll play/pause; returns `start` or `pause`. |
 | `TimerStop()` | `StopTimer(true)` | Clock to zero; `false` before the first start. |
 | `TimerSwitchDirection()` | `SwitchDirection` | Applies from the next tick. |
@@ -51,7 +47,6 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
 | `Remove(i)`, `Clear()`, `Regenerate()` | same | |
 | `Spin()`, `Stop()`, `ToggleCover(cell)` | same | `false` if ignored |
 | `DeleteWinner()` | same | the entry, or `null` |
-| `UpdateConfig(c)`, `Rotate()`, `SetCellCount(n)`, `SaveConfig()` | same | |
 | `TimerToggle()`, `TimerStop()`, `TimerSwitchDirection()` | same | `"start"`/`"pause"`; `false` if ignored |
 | `SetTimerClock(d, h, m, s)`, `SetTimerPeriod(d, h, m, s)` | same | |
 
@@ -61,6 +56,8 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
 * While a load runs, no picker opens and the result has `busy: true`. A picker that returns during a load is ignored the same way.
 * Images: `<img src="/img/{id}">` (`imageUrl(id)` in `frontend/src/lib/model.ts`). `internal/media` serves the file of a known entry ID through the Wails AssetServer `Handler`; anything else is 404. The OBS server (P4) can mount the same handler.
 * The Wails runtime is behind the `bindings.Runtime` interface; tests use a fake.
+* Config changes go through `bindings.Settings.Save` (ADR 017 §7): it calls `ApplyConfig` once per Save and writes `config.json` itself. See [Settings panel](Settings-Panel).
+* Since P6.5 the frontend sends no config per keystroke. `UpdateConfig`, `Rotate`, `SetCellCount` and `SaveConfig` are gone; a rotation and a cell count are fields of the saved config.
 
 ## State JSON
 
@@ -70,7 +67,6 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
   "items": [{"id": 1, "name": "cat", "path": "/abs/cat.png", "width": 800, "height": 600}],
   "lastFolder": "/abs", "loading": false,
   "config": { "cellWidth": 1000, "...": "config.Config" },
-  "unsaved": false,
   "field": {"w": 1366, "h": 1020},
   "layout": {"cellHeight": 196, "rawCellHeight": 196, "gap": 10, "field": 1020, "count": 5},
   "strip": {
@@ -97,7 +93,7 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
 * Arrow ticks: start each spin from `prev = strip.touched`, then `ticks(layout, prev, offset)` per frame.
 * At the end of a plan, play the winner sound (also when `plan.winner` is −1, as `AnnounceWinner(null)` does). The next state has `winner`.
 * `at` lets a remote view estimate its clock skew against `startedAt`.
-* `unsaved`: the config changed since the last successful `SaveConfig` (ADR 012). It drives the red Save button; changing a value back keeps it set, as in Rulka.
+* No `unsaved` flag since P6.5: Go applies only what it saves, so the frontend computes "unsaved" from its draft (ADR 017 §7.4).
 * `autoRoll` is the auto-roll timer (ADR 014, `internal/autoroll`). `clock` and `period` are the four fields (days, hours, minutes, seconds); `clock` is written each tick, `period` at each start. A new `seq` means a new `event` (`start`, `pause`, `stop`, `end`); the frontend plays its sound once. Go ticks each whole second after a start and calls `Spin` in the same change when the period is hit.
 * Image fit is not sent: CSS `object-fit` on the padded box gives the rect of `internal/fit` (see [Mechanics](Mechanics) §6).
 
@@ -128,6 +124,8 @@ So when a plan starts, Go runs these events up to the plan's highest offset. Eac
 | arrows, images, sprites, sounds | stored | views redraw |
 
 The field is the work window (1386 × 1040, swapped at 90°/270°) minus `fieldSize`.
+
+`ApplyConfig` compares the new config with the current one, so one Save that changes several fields gets every effect above in one state event. `frontend/src/lib/form.ts` repeats the recount, so the form shows the height Go will apply.
 
 ## Deviations
 

@@ -1,9 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {
-  IMAGE_PREFIX, OVERLAY_STATUS_EVENT, STATE_EVENT, content, imageUrl, language, obs, onState, roulette, timer, watchState,
+  IMAGE_PREFIX, OVERLAY_STATUS_EVENT, STATE_EVENT, content, imageUrl, obs, onState, roulette, settings, timer, watchState,
 } from './backend'
-import {get} from 'svelte/store'
-import {language as current} from './i18n'
 import {makeState} from '../../test/states'
 
 describe('backend names', () => {
@@ -95,26 +93,18 @@ describe('roulette actions', () => {
 
   it('call the bindings and swallow results and errors', async () => {
     const calls: unknown[][] = []
-    const names = ['Spin', 'Stop', 'Rotate', 'Regenerate', 'UpdateConfig', 'SetCellCount', 'SaveConfig', 'DeleteWinner', 'ToggleCover']
+    const names = ['Spin', 'Stop', 'Regenerate', 'DeleteWinner', 'ToggleCover']
     const Roulette = Object.fromEntries(names.map((n, i) => [n, (...a: unknown[]) => {
       calls.push([n, ...a])
       return i % 2 ? Promise.reject(new Error(n)) : Promise.resolve(true)
     }]))
     ;(window as any).go = {bindings: {Roulette}}
-    const cfg = makeState().config
     await roulette.spin()
-    await roulette.stop()
-    await roulette.rotate()
+    await expect(roulette.stop()).resolves.toBeUndefined()
     await roulette.regenerate()
-    await roulette.updateConfig(cfg)
-    await roulette.setCellCount(4)
-    await expect(roulette.saveConfig()).resolves.toBeUndefined()
     await expect(roulette.deleteWinner()).resolves.toBeUndefined()
     await expect(roulette.toggleCover(3)).resolves.toBeUndefined()
-    expect(calls).toEqual([
-      ['Spin'], ['Stop'], ['Rotate'], ['Regenerate'], ['UpdateConfig', cfg], ['SetCellCount', 4], ['SaveConfig'],
-      ['DeleteWinner'], ['ToggleCover', 3],
-    ])
+    expect(calls).toEqual([['Spin'], ['Stop'], ['Regenerate'], ['DeleteWinner'], ['ToggleCover', 3]])
   })
 })
 
@@ -142,35 +132,36 @@ describe('timer actions', () => {
   })
 })
 
-describe('language actions', () => {
+describe('settings', () => {
   afterEach(() => {
     delete (window as any).go
-    current.set('ru')
   })
 
-  it('loads the stored language', async () => {
-    ;(window as any).go = {bindings: {Global: {Language: () => Promise.resolve('en')}}}
-    await language.load()
-    expect(get(current)).toBe('en')
+  const form = () => ({config: makeState().config, language: 'en', overlay: {enabled: false, port: 4747}})
+
+  it('get: the form, or null when Go fails or answers nonsense', async () => {
+    ;(window as any).go = {bindings: {Settings: {Get: () => Promise.resolve(form())}}}
+    expect(await settings.get()).toEqual(form())
+    ;(window as any).go = {bindings: {Settings: {Get: () => Promise.reject(new Error('x'))}}}
+    expect(await settings.get()).toBeNull()
+    ;(window as any).go = {bindings: {Settings: {Get: () => Promise.resolve({...form(), language: 'de'})}}}
+    expect(await settings.get()).toBeNull()
+    ;(window as any).go = {bindings: {Settings: {Get: () => Promise.resolve(null)}}}
+    expect(await settings.get()).toBeNull()
   })
 
-  it('keeps Russian when Go fails or answers nonsense', async () => {
-    ;(window as any).go = {bindings: {Global: {Language: () => Promise.reject(new Error('x'))}}}
-    await language.load()
-    expect(get(current)).toBe('ru')
-    ;(window as any).go = {bindings: {Global: {Language: () => Promise.resolve('xx')}}}
-    await language.load()
-    expect(get(current)).toBe('ru')
-  })
-
-  it('switches at once and asks Go to save', async () => {
-    const SetLanguage = vi.fn(() => Promise.resolve())
-    ;(window as any).go = {bindings: {Global: {SetLanguage}}}
-    await language.set('en')
-    expect(get(current)).toBe('en')
-    expect(SetLanguage).toHaveBeenCalledWith('en')
-    await language.set('de' as any)
-    expect(SetLanguage).toHaveBeenCalledTimes(1)
+  it('save: sends the form, resolves to Go\'s; rejects with Go\'s error text', async () => {
+    const Save = vi.fn((f: any) => Promise.resolve({...f, language: 'ru'}))
+    ;(window as any).go = {bindings: {Settings: {Save}}}
+    const f = form() as any
+    expect((await settings.save(f)).language).toBe('ru')
+    expect(Save).toHaveBeenCalledWith(f)
+    ;(window as any).go = {bindings: {Settings: {Save: () => Promise.reject('save config: disk full')}}}
+    await expect(settings.save(f)).rejects.toThrow('save config: disk full')
+    ;(window as any).go = {bindings: {Settings: {Save: () => Promise.reject(new Error('boom'))}}}
+    await expect(settings.save(f)).rejects.toThrow('boom')
+    ;(window as any).go = {bindings: {Settings: {Save: () => Promise.resolve(null)}}}
+    await expect(settings.save(f)).rejects.toThrow(/bad form/)
   })
 })
 
@@ -216,21 +207,13 @@ describe('obs', () => {
     ;(window as any).go = {
       bindings: {
         Overlay: {
-          Settings: fn('Settings', {enabled: true, port: 4800, host: '127.0.0.1'}),
-          SetEnabled: fn('SetEnabled', 'fail'),
-          SetPort: fn('SetPort', null),
           CopyURL: fn('CopyURL', 'http://127.0.0.1:4800/'),
         },
       },
     }
-    expect(await obs.settings()).toEqual({enabled: true, port: 4800, host: '127.0.0.1'})
-    await obs.setEnabled(true)
-    await obs.setPort(5000)
     expect(await obs.copyUrl()).toBe(true)
-    expect(calls).toEqual([['Settings'], ['SetEnabled', true], ['SetPort', 5000], ['CopyURL']])
+    expect(calls).toEqual([['CopyURL']])
     ;(window as any).go.bindings.Overlay.CopyURL = fn('CopyURL', 'fail')
-    ;(window as any).go.bindings.Overlay.Settings = fn('Settings', 'fail')
     expect(await obs.copyUrl()).toBe(false)
-    expect(await obs.settings()).toBeNull()
   })
 })

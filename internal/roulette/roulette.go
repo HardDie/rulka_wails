@@ -12,7 +12,6 @@ package roulette
 
 import (
 	"errors"
-	"reflect"
 	"slices"
 	"sync"
 	"time"
@@ -49,9 +48,6 @@ type Options struct {
 	RNG random.RNG
 	// Clock is the time source; nil is SystemClock.
 	Clock Clock
-	// SaveConfig stores the config; SaveConfig() calls it (ADR 003:
-	// only on an explicit Save).
-	SaveConfig func(config.Config) error
 	// SaveContent, if set, stores the last folder after every load.
 	SaveContent func(content.State) error
 }
@@ -61,7 +57,6 @@ type Service struct {
 	mu          sync.Mutex
 	clock       Clock
 	filler      *random.Filler
-	saveConfig  func(config.Config) error
 	saveContent func(content.State) error
 
 	cfg    config.Config
@@ -89,8 +84,6 @@ type Service struct {
 	token             int
 	winner            *Winner
 	version           uint64
-	// unsaved: the config changed since the last SaveConfig (ADR 012).
-	unsaved bool
 	// auto is the auto-roll timer (autoroll.go).
 	auto autoState
 
@@ -107,7 +100,6 @@ type Service struct {
 func New(o Options) *Service {
 	s := &Service{
 		clock:       o.Clock,
-		saveConfig:  o.SaveConfig,
 		saveContent: o.SaveContent,
 		lastFolder:  o.LastFolder,
 		byID:        map[int]Entry{},
@@ -599,7 +591,8 @@ func recount(c config.Config) config.Config {
 	return c.WithCellsCount(h, c.CellsCount(h))
 }
 
-// UpdateConfig applies a new config, as the settings panel does.
+// ApplyConfig applies a whole config under one lock (ADR 017 §7.9),
+// as Settings.Save does, and returns the config the service now holds.
 //
 //   - fieldSize or rotation: recount the cell height, rebuild the strip.
 //   - cell height, gap or mode: rebuild the strip (CheckCellParameters).
@@ -608,56 +601,18 @@ func recount(c config.Config) config.Config {
 //   - anything else (speeds, arrows, images, sprites, sounds): stored;
 //     speeds apply from the next Spin or Stop.
 //
-// The config is clamped. It is not saved; see SaveConfig.
-func (s *Service) UpdateConfig(c config.Config) {
+// The config is clamped. The service does no config IO; the caller saves.
+func (s *Service) ApplyConfig(c config.Config) config.Config {
 	s.mu.Lock()
-	s.update(c.Clamp())
-}
-
-// Rotate is RotateModuleButton(90).
-func (s *Service) Rotate() {
-	s.mu.Lock()
-	c := s.cfg.Clone()
-	c.StartRotation = config.NormalizeRotation(c.StartRotation + 90)
-	s.update(c)
-}
-
-// SetCellCount is the "Cell count" field: it rewrites the cell height.
-func (s *Service) SetCellCount(n int) {
-	s.mu.Lock()
-	s.update(s.cfg.WithCellsCount(s.field.H, n))
-}
-
-// SaveConfig is the Save button: it stores the current config through
-// Options.SaveConfig. Without one it does nothing.
-// A successful save clears State.Unsaved.
-func (s *Service) SaveConfig() error {
-	s.mu.Lock()
-	if s.saveConfig == nil {
-		s.mu.Unlock()
-		return nil
-	}
-	if err := s.saveConfig(s.cfg.Clone()); err != nil {
-		s.mu.Unlock()
-		return err
-	}
-	if !s.unsaved {
-		s.mu.Unlock()
-		return nil
-	}
-	s.unsaved = false
-	s.commit()
-	return nil
+	return s.update(c.Clamp())
 }
 
 // update applies c with s.mu held, then commits.
-func (s *Service) update(c config.Config) {
+// It returns a copy of the applied config.
+func (s *Service) update(c config.Config) config.Config {
 	old := s.cfg
 	if c.StartRotation != old.StartRotation || c.FieldSize != old.FieldSize {
 		c = recount(c)
-	}
-	if !reflect.DeepEqual(c, old) {
-		s.unsaved = true
 	}
 	s.cfg = c
 	switch {
@@ -673,5 +628,7 @@ func (s *Service) update(c config.Config) {
 			s.change(s.filler.Reset, true)
 		}
 	}
+	out := s.cfg.Clone()
 	s.commit()
+	return out
 }

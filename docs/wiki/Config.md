@@ -193,3 +193,10 @@ On load, embedded files are unpacked to `StaticData.TempPath`, and the module pr
 3. Storage: one JSON file under `os.UserConfigDir()`, see ADR 003 (`docs/architecture/003-config-storage.md`). Reading Rulka's `.rcf` is optional.
 4. Go code: `internal/config`. `Default()` is the module defaults, `Constructor()` the constructor values, `Clamp()` the input limits, `Load`/`Save` the file. Out-of-range enums fall back to the module defaults; `cellMode` 3 (RepeatEven) becomes Default.
 5. Of Rulka's `Config.json` only `currentLanguage` is ported, as `global.json` (`internal/global`, ADR 013). See [Localization](Localization).
+6. The port's UI for these fields is the Settings page (P6.5, ADR 017 §10); see [Settings panel](Settings-Panel).
+   * Ranges and defaults are the ones above: `LIMITS` in `frontend/src/lib/form.ts`, checked by `TestFrontendLimits`.
+   * The frontend never clamps: an invalid field blocks Save. Go's `Clamp()` still runs on every Save.
+   * "Cell count" is not stored: the form derives it and rewrites `cellHeight`.
+   * Volumes show percent (0–100) of `customSounds[].volume`.
+   * `config.json`, `global.json` and `overlay.json` are written together by one `Settings.Save`.
+   * Not on the page: arrow geometry, colors, own files, Alternate mode. Their keys stay; P6.7 forces their defaults (ADR 017 §12).

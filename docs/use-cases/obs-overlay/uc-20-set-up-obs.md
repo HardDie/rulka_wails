@@ -1,6 +1,6 @@
 # UC-20: Set up the OBS overlay
 
-**Module:** `frontend/src/components/ObsWindow.svelte`, `bindings/overlay.go`
+**Module:** `frontend/src/components/ObsWindow.svelte`, `bindings/settings.go`
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** OBS shows the roulette page from the app
@@ -11,9 +11,9 @@
 1. The streamer opens the OBS page.
 2. The window shows the status "Off" and the URL.
    1. Default URL: `http://127.0.0.1:4747/`.
-3. The streamer clicks the toggle.
-   1. Go starts the server and saves `overlay.json`.
-   2. The toggle gets its yellow frame.
+3. The streamer clicks the toggle, then "Save changes".
+   1. The toggle gets its yellow frame at once: a draft edit.
+   2. Save: Go starts the server and saves `overlay.json` (UC-11).
    3. The dot turns green: "Running".
 4. The streamer clicks the copy button.
    1. The URL goes to the clipboard.
@@ -29,14 +29,15 @@
 * **3a. The port is busy:** The dot turns red: "Error".
   * The message shows under the URL and as the dot's tooltip.
   * The toggle stays on; step 3b fixes it.
-* **3b. The streamer types another port and presses Enter:** The server moves there.
+* **3b. The streamer types another port, presses Enter and saves:** The server moves there.
   * The URL changes; the streamer copies it again (step 4).
   * The OBS source needs the new URL.
 * **3c. The port is outside 1024–65535:** The text turns red.
-  * Nothing is sent; on blur the field shows the old port.
+  * It does not reach the draft; on blur the field shows the draft port.
 * **3d. The new port is busy while running:** The old port keeps serving.
   * The error text says why; the field shows the old port.
-* **3e. The streamer turns the toggle off:** The server stops; OBS keeps the last picture.
+* **3e. The streamer turns the toggle off and saves:** The server stops; OBS keeps the last picture.
+* **3f. The streamer leaves for Home before saving:** UC-01 asks to save or discard.
 * **5a. Another source size:** The page fits the window into it, centred.
   * Or add `?scale=0.5` to the URL for a fixed half size.
   * Exact fit at scale n: `1386·n × 1040·n`.

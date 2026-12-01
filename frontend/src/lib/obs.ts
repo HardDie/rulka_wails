@@ -31,13 +31,6 @@ export interface ObsStatus {
   error: string
 }
 
-// overlay.Settings: overlay.json.
-export interface ObsSettings {
-  enabled: boolean
-  port: number
-  host: string
-}
-
 // Until Go answers: the defaults of overlay.Default().
 export const OBS_DEFAULT: ObsStatus = {
   state: 'stopped',

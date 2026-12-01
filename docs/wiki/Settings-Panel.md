@@ -1,74 +1,78 @@
 # Settings panel
 
-Tab 0 (`MainWindow`), tab 5 (`CustomizationWindowPrefab`) and the top-right Save button (P3.5). Since P6.3 tab 0's settings part is `MainSettings` on the Settings page, and its roll, load and timer controls are the [Home page](Screen-Frame#home-page). Decision record: ADR 012 (`docs/architecture/012-settings-panel.md`). Geometry: [Layout spec](Layout-Spec); fields, defaults and ranges: [Config](Config).
+The Settings page of the plain panel (P6.5) and the save model shared with the OBS page. Decision record: ADR 017 (`docs/architecture/017-simple-settings.md`) §7–§10; it supersedes ADR 012's live apply. Fields, defaults and ranges: [Config](Config). The Home page (roll, load, timer) is in [Screen frame](Screen-Frame#home-page).
 
 ## Files
 
 | File | What |
 |------|------|
-| `frontend/src/components/MainSettings.svelte` | Tab 0's settings part (P6.3 stop-gap): Rotate, switchers, filtration, the eight number fields |
-| `frontend/src/components/CustomizationWindow.svelte` | Tab 5: sprite rows, arrow geometry, field and cell padding, sound rows, language buttons |
-| `frontend/src/components/NumberField.svelte` | One `TMP_InputField` (integer, `contorlWindow` sliced) |
-| `frontend/src/components/TintedImage.svelte` | A Unity "simple" image multiplied by a color |
-| `frontend/src/lib/settings.ts` | Field specs, input parsing and clamping, switchers, toggles, colors, volumes, slider geometry |
-| `frontend/src/lib/customization.ts` | Tab 5 rows, block tops, list sizes and scroll start |
-| `frontend/src/lib/i18n.ts` | Visible text by i18n key, current language (see [Localization](Localization)) |
-| `frontend/src/lib/backend.ts` | `roulette.*` actions: `Spin`, `Stop`, `Rotate`, `Regenerate`, `UpdateConfig`, `SetCellCount`, `SaveConfig`, `DeleteWinner`, `ToggleCover` |
-| `frontend/src/lib/sound.ts` | `stopClick()` and `Preview` (row play buttons) |
+| `frontend/src/components/SettingsPage.svelte` | The eight cards of the form; it edits the draft only |
+| `frontend/src/components/SaveBar.svelte` | Sticky bar at the bottom of Settings and OBS: note, error, "Save changes" |
+| `frontend/src/components/LeaveDialog.svelte` | Save / Discard / Stay when leaving with unsaved edits |
+| `frontend/src/components/UiNumber.svelte` | Number field: digits only, red when invalid, "Allowed: min–max" |
+| `frontend/src/components/UiRadio.svelte`, `UiCheck.svelte` | Text radios and checkboxes |
+| `frontend/src/lib/form.ts` | `Form`, `Draft`, `LIMITS`, field specs, cell-count math, `validate`, `isDirty`, `asksOnLeave` |
+| `frontend/src/lib/backend.ts` | `settings.get()` / `settings.save(form)` (`bindings.Settings`) |
+| `bindings/settings.go` | `Settings.Get`, `Settings.Save`: validate, apply, write three files |
+| `internal/roulette` | `Service.ApplyConfig`: one config under one lock (see [Roulette service](Roulette-Service)) |
 
-## Data flow
+## Save model
 
-Go owns the config. A control never keeps its own copy:
+* The form: `{config, language, overlay: {enabled, port}}` (`bindings.Form`, TS `Form`).
+* `App.svelte` keeps `base` (the last form from `Get` or `Save`) and `draft` (what Settings and OBS edit). State events never touch the draft.
+* `dirty`: the draft differs from base (deep compare, NaN equals NaN), or a typed cell count is pending.
+* `errors`: every number field out of its range or empty.
+* "Save changes" is enabled when dirty, valid and not saving. It sends `formOf(draft)`; on success base and draft become Go's answer and the UI language follows `form.language`.
+* A failed save shows its text in the bar (`SaveError`); the draft stays and Save retries.
+* No call per keystroke, so ADR 012's race (two edits undoing each other) is gone.
 
-1. The control builds a new config from `state.config` with one pure function from `lib/settings.ts` (`withValue`, `switched`, `withArrow`, `withColor`, `withVolume`, …).
-2. `UpdateConfig` sends it. Go clamps it (`config.Clamp`), applies it (see [Roulette service](Roulette-Service) "Config changes") and pushes the new state.
-3. The control redraws from the state.
+`Settings.Save` in Go:
 
-`App.svelte` keeps the state in `$state.raw`, so the lib functions can `structuredClone` the config (a Svelte proxy cannot be cloned).
+1. Unknown language or a port outside 1024–65535: an error, nothing changes.
+2. `Service.ApplyConfig(form.config)`: clamp, recount on a rotation or field change, rebuild, one state event.
+3. `global.Store.SetLanguage`: sets it and writes `global.json`.
+4. Overlay: `Server.SetPort`, then `Start` or `Stop`. A busy port is not an error; it shows in the OBS status. The saved port is the one the server has.
+5. Write `config.json` and `overlay.json` (temp file, then rename). Every write error is joined into the returned error.
+6. Return the form Go now holds. One mutex orders Save calls.
+
+## Leaving a page
+
+* Settings and OBS share the draft: moving between them asks nothing.
+* To Home or Images with a dirty draft: `LeaveDialog` over the panel. Save saves then goes (on an error it stays and shows it); Discard sets draft = base then goes; Stay (or Escape) stays.
+* `Screen.svelte` calls `onNavigate(next)`; `App.svelte` decides with `asksOnLeave(page, next, dirty)`.
+* Closing the app does not ask; the draft is lost.
+
+## Groups
+
+| Card (`data-el`) | Fields |
+|------------------|--------|
+| `SetSpin` | Speed, Acceleration, Deceleration, Spin time |
+| `SetCells` | Cell width, Cell height, Gap, Cell count, Rotation (radio), Cell mode (radio: Open 0, Closed 2) |
+| `SetChoosing` | Order (radio 0–3) |
+| `SetImage` | Size (radio 0–2), Smooth scaling (checkbox), Padding left/right, Padding top/bottom |
+| `SetArrows` | Left arrow, Right arrow (checkboxes) |
+| `SetField` | Padding left/right, Padding top/bottom |
+| `SetSounds` | Background music, Arrow tick, Winner, Stop button (percent) |
+| `SetLanguage` | Русский, English (radio; names not translated) |
+
+Strings: `PORT_SET_*` in `port.json` (ADR 017 §10). The "Order" and "Size" hints are the chosen option's hint.
 
 ## Number fields
 
-Rulka's `UIDataReader.ConfigValueChanged`, applied on every keystroke:
+* `<input inputmode="numeric">`: only digits are kept; empty is `NaN` in the draft.
+* Nothing is clamped in the frontend. Out of range or empty: red border, `Allowed: min–max` below, and Save is disabled. Go still clamps (defence).
+* `data-el` is the field id: `moveSpeed`, `cellCount`, `paddingLeft`, `fieldTop`, `volume:ROLL_WINNER_IMG`, ….
+* Volumes show percent; the config holds value / 100. A missing sound entry is added (`SOUND_BUTTON_STOP_CLICK_IMG` is not in the defaults).
+* `LIMITS` in `form.ts` mirrors `internal/config/clamp.go` and the overlay port range; `TestFrontendLimits` in `app_test.go` checks them, and `WORK_WIDTH` / `WORK_HEIGHT` in `overlay.ts` against `roulette.WorkWidth` / `WorkHeight`.
 
-* Only digits and a leading minus are kept, up to the character limit (`maxlength`).
-* Empty text changes nothing. On blur the field shows the value again (Rulka leaves it empty).
-* A bad number counts as 0; the result is clamped; the field shows the clamped text.
-* Arrow fields show percent; the config stores value / 100.
-* "Cell count" is not stored: it shows `state.layout.count` and calls `SetCellCount`, which rewrites the cell height.
-* `LIMITS` in `settings.ts` mirrors `internal/config/clamp.go`; `TestFrontendLimits` in `app_test.go` checks the numbers.
-* The OBS port field (tab 2) looks the same but works differently: no clamping, sent on Enter or blur only ([Overlay](Overlay), ADR 016).
+## Cell count
 
-| Field | Chars | Range | Config |
-|-------|-------|-------|--------|
-| Speed | 4 | 1–9999 | `moveSpeed` |
-| Acceleration | 4 | 0–9999 | `acceleration` |
-| Deceleration | 4 | 1–9999 | `decceleration` |
-| Roll time | 3 | 0–999 | `evenMoveTimer` |
-| Cell width | 4 | 1–1600 | `cellWidth` |
-| Cell height | 4 | 1–900 | `cellHeight` |
-| Cell gap | 4 | 0–1600 | `cellGap` |
-| Cell count | 2 | 1–99 | `SetCellCount(n)` |
-| Arrow size | 3 | 1–100 % | `arrowConfig.cellCoverage` |
-| Arrow pivot | 3 | 0–100 % | `arrowConfig.pivot` |
-| Arrow attach | 4 | 0–1000 % | `arrowConfig.cellAttachPoint` |
-| Field padding (→ ← ↓ ↑) | 4 | 0–800 / 0–500 | `fieldSize` |
-| Cell padding (→ ← ↓ ↑) | 4 | 0–500 / 0–250 | `imageParameters.padding` |
-
-## Tab 0 buttons
-
-Since P6.3 `Roll`, `Stop`, `Regenerate` ("Shuffle") and `DeleteWinner` are text buttons on the [Home page](Screen-Frame#home-page); the rest are in `MainSettings`, in one row (Rotate, cell mode, random mode, image fill, filtration).
-
-| Button | Action | Sound |
-|--------|--------|-------|
-| `RollButton` | `Spin` | |
-| `StopButton` | `Stop` | `SOUND_BUTTON_STOP_CLICK_IMG` on every click (`ClickSound`) |
-| `SwitchDireciton` (Rulka's spelling) | `Rotate` | |
-| `RegenerateButton` | `Regenerate` (does not light Save) | |
-| `CellsModeSwitcher`, `RandomMode`, `ImageFillSwitcher` | next option, wrapping (`EnumSwitcher.Switch`) | |
-| `ToggleFiltration` | `imageParameters.filtation` | |
-| `DeleteCurrentElementButton` | `DeleteWinner` (see [Mechanics](Mechanics) §4 "Delete winner") | none: the button has no `ClickSound` |
-
-Switcher icons and tooltip keys follow the option; out-of-range values show option 0.
+* Not stored ([Config](Config)): the form shows `CellsCount(FieldSize(draft).h)`.
+* `form.ts` copies Go: `fieldSize`, `cellsCount`, `withCellsCount`, `recount`, with round-half-to-even.
+* A valid count rewrites the draft height; an invalid one is kept in `draft.cellCount` and blocks Save.
+* Height or gap change the shown count.
+* Rotation and field padding recount, as Go does on apply: 5 × 196 at the defaults, 7 × 187 at 90°.
+* While height, gap or field padding is invalid the count is blank and nothing is recounted.
 
 ## Auto-roll timer
 
@@ -78,36 +82,18 @@ Since P6.3 the timer is the Home page's "Auto-roll timer" card: see [Screen fram
 * "Start" / "Pause" (`TimerToggle`), "Stop" (`TimerStop`): clock to zero (silent, as in Rulka).
 * "Count up" / "Count down": the direction; the current one is pressed.
 * Sounds (`TimerSounds`): `TimerStart` on start, `ButtonClick` on pause, `TimerStop` when a count-down ends; common clips at volume 1.
+* Timer fields stay live: the timer is runtime state, not a setting.
 
-## Tab 5
+## Removed in P6.5
 
-* Sprite rows (background, even cell, odd cell, left arrow, right arrow):
-  * Inner and outer color buttons open the native color picker (`<input type="color">`); the swatch shows the color as a tint. Rulka's own `ColorPickerWindow` is not ported; the native picker has no alpha (kept from the config).
-  * Arrow rows: the outer color button and the arrow on/off toggle (`arrowsPresence`).
-  * `ClearButton` resets `filePath` to the built-in sprite.
-  * `LoadButton` is inert: custom sprite files are not loaded yet.
-  * `PreferedSize` shows Rulka's texts: `1386x1040` for the background, `32x32` for the arrows.
-* Arrow geometry and the two padding blocks: number fields above.
-* Sound rows (background music, arrow, roll, winner, stop click, manual timer stop):
-  * `PlayButton` plays the row's clip at its volume; a second click stops it (`Preview`). The icon turns to `stop` while it plays. `ROLL_MUSIC_IMG` has no clip and plays nothing.
-  * The volume slider sets `customSounds[].volume` (0–1); a missing entry is added.
-  * `ClearButton` resets `filePath`; `LoadButton` is inert.
-* Theme buttons (`SaveTheme`, `LoadTheme`, `DefaultTheme`) are inert: theme files (`.rcf`) are not ported.
-* Language buttons `ENToggle`, `RUToggle` (columns 4 and 5 of the top row) come from Rulka's main-menu settings window: see [Localization](Localization), ADR 013.
-* Both lists scroll like the content list (centre-pivot model of `lib/contentList.ts`, starting at the top).
+* `MainSettings.svelte`, `CustomizationWindow.svelte`, `NumberField.svelte`, `PlainSave.svelte`, `Scrollbar.svelte`, `TintedImage.svelte`.
+* `lib/settings.ts`, `lib/customization.ts`, the scroll rule of `lib/contentList.ts`, `Preview` of `lib/sound.ts`.
+* Bindings `Roulette.UpdateConfig`, `Rotate`, `SetCellCount`, `SaveConfig`; `Overlay.Settings`, `SetEnabled`, `SetPort`; the whole `Global`.
+* `State.unsaved` and `Options.SaveConfig` in Go.
+* Their sprites and icons stay until P6.7.
 
-## Save button
+## Tests
 
-* Since P6.2 the top-right sprite button is gone. A plain `PlainSave` ("Save changes") at the bottom of the Settings page takes its place until P6.5 ([Screen frame](Screen-Frame#p62-stop-gap)).
-* `state.unsaved` (Go, ADR 012) fills it with the accent and shows "Unsaved changes".
-* A click calls `SaveConfig`; Go writes the file and clears `unsaved`.
-* Rotate and every config change set `unsaved`; Regenerate and loads do not.
-
-## Fidelity
-
-Checked by `frontend/e2e/settings.spec.ts` at 1344×756 against `ref-settings-customization.png`: the drawn yellow frames and white texts of each control have centres within 3 px and sizes within 4 px. At 1920×1080 the element boxes match the spec within 1 px. The tab 0 check against `ref-idle-10-images.png` went with `MainWindow` in P6.3; `MainSettings` boxes are checked relative to its corner.
-
-Known differences:
-
-* Long sprite names ("Ячейка нечетная") are cut by the sample; TMP shrinks them to fit (auto-size 10–16), the port does not.
-* Rulka's main-menu buttons at the bottom of the panel are outside the module and not ported.
+* Go: `bindings/settings_test.go` (apply and write in one call, rejects, clamps, busy port, write errors, concurrent saves under `-race`); `app_test.go` `TestAppSettingsOldFiles`, `TestFrontendLimits`.
+* Vitest: `lib/form.test.ts`, `SettingsPage.test.ts`, `SaveBar.test.ts`, `LeaveDialog.test.ts`, `App.test.ts`.
+* Playwright: `e2e/settings.spec.ts` (edit, save, reload; invalid values; radios; language; Save / Discard / Stay). `SETTINGS_SHOTS=<folder>` also writes `settings-p65-top.png` and `settings-p65-bottom.png` at 1920×1080.

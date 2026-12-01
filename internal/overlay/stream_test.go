@@ -372,8 +372,11 @@ func TestStreamService(t *testing.T) {
 	if version(b.state(t)) != v0 || v0 != svc.State().Version {
 		t.Fatal("snapshot version")
 	}
-	svc.Rotate()
-	svc.SetCellCount(5)
+	c := svc.State().Config
+	c.StartRotation = 90
+	svc.ApplyConfig(c)
+	c.CellGap = 20
+	svc.ApplyConfig(c)
 	for _, c := range []*sseClient{a, b} {
 		got := version(c.state(t))
 		if got != v0+2 { // the mailbox may skip v0+1

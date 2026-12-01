@@ -11,7 +11,6 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"rulka_wails/internal/config"
 	"rulka_wails/internal/content"
 	"rulka_wails/internal/roulette"
 )
@@ -128,18 +127,6 @@ func (r *Roulette) DeleteWinner() *roulette.Entry {
 
 // ToggleCover is a click on a Closed-mode cell; false if ignored.
 func (r *Roulette) ToggleCover(cell int) bool { return r.svc.ToggleCover(cell) }
-
-// UpdateConfig applies the settings panel's config; it is not saved.
-func (r *Roulette) UpdateConfig(c config.Config) { r.svc.UpdateConfig(c) }
-
-// Rotate is the rotate button (+90°).
-func (r *Roulette) Rotate() { r.svc.Rotate() }
-
-// SetCellCount is the "Cell count" field.
-func (r *Roulette) SetCellCount(n int) { r.svc.SetCellCount(n) }
-
-// SaveConfig is the Save button.
-func (r *Roulette) SaveConfig() error { return r.svc.SaveConfig() }
 
 // imageFilter is the file picker filter: png and jpg.
 func imageFilter() runtime.FileFilter {

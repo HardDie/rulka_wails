@@ -78,7 +78,7 @@ test.describe('overlay page on the Go server', () => {
     await ready(page)
     await expect(page).toHaveTitle(/OBS/)
     // No panel, nav or Save button; view only.
-    for (const name of ['Panel', 'PanelNav', 'PlainSave', 'CellHit']) {
+    for (const name of ['Panel', 'PanelNav', 'SaveBar', 'CellHit']) {
       await expect(page.locator(`[data-el="${name}"]`)).toHaveCount(0)
     }
     // Images come from /img/{id} of the same server.

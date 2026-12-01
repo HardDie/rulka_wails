@@ -3,6 +3,7 @@ package roulette
 import (
 	"encoding/json"
 	"errors"
+	"reflect"
 	"slices"
 	"sync"
 	"testing"
@@ -508,16 +509,17 @@ func TestLoadError(t *testing.T) {
 	}
 }
 
-func TestUpdateConfigGeometry(t *testing.T) {
+func TestApplyConfigGeometry(t *testing.T) {
 	s, clk := newTest(t, listMode(config.RandomList), 10)
-	var saved []config.Config
-	s.saveConfig = func(c config.Config) error { saved = append(saved, c); return nil }
 	s.Spin()
 	clk.AdvanceSec(1)
 	c := s.State().Config
 	c.CellHeight = 100
-	s.UpdateConfig(c)
+	got := s.ApplyConfig(c)
 	st := s.State()
+	if !reflect.DeepEqual(got, st.Config) {
+		t.Errorf("ApplyConfig returned %+v, state has %+v", got, st.Config)
+	}
 	if st.Spinning || st.Rolling || st.Strip.Gen != 2 || st.Strip.Offset != 0 || st.Layout.CellHeight != 100 {
 		t.Errorf("rebuild: %+v", st.Strip)
 	}
@@ -527,22 +529,16 @@ func TestUpdateConfigGeometry(t *testing.T) {
 	if clk.pending() != 0 {
 		t.Error("timer left armed")
 	}
-	if len(saved) != 0 {
-		t.Error("UpdateConfig saved the config")
-	}
-	if err := s.SaveConfig(); err != nil || len(saved) != 1 || saved[0].CellHeight != 100 {
-		t.Errorf("SaveConfig: %v, saved %d", err, len(saved))
-	}
 }
 
-func TestUpdateConfigWidthHalts(t *testing.T) {
+func TestApplyConfigWidthHalts(t *testing.T) {
 	s, clk := newTest(t, listMode(config.RandomList), 10)
 	s.Spin()
 	p := s.State().Spin.Plan
 	clk.AdvanceSec(2)
 	c := s.State().Config
 	c.CellWidth = 500
-	s.UpdateConfig(c)
+	s.ApplyConfig(c)
 	st := s.State()
 	if st.Spinning || st.Strip.Gen != 1 || !near(st.Strip.Offset, p.At(2).Offset) {
 		t.Errorf("halt: spinning %v gen %d offset %v", st.Spinning, st.Strip.Gen, st.Strip.Offset)
@@ -555,13 +551,13 @@ func TestUpdateConfigWidthHalts(t *testing.T) {
 	}
 }
 
-func TestUpdateConfigModeAndMotion(t *testing.T) {
+func TestApplyConfigModeAndMotion(t *testing.T) {
 	s, clk := newTest(t, listMode(config.RandomList), 10)
 	spinToEnd(t, s, clk)
 	before := present(s.State())
 	c := s.State().Config
 	c.RandomMode = config.CycledRandomList
-	s.UpdateConfig(c)
+	s.ApplyConfig(c)
 	if got := present(s.State()); slices.Equal(got, before) || got[0] != 1 {
 		t.Errorf("mode change: %v -> %v", before, got)
 	}
@@ -570,50 +566,45 @@ func TestUpdateConfigModeAndMotion(t *testing.T) {
 	c = s.State().Config
 	c.MoveSpeed = 100
 	c.ImageParameters.ImageFill = config.FillFull
-	s.UpdateConfig(c)
+	s.ApplyConfig(c)
 	st := s.State()
 	if !st.Spinning || st.Spin.Plan.Duration != p.Duration || st.Config.MoveSpeed != 100 {
 		t.Error("motion change touched the running plan")
 	}
 }
 
+// rotate is the Settings page's rotation radio: +90°, applied.
+func rotate(s *Service) {
+	c := s.State().Config
+	c.StartRotation += 90
+	s.ApplyConfig(c)
+}
+
 func TestRotateAndCellCount(t *testing.T) {
 	s, _ := newTest(t, config.Default(), 0)
-	s.Rotate()
+	rotate(s)
 	st := s.State()
 	if st.Config.StartRotation != 90 || st.Config.CellHeight != 187 || st.Layout.Count != 7 || st.Field.H != 1366 {
 		t.Errorf("90°: rot %v height %v count %d field %+v", st.Config.StartRotation, st.Config.CellHeight, st.Layout.Count, st.Field)
 	}
 	for range 3 {
-		s.Rotate()
+		rotate(s)
 	}
 	st = s.State()
 	if st.Config.StartRotation != 0 || st.Config.CellHeight != 196 || st.Strip.Gen != 5 {
 		t.Errorf("360°: rot %v height %v gen %d", st.Config.StartRotation, st.Config.CellHeight, st.Strip.Gen)
 	}
-	s.SetCellCount(3)
+	// The form's cell count rewrites the height (lib/form.ts withCellCount).
+	s.ApplyConfig(st.Config.WithCellsCount(st.Field.H, 3))
 	if st = s.State(); st.Config.CellHeight != 333 || st.Layout.Count != 3 {
 		t.Errorf("3 cells: height %v count %d", st.Config.CellHeight, st.Layout.Count)
 	}
 	c := st.Config
 	c.FieldSize.Top = 110
-	s.UpdateConfig(c)
+	s.ApplyConfig(c)
 	// round(920 / 343) = 3 cells: height round((920 − 20) / 3) = 300.
 	if st = s.State(); st.Config.CellHeight != 300 || st.Field.H != 920 {
 		t.Errorf("field: height %v field %+v", st.Config.CellHeight, st.Field)
-	}
-}
-
-func TestSaveConfigError(t *testing.T) {
-	s, _ := newTest(t, config.Default(), 0)
-	boom := errors.New("boom")
-	s.saveConfig = func(config.Config) error { return boom }
-	if err := s.SaveConfig(); !errors.Is(err, boom) {
-		t.Errorf("err = %v", err)
-	}
-	s.saveConfig = nil
-	if err := s.SaveConfig(); err != nil {
-		t.Errorf("no saver: %v", err)
 	}
 }
 
@@ -677,7 +668,7 @@ func TestClosedCover(t *testing.T) {
 		t.Error("ToggleCover outside Closed mode")
 	}
 	c.CellMode = config.CellClosed
-	s.UpdateConfig(c)
+	s.ApplyConfig(c)
 	if s.ToggleCover(99) {
 		t.Error("ToggleCover on a missing cell")
 	}
@@ -870,66 +861,23 @@ func TestEntry(t *testing.T) {
 	}
 }
 
-func TestUnsavedFlag(t *testing.T) {
+// ApplyConfig clamps, and an unchanged config still sends one state.
+func TestApplyConfigClampsAndNotifies(t *testing.T) {
 	s, _ := newTest(t, config.Default(), 3)
-	var saved []config.Config
-	s.saveConfig = func(c config.Config) error { saved = append(saved, c); return nil }
 	rec := &recorder{}
 	defer s.Subscribe(rec)()
-	if s.State().Unsaved {
-		t.Fatal("unsaved at start")
-	}
-
-	// Same config, Regenerate and SetCellCount to the current count: no change.
 	st := s.State()
-	s.UpdateConfig(st.Config)
-	s.Regenerate()
-	s.SetCellCount(st.Layout.Count)
-	if s.State().Unsaved {
-		t.Fatal("unsaved without a config change")
+	if got := s.ApplyConfig(st.Config); !reflect.DeepEqual(got, st.Config) || rec.len() != 1 {
+		t.Fatalf("same config: changed %v, events %d", !reflect.DeepEqual(got, st.Config), rec.len())
 	}
-
-	// Saving with nothing to save sends no event.
-	n := rec.len()
-	if err := s.SaveConfig(); err != nil || rec.len() != n {
-		t.Fatalf("idle save: err %v events %d → %d", err, n, rec.len())
-	}
-
 	c := st.Config
-	c.MoveSpeed = 1234
-	s.UpdateConfig(c)
-	if !s.State().Unsaved || !rec.last().Unsaved {
-		t.Fatal("speed change not unsaved")
+	c.MoveSpeed = 1e9
+	c.CellGap = -5
+	got := s.ApplyConfig(c)
+	if got.MoveSpeed != config.MoveSpeedMax || got.CellGap != config.CellGapMin {
+		t.Errorf("not clamped: speed %v gap %v", got.MoveSpeed, got.CellGap)
 	}
-	// Back to the old value: still unsaved, as in Rulka.
-	s.UpdateConfig(st.Config)
-	if !s.State().Unsaved {
-		t.Fatal("reverting cleared unsaved")
-	}
-
-	n = rec.len()
-	if err := s.SaveConfig(); err != nil {
-		t.Fatal(err)
-	}
-	if s.State().Unsaved || rec.len() != n+1 || rec.last().Unsaved {
-		t.Fatalf("after save: unsaved %v events %d → %d", s.State().Unsaved, n, rec.len())
-	}
-	if saved[len(saved)-1].MoveSpeed != st.Config.MoveSpeed {
-		t.Errorf("saved speed %v", saved[len(saved)-1].MoveSpeed)
-	}
-
-	s.Rotate()
-	if !s.State().Unsaved {
-		t.Fatal("rotate not unsaved")
-	}
-	s.saveConfig = func(config.Config) error { return errors.New("disk full") }
-	if err := s.SaveConfig(); err == nil || !s.State().Unsaved {
-		t.Fatalf("failed save: err %v unsaved %v", err, s.State().Unsaved)
-	}
-	s.saveConfig = func(config.Config) error { return nil }
-	_ = s.SaveConfig()
-	s.SetCellCount(3)
-	if !s.State().Unsaved {
-		t.Fatal("cell count change not unsaved")
+	if rec.last().Config.MoveSpeed != config.MoveSpeedMax {
+		t.Error("event has the unclamped config")
 	}
 }

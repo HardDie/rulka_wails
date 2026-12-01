@@ -40,7 +40,7 @@ func main() {
 		OnShutdown:       app.shutdown,
 		Bind: []interface{}{
 			app.Roulette,
-			app.Global,
+			app.Settings,
 			app.OverlayUI,
 		},
 	})

@@ -24,6 +24,7 @@ import (
 	"rulka_wails/internal/global"
 	"rulka_wails/internal/media"
 	"rulka_wails/internal/overlay"
+	"rulka_wails/internal/roulette"
 )
 
 func TestWindowTitle(t *testing.T) {
@@ -102,8 +103,8 @@ func TestAppLoadsSavedFiles(t *testing.T) {
 	if st.Config.CellGap != 25 || st.LastFolder != last {
 		t.Errorf("gap %v, folder %q", st.Config.CellGap, st.LastFolder)
 	}
-	if a.Global.Language() != "en" {
-		t.Errorf("language %q", a.Global.Language())
+	if a.Settings.Get().Language != "en" {
+		t.Errorf("language %q", a.Settings.Get().Language)
 	}
 	a.shutdown(context.Background())
 }
@@ -120,8 +121,8 @@ func TestAppBrokenFiles(t *testing.T) {
 	}
 	a := newApp(p, &appRuntime{}, nil)
 	st := a.Roulette.State()
-	if st.Config.CellGap != config.Default().CellGap || st.LastFolder != "" || a.Global.Language() != "ru" {
-		t.Errorf("not defaults: gap %v, folder %q, language %q", st.Config.CellGap, st.LastFolder, a.Global.Language())
+	if st.Config.CellGap != config.Default().CellGap || st.LastFolder != "" || a.Settings.Get().Language != "ru" {
+		t.Errorf("not defaults: gap %v, folder %q, language %q", st.Config.CellGap, st.LastFolder, a.Settings.Get().Language)
 	}
 	if a.overlaySettings != overlay.Default() || a.Overlay.Status().Port != overlay.DefaultPort {
 		t.Errorf("overlay not defaults: %+v", a.overlaySettings)
@@ -185,8 +186,8 @@ func TestAppOverlay(t *testing.T) {
 	}
 }
 
-// The settings window's binding drives the app's server: its statuses
-// reach the window and overlay.json follows.
+// Settings.Save drives the app's server: its statuses reach the window
+// and overlay.json follows.
 func TestAppOverlayBinding(t *testing.T) {
 	p := tempPaths(t)
 	port, release := listenPort(t)
@@ -195,10 +196,9 @@ func TestAppOverlayBinding(t *testing.T) {
 	a := newApp(p, rt, fstest.MapFS{overlay.PageFile: {Data: []byte("overlay page")}})
 	a.startup(context.Background())
 	defer a.shutdown(context.Background())
-	if err := a.OverlayUI.SetPort(port); err != nil {
-		t.Fatal(err)
-	}
-	if err := a.OverlayUI.SetEnabled(true); err != nil {
+	f := a.Settings.Get()
+	f.Overlay = bindings.OverlayForm{Enabled: true, Port: port}
+	if _, err := a.Settings.Save(f); err != nil {
 		t.Fatal(err)
 	}
 	if a.Overlay.Status().State != overlay.Running {
@@ -314,14 +314,14 @@ func TestFrontendNames(t *testing.T) {
 	}
 }
 
-// frontend/src/lib/settings.ts repeats the input limits of internal/config.
-// Arrow limits are in percent there.
+// frontend/src/lib/form.ts repeats the input limits of internal/config,
+// the overlay port range and the work window size (roulette.FieldSize).
+// Volumes are in percent there.
 func TestFrontendLimits(t *testing.T) {
-	src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", "settings.ts"))
+	src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", "form.ts"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	pct := func(v float64) float64 { return v * 100 }
 	for name, lim := range map[string][2]float64{
 		"cellWidth":     {config.CellWidthMin, config.CellWidthMax},
 		"cellHeight":    {config.CellHeightMin, config.CellHeightMax},
@@ -331,17 +331,36 @@ func TestFrontendLimits(t *testing.T) {
 		"evenMoveTimer": {config.EvenMoveTimerMin, config.EvenMoveTimerMax},
 		"decceleration": {config.DecelerationMin, config.DecelerationMax},
 		"cellCount":     {config.CellCountMin, config.CellCountMax},
-		"arrowSize":     {pct(config.ArrowCoverageMin), pct(config.ArrowCoverageMax)},
-		"arrowPivot":    {pct(config.ArrowPivotMin), pct(config.ArrowPivotMax)},
-		"arrowAttach":   {pct(config.ArrowAttachMin), pct(config.ArrowAttachMax)},
 		"fieldSide":     {0, config.FieldSideMax},
 		"fieldTop":      {0, config.FieldTopMax},
 		"paddingSide":   {0, config.PaddingSideMax},
 		"paddingTop":    {0, config.PaddingTopMax},
+		"volume":        {0, 100},
+		"port":          {overlay.PortMin, overlay.PortMax},
 	} {
 		want := fmt.Sprintf("%s: [%g, %g],", name, lim[0], lim[1])
 		if !strings.Contains(string(src), want) {
-			t.Errorf("settings.ts lacks %q", want)
+			t.Errorf("form.ts lacks %q", want)
+		}
+	}
+	for _, want := range []string{
+		fmt.Sprintf("CELL_WIDTH_FLOOR = %d", config.CellWidthFloor),
+		fmt.Sprintf("CELL_HEIGHT_FLOOR = %d", config.CellHeightFloor),
+	} {
+		if !strings.Contains(string(src), want) {
+			t.Errorf("form.ts lacks %q", want)
+		}
+	}
+	ov, err := os.ReadFile(filepath.Join("frontend", "src", "lib", "overlay.ts"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		fmt.Sprintf("WORK_WIDTH = %d", roulette.WorkWidth),
+		fmt.Sprintf("WORK_HEIGHT = %d", roulette.WorkHeight),
+	} {
+		if !strings.Contains(string(ov), want) {
+			t.Errorf("overlay.ts lacks %q", want)
 		}
 	}
 }
@@ -363,5 +382,46 @@ func TestFrontendOverlayLimits(t *testing.T) {
 		if !strings.Contains(string(src), want) {
 			t.Errorf("obs.ts lacks %q", want)
 		}
+	}
+}
+
+// Files written before P6.5 still load into the form, and one Save
+// writes all three back with the same values.
+func TestAppSettingsOldFiles(t *testing.T) {
+	p := tempPaths(t)
+	rulka, err := os.ReadFile(filepath.Join("internal", "config", "testdata", "rulka-module-default.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, data := range map[string][]byte{
+		p.Config:  rulka,
+		p.Global:  []byte(`{"currentLanguage": 0}`),
+		p.Overlay: []byte(`{"enabled": false, "port": 5000, "host": "127.0.0.1"}`),
+	} {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a := newApp(p, &appRuntime{}, nil)
+	defer a.shutdown(context.Background())
+	f := a.Settings.Get()
+	want, err := config.Load(p.Config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.Language != "en" || f.Overlay != (bindings.OverlayForm{Port: 5000}) || f.Config.MoveSpeed != want.MoveSpeed {
+		t.Errorf("form %q %+v speed %v", f.Language, f.Overlay, f.Config.MoveSpeed)
+	}
+	got, err := a.Settings.Save(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := newApp(p, &appRuntime{}, nil)
+	defer b.shutdown(context.Background())
+	if again := b.Settings.Get(); fmt.Sprint(again) != fmt.Sprint(got) {
+		t.Errorf("reload %+v\nsaved %+v", again, got)
 	}
 }

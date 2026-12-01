@@ -19,6 +19,6 @@ These pages do not replace the ADRs in `docs/architecture/`.
 * [Roulette strip](Roulette-Strip) — cells, images, covers and arrows (`RouletteStrip.svelte`).
 * [Spin animation](Spin-Animation) — frame loop, arrow swing, cover slide and sounds (`animator.ts`, `sound.ts`).
 * [Content panel](Content-Panel) — the Images page: load buttons, the image list (`ImagesPage.svelte`).
-* [Settings panel](Settings-Panel) — tab 0 settings, tab 5 customization, Save button (`MainSettings.svelte`, `CustomizationWindow.svelte`).
+* [Settings panel](Settings-Panel) — the Settings page, the draft and one Save (`SettingsPage.svelte`, `lib/form.ts`, `bindings/settings.go`).
 * [Localization](Localization) — `lib/i18n.ts`, the language buttons, `global.json`, ALT tooltips (`Tooltip.svelte`).
 * [Overlay](Overlay) — OBS page HTTP server, routes, `overlay.json` (`internal/overlay`), settings window in tab 2.

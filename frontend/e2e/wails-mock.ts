@@ -3,23 +3,25 @@
 // Runs in the page before any app script.
 // `state` is what State() returns; `folder` is what a folder pick loads,
 // from '/home/streamer/Pictures/roulette' (`lastFolder`).
-// The content and settings bindings change the state and push it as a
+// The content bindings change the state and push it as a
 // `roulette:state` event, like the Go service. `window.__wailsCalls` lists
-// every binding call. SaveConfig stores the config in localStorage; the next
-// page load (reload) starts from it, like the app reading its config file.
+// every binding call. bindings.Settings (ADR 017 §7): Get gives the form;
+// Save rejects an unknown language or a bad port, else applies the config
+// (recounting the cells on a rotation or field change, as Go does), the
+// language and the overlay, and stores all three in localStorage; the next
+// page load (reload) starts from them, like the app reading its files.
 // DeleteWinner and ToggleCover follow roulette.Service. A spin plan in the
 // state ends on a timer at its duration, like Go's finish: offset =
 // plan.final, `winner` set, the winner uncovered in Closed mode.
 // A delete during a spin uses the rest offset: the mock does not evaluate plans.
-// bindings.Global keeps the UI language in localStorage, like global.json.
 // The auto-roll timer follows internal/autoroll as the service ticks it:
 // a tick each second after a start; a period hit is Go's Spin, recorded in
 // `__wailsCalls` as ['Spin', 'timer']; a count-down ends at zero.
-// bindings.Overlay follows overlay.Server without a real listener: the
-// settings live in localStorage like overlay.json; a port in
-// `overlayBusy` fails like a busy one; status changes go out as
-// `overlay:status`. CopyURL puts the URL in `window.__wailsClipboard`.
+// The overlay follows overlay.Server without a real listener: a port in
+// `overlayBusy` fails like a busy one (not a Save error); status changes
+// go out as `overlay:status`. CopyURL puts the URL in `window.__wailsClipboard`.
 // `window.__wailsPickerCancel = true` makes the next picks cancelled.
+// `window.__wailsSaveError = 'text'` makes Settings.Save fail with it.
 export interface MockOptions {
   state: unknown
   folder?: unknown[]
@@ -52,13 +54,6 @@ export function installWailsMock({state, folder = [], overlayBusy = []}: MockOpt
     if (!st) return
     st.version = (st.version ?? 0) + 1
     for (const cb of listeners.get('roulette:state') ?? []) cb(structuredClone(st))
-  }
-  // Config change: unsaved until SaveConfig, as in internal/roulette.
-  const configure = (fn: (c: any) => void) => {
-    const before = JSON.stringify(st.config)
-    fn(st.config)
-    if (JSON.stringify(st.config) !== before) st.unsaved = true
-    emit()
   }
   const loaded = {cancelled: false, busy: false, skipped: []}
   // A closed picker: bindings call Clear() and report it.
@@ -214,31 +209,9 @@ export function installWailsMock({state, folder = [], overlayBusy = []}: MockOpt
     Stop: () => true,
     DeleteWinner: deleteWinner,
     ToggleCover: toggleCover,
-    UpdateConfig: (c: unknown) => (configure((cur) => Object.assign(cur, structuredClone(c))), null),
-    Rotate: () => (configure((c) => (c.startRotation = (c.startRotation + 90) % 360)), null),
-    SetCellCount: (n: number) => {
-      const l = st.layout
-      const h = Math.round((l.field - (n - 1) * st.config.cellGap) / n)
-      Object.assign(l, {count: n, cellHeight: h, rawCellHeight: h})
-      configure((c) => (c.cellHeight = h))
-      return null
-    },
-    SaveConfig: () => {
-      localStorage.setItem(SAVED, JSON.stringify(st.config))
-      st.unsaved = false
-      emit()
-      return null
-    },
   }
 
-  // bindings.Global: the UI language, saved at once.
-  const LANGUAGE = 'wails-mock:language'
-  const globalCalls: Record<string, (...a: any[]) => unknown> = {
-    Language: () => localStorage.getItem(LANGUAGE) ?? 'ru',
-    SetLanguage: (l: string) => (localStorage.setItem(LANGUAGE, l), null),
-  }
-
-  // bindings.Overlay: overlay.json and the server status.
+  // The overlay server: overlay.json and its status.
   const OVERLAY = 'wails-mock:overlay'
   const ov = {enabled: false, port: 4747, host: '127.0.0.1', ...JSON.parse(localStorage.getItem(OVERLAY) ?? '{}')}
   const pageUrl = (port: number) => `http://127.0.0.1:${port}/`
@@ -250,33 +223,67 @@ export function installWailsMock({state, folder = [], overlayBusy = []}: MockOpt
   }
   const start = () => (overlayBusy.includes(ov.port) ? setStatus('error', ov.port, busyError(ov.port)) : setStatus('running', ov.port))
   if (ov.enabled) start()
-  const saveOverlay = () => localStorage.setItem(OVERLAY, JSON.stringify(ov))
   w.__wailsClipboard = ''
+  // overlay.Server.SetPort, then Start or Stop; a busy port only shows in the status.
+  const applyOverlay = (o: {enabled: boolean; port: number}) => {
+    if (ostatus.state === 'running' && o.port !== ov.port) {
+      if (overlayBusy.includes(o.port)) setStatus('running', ov.port, busyError(o.port))
+      else {
+        ov.port = o.port
+        setStatus('running', o.port)
+      }
+    } else if (ostatus.state !== 'running') {
+      ov.port = o.port
+      if (ostatus.state === 'error') start()
+      else setStatus('stopped', o.port)
+    }
+    if (o.enabled && ostatus.state === 'stopped') start()
+    if (!o.enabled && ostatus.state !== 'stopped') setStatus('stopped', ov.port)
+    ov.enabled = o.enabled
+    localStorage.setItem(OVERLAY, JSON.stringify(ov))
+  }
   const overlayCalls: Record<string, (...a: any[]) => unknown> = {
-    Settings: () => ({...ov}),
     Status: () => ({...ostatus}),
     URL: () => ostatus.url,
-    SetEnabled: (on: boolean) => {
-      ov.enabled = on
-      saveOverlay()
-      if (on && ostatus.state !== 'running') start()
-      if (!on) setStatus('stopped', ov.port)
-      if (ostatus.state === 'error') throw new Error(ostatus.error)
-      return null
-    },
-    SetPort: (p: number) => {
-      if (!Number.isInteger(p) || p < 1024 || p > 65535) throw new Error(`port ${p} outside 1024-65535`)
-      if (ostatus.state === 'running' && overlayBusy.includes(p)) {
-        setStatus('running', ov.port, busyError(p))
-        throw new Error(busyError(p))
-      }
-      ov.port = p
-      saveOverlay()
-      if (ostatus.state === 'stopped') setStatus('stopped', p)
-      else start()
-      return null
-    },
     CopyURL: () => (w.__wailsClipboard = ostatus.url),
+  }
+
+  // bindings.Settings: the form of config, language and overlay.
+  const LANGUAGE = 'wails-mock:language'
+  const form = () => ({
+    config: structuredClone(st.config),
+    language: localStorage.getItem(LANGUAGE) ?? 'ru',
+    overlay: {enabled: ov.enabled, port: ov.port},
+  })
+  // roulette.FieldSize and recount, as Go applies a rotation or field change.
+  const applyConfig = (c: any) => {
+    const old = st.config
+    const side = Math.round(c.startRotation / 90) % 2 !== 0
+    const f = c.fieldSize
+    const field = {w: (side ? 1040 : 1386) - f.left - f.right, h: (side ? 1386 : 1040) - f.top - f.bottom}
+    if (c.startRotation !== old.startRotation || JSON.stringify(f) !== JSON.stringify(old.fieldSize)) {
+      const n = Math.round(field.h / (Math.max(c.cellHeight, 30) + c.cellGap))
+      c.cellHeight = Math.round((field.h - (n - 1) * c.cellGap) / n)
+    }
+    const count = Math.round(field.h / (Math.max(c.cellHeight, 30) + c.cellGap))
+    st.config = c
+    st.field = field
+    Object.assign(st.layout, {cellHeight: c.cellHeight, rawCellHeight: c.cellHeight, gap: c.cellGap, field: field.h, count})
+    localStorage.setItem(SAVED, JSON.stringify(c))
+    emit()
+  }
+  const settingsCalls: Record<string, (...a: any[]) => unknown> = {
+    Get: form,
+    Save: (f: any) => {
+      if (!['ru', 'en'].includes(f.language)) throw new Error(`unknown language "${f.language}"`)
+      const p = f.overlay.port
+      if (!Number.isInteger(p) || p < 1024 || p > 65535) throw new Error(`port ${p} outside 1024-65535`)
+      if (w.__wailsSaveError) throw new Error(w.__wailsSaveError)
+      applyConfig(structuredClone(f.config))
+      localStorage.setItem(LANGUAGE, f.language)
+      applyOverlay(f.overlay)
+      return form()
+    },
   }
 
   // bindings.Roulette: the methods above; every other one resolves to null.
@@ -292,10 +299,14 @@ export function installWailsMock({state, folder = [], overlayBusy = []}: MockOpt
           }
         },
       }),
-      Global: new Proxy({}, {
+      Settings: new Proxy({}, {
         get: (_t, name: string) => (...args: unknown[]) => {
-          calls.push([`Global.${name}`, ...args])
-          return Promise.resolve(globalCalls[name] ? globalCalls[name](...args) : null)
+          calls.push([`Settings.${name}`, ...args])
+          try {
+            return Promise.resolve(settingsCalls[name] ? settingsCalls[name](...args) : null)
+          } catch (e) {
+            return Promise.reject((e as Error).message)
+          }
         },
       }),
       Roulette: new Proxy({}, {

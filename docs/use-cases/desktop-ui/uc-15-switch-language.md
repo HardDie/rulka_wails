@@ -1,6 +1,6 @@
 # UC-15: Switch the UI language
 
-**Module:** `frontend/src/components/CustomizationWindow.svelte`
+**Module:** `frontend/src/components/SettingsPage.svelte`, `bindings/settings.go`
 **Status:** Implemented
 **Actors:** Streamer
 **Goal:** The UI text is in English or Russian
@@ -8,20 +8,21 @@
 
 ## Main scenario (happy path)
 
-1. The user clicks the English flag (`ENToggle`).
-2. Every label and tooltip switches to English at once.
-3. Go saves the language to `global.json`.
-4. The user restarts the app.
-5. The app starts in English.
+1. In "Language", the user picks "English".
+   1. The names "Русский" and "English" are not translated.
+2. The text stays in the old language; "Unsaved changes" shows.
+3. The user clicks "Save changes" (UC-11).
+4. Go saves the language to `global.json`.
+5. Every label and tooltip switches to English.
+6. The next start is in English.
 
 ## Alternative scenarios and errors
 
-* **1a. Russian flag (`RUToggle`):** The text switches to Russian.
-* **1b. Flag of the current language:** Nothing changes.
-* **3a. Save fails:** The text stays switched; the next start uses the old language.
-* **5a. No or broken `global.json`:** The app starts in Russian, Rulka's default.
+* **1a. "Русский":** The text switches to Russian after Save.
+* **3a. The user leaves for Home and picks Discard:** The language stays.
+* **4a. The write fails:** The error shows in the Save bar; the draft stays.
+* **6a. No or broken `global.json`:** The app starts in Russian, Rulka's default.
 
 ## Postconditions
 
 * `global.json` holds the language as Rulka's `currentLanguage` (0 EN, 1 RU).
-* "Unsaved changes" does not show; module settings are unchanged.

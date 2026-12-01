@@ -1,7 +1,8 @@
 <!--
   Tab 2 (port only, ADR 016): the OBS overlay server.
   Toggle and copy buttons on the 68 px grid, status dot, port field, the page URL.
-  Rulka sprites and text styles only. Rules: lib/obs.ts; Go saves overlay.json.
+  Rulka sprites and text styles only. Rules: lib/obs.ts.
+  P6.5: toggle and port edit the settings draft; the Save bar applies them.
   Below 272 px: the in-app preview of the page (P4.6), only while tab 2 is open.
 -->
 <script lang="ts">
@@ -12,7 +13,9 @@
   import {t} from '../lib/i18n'
 
   interface Props {
+    // Draft values (ADR 017 §7): Save applies them.
     enabled?: boolean
+    port?: number
     status?: ObsStatus
     onToggle?: () => void
     onPort?: (p: number) => void
@@ -22,7 +25,7 @@
     open?: boolean
   }
 
-  let {enabled = false, status = OBS_DEFAULT, onToggle, onPort, onCopy, open = true}: Props = $props()
+  let {enabled = false, port, status = OBS_DEFAULT, onToggle, onPort, onCopy, open = true}: Props = $props()
 
   // "Copied" for a moment after a successful copy.
   let copied = $state(false)
@@ -55,7 +58,7 @@
     <span class="label" data-i18n={statusKey(status)}>{$t(statusKey(status))}</span>
   </div>
 
-  <PortField value={status.port} top={80} onport={onPort} />
+  <PortField value={port ?? status.port} top={80} onport={onPort} />
   <div class="field-name" data-el="ObsPort/FieldName" data-i18n="PORT_OBS_PORT">{$t('PORT_OBS_PORT')}</div>
 
   <div class="url" data-el="ObsUrl">{status.url}</div>

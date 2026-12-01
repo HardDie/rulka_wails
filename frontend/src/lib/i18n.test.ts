@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, it} from 'vitest'
 import {get} from 'svelte/store'
 import {
-  DEFAULT_LANGUAGE, DEFAULT_SOUND, DEFAULT_SPRITE, LANGUAGES, TABLES, isLanguage, language, setLanguage, t, text, translate,
+  DEFAULT_LANGUAGE, LANGUAGES, TABLES, isLanguage, language, setLanguage, t, text, translate,
 } from './i18n'
 
 afterEach(() => language.set(DEFAULT_LANGUAGE))
@@ -49,9 +49,5 @@ describe('language', () => {
     expect(get(language)).toBe('ru')
     expect(isLanguage('en')).toBe(true)
     expect(isLanguage('EN')).toBe(false)
-  })
-
-  it('keeps Rulka placeholders in English in both languages', () => {
-    expect([DEFAULT_SPRITE, DEFAULT_SOUND]).toEqual(['Default Sprite', 'Default Sound'])
   })
 })
