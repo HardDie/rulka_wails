@@ -64,7 +64,8 @@ pid=$!
 stop() {
   kill "$pid" 2>/dev/null || true
   if $windows; then
-    taskkill //F //IM "$(basename "$bin")" >/dev/null 2>&1 || true
+    # /T: also the WebView2 children, which hold their profile files.
+    taskkill //F //T //IM "$(basename "$bin")" >/dev/null 2>&1 || true
   fi
   wait "$pid" 2>/dev/null || true
 }
@@ -98,4 +99,10 @@ sleep 3
 kill -0 "$pid" 2>/dev/null || fail "app exited after start"
 echo "alive ok"
 stop
-rm -rf "$tmp"
+# Best effort: on Windows, WebView2 helpers may hold their files for a
+# moment after the kill. The runner's temp dir is discarded anyway.
+for _ in 1 2 3 4 5; do
+  rm -rf "$tmp" 2>/dev/null && break
+  sleep 1
+done
+echo "smoke ok"
