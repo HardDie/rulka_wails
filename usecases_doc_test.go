@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -15,7 +16,7 @@ import (
 //   - the row's ID, name and status match the file's header.
 func TestUseCaseIndex(t *testing.T) {
 	root := filepath.Join("docs", "use-cases")
-	index, err := os.ReadFile(filepath.Join(root, "INDEX.md"))
+	index, err := readText(filepath.Join(root, "INDEX.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +40,7 @@ func TestUseCaseIndex(t *testing.T) {
 			t.Errorf("%s: %s is linked by two rows", id, link)
 		}
 		linked[file] = true
-		text, err := os.ReadFile(file)
+		text, err := readText(file)
 		if err != nil {
 			t.Errorf("%s: link %s does not resolve: %v", id, link, err)
 			continue
@@ -64,4 +65,11 @@ func TestUseCaseIndex(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+}
+
+// readText reads a doc file with LF line ends: a Windows checkout
+// (core.autocrlf) has CRLF, which the line patterns above do not expect.
+func readText(path string) ([]byte, error) {
+	b, err := os.ReadFile(path)
+	return bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n")), err
 }
