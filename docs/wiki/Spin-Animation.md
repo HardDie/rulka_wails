@@ -39,6 +39,7 @@ watchState((st) => { sound.setConfig(st.config); anim.update(st) })
 | (Stop button) | Click | `stopClick()`: `SOUND_BUTTON_STOP_CLICK_IMG` | `wrongGuess` |
 
 * Volume per ID from `config.customSounds[].volume`; Rulka's global music and sound volumes do not exist in the port (1).
+* A new config also changes the clips already playing (P7.1): `Sound` keeps each live voice with its ID, and `setConfig` calls `Voice.setVolume` (the `bufferAudio` gain node, or the `<audio>` volume). Saving music volume 0 silences the running loop; raising it later makes the same loop audible. The OBS page gets the config through the stream and does the same.
 * `arrowsPresence` decides how many tick clips play (each active arrow plays its own, like `RouletteArrow.Trigger`).
 * At most one tick per frame. At 30 fps and above Rulka never has more than one crossing per frame at default speeds; it avoids a burst after a hidden window.
 * Ticks start from `strip.touched`; a new plan keeps the view's mark if it is ahead, so no cell ticks twice.

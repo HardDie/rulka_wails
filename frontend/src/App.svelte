@@ -138,11 +138,17 @@
           onRemove={content.remove}
         />
       {:else if p === 'settings'}
-        <SettingsPage {draft} {errors} onchange={(d) => (draft = d)} />
-        {@render saveBar()}
+        <div class="form">
+          <div class="scroll" data-el="FormScroll">
+            <SettingsPage {draft} {errors} onchange={(d) => (draft = d)} />
+          </div>
+          {@render saveBar()}
+        </div>
       {:else if p === 'obs'}
-        <div class="fill">
-          <ObsPage {draft} {errors} onchange={(d) => (draft = d)} status={obsStatus} onCopy={obs.copyUrl} />
+        <div class="form">
+          <div class="scroll" data-el="FormScroll">
+            <ObsPage {draft} {errors} onchange={(d) => (draft = d)} status={obsStatus} onCopy={obs.copyUrl} />
+          </div>
           {@render saveBar()}
         </div>
       {/if}
@@ -161,10 +167,17 @@
 {/snippet}
 
 <style>
-  /* A short page keeps the Save bar at the bottom of the panel. */
-  .fill {
-    min-height: 100%;
+  /* Settings and OBS: the form scrolls above a fixed Save bar (ADR 017 §7.5).
+     No position: sticky: WebKit misplaces it under the canvas scale (ADR 008). */
+  .form {
+    height: 100%;
     display: flex;
     flex-direction: column;
+  }
+
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
   }
 </style>

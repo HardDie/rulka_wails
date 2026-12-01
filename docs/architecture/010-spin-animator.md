@@ -57,6 +57,13 @@ Use option 1.
    3. `spinSounds(sound, frame)` maps animator events to sounds.
    4. `webAudio` (one `<audio>` per play) only without Web Audio.
       1. One element per arrow tick stalled frames in WebKit.
+   5. A new config changes the volume of clips already playing (P7.1).
+      1. `Voice.setVolume`: the `bufferAudio` gain or the element volume.
+      2. `Sound` keeps each live voice with its ID until it ends.
+      3. `setConfig` sets every live voice to its ID's volume.
+      4. So a Save, or the OBS stream, changes the playing music at once.
+      5. Volume 0 is silent; volumes are clamped to 0–1.
+      6. Common clips (timer) stay at 1 and are not tracked.
 6. Clock: `now()` in ms on the `startedAt` scale.
    1. App: `Date.now()`, the same machine clock as Go.
    2. OBS (P4): pass a clock corrected by the skew, e.g. from `state.at`.

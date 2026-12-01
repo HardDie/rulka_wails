@@ -47,6 +47,8 @@ export interface Voice {
   stop(): void
   pause(): void
   resume(): void
+  // Changes the volume of the playing clip at once; 0 is silent.
+  setVolume(volume: number): void
   // Called once when the clip ends, is stopped or could not start.
   onEnd(cb: () => void): void
 }
@@ -55,11 +57,16 @@ export interface AudioBackend {
   play(src: string, volume: number, loop: boolean): Voice
 }
 
+// A volume in 0..1; anything else (NaN, out of range) is clamped.
+export function unitVolume(v: number): number {
+  return v > 0 ? Math.min(v, 1) : 0
+}
+
 // HTMLAudioElement backend: one element per play.
 export const webAudio: AudioBackend = {
   play(src, volume, loop) {
     const a = new Audio(src)
-    a.volume = volume
+    a.volume = unitVolume(volume)
     a.loop = loop
     const ends: (() => void)[] = []
     let done = false
@@ -80,6 +87,7 @@ export const webAudio: AudioBackend = {
       stop: () => (a.pause(), end()),
       pause: () => a.pause(),
       resume: () => void Promise.resolve().then(() => a.play()).catch(() => {}),
+      setVolume: (v) => void (a.volume = unitVolume(v)),
       onEnd: (cb) => (done ? cb() : ends.push(cb)),
     }
   },
@@ -120,7 +128,7 @@ export function bufferAudio(
   return {
     play(src, volume, loop) {
       const gain = ctx.createGain()
-      gain.gain.value = volume
+      gain.gain.value = unitVolume(volume)
       gain.connect(ctx.destination)
       const ends: (() => void)[] = []
       let done = false
@@ -181,6 +189,8 @@ export function bufferAudio(
           paused = false
           if (buf) start(pos)
         },
+        // The gain outlives pause and resume, so a paused clip keeps it too.
+        setVolume: (v) => void (gain.gain.value = unitVolume(v)),
         onEnd: (cb) => (done ? cb() : ends.push(cb)),
       }
     },
@@ -199,6 +209,9 @@ export function defaultAudio(): AudioBackend {
  */
 export class Sound {
   private volumes = new Map<string, number>()
+  // Clips of the module that have not ended, with their ID: setConfig
+  // changes their volume (a Save while the music plays, P7.1).
+  private live = new Map<Voice, SoundId>()
   private arrows = [false, true]
   private music: Voice | null = null
   private musicBlocked = false
@@ -212,16 +225,25 @@ export class Sound {
 
   // Volumes (customSounds) and active arrows (arrowsPresence).
   // Own clip files are removed (ADR 017): the default clips play.
+  // New volumes apply to the clips already playing, as well as to later ones.
   setConfig(c: Config): void {
     this.volumes = new Map((c.customSounds ?? []).map((s) => [s.elementID, s.volume]))
     this.arrows = [!!c.arrowsPresence?.[0], !!c.arrowsPresence?.[1]]
+    for (const [v, id] of this.live) v.setVolume(this.volume(id))
+  }
+
+  private volume(id: SoundId): number {
+    return this.volumes.get(id) ?? 1
   }
 
   // CustomAudio.PlayClipAt: null when the ID has no clip.
   play(id: SoundId, loop = false): Voice | null {
     const src = this.clips[id]
     if (this.disposed || !src) return null
-    return this.backend.play(src, this.volumes.get(id) ?? 1, loop)
+    const v = this.backend.play(src, this.volume(id), loop)
+    this.live.set(v, id)
+    v.onEnd(() => this.live.delete(v))
+    return v
   }
 
   // GameModule.PlayMusic: module shown.
@@ -285,6 +307,7 @@ export class Sound {
     this.roll?.stop()
     this.music?.stop()
     this.roll = this.music = null
+    this.live.clear()
     this.disposed = true
   }
 }

@@ -218,6 +218,13 @@ Use options 1, 4, 6, 10 and 12.
       3. "Save changes" enabled when dirty, valid and not saving.
       4. Success: base and draft become the returned form.
       5. Error: the text shows in the bar; draft stays; Save retries.
+      6. Not sticky since P7.1; the bar does not scroll.
+         1. `App.svelte`: a `.form` column, `height: 100%` of the page.
+         2. `data-el="FormScroll"` scrolls the form; the bar is below it.
+         3. So the bar ends at the panel bottom at any aspect.
+         4. Bug: `position: sticky` under the canvas `scale()` (ADR 008).
+         5. WebKit placed it mid-form at scale < 1, below the panel at > 1.
+         6. Test: `savebar.spec.ts`, Chromium and WebKit, five viewports.
    6. Leaving with a dirty draft.
       1. Settings and OBS share one draft; moving between them asks nothing.
       2. To Home or Images: a dialog "Save", "Discard", "Stay".

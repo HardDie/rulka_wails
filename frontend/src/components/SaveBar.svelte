@@ -1,4 +1,5 @@
-<!-- The sticky save bar of the Settings and OBS pages (ADR 017 §7.5).
+<!-- The save bar of the Settings and OBS pages (ADR 017 §7.5).
+     It sits below the scrolling form, at the panel bottom; it does not scroll.
      "Save changes" is enabled when the draft is dirty, valid and not saving.
      A failed save shows its text here; the draft stays for a retry. -->
 <script lang="ts">
@@ -35,14 +36,11 @@
 
 <style>
   .save-bar {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
+    flex: none;
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: var(--ui-gap);
-    margin-top: auto;
     padding: 12px var(--ui-gap);
     border-top: 1px solid var(--ui-line);
     background: var(--ui-bg);

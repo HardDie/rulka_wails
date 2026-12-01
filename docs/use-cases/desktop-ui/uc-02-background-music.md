@@ -21,6 +21,9 @@
 * **3a. A spin has a roll sound:** The music pauses.
   * It resumes when the winner sound ends.
   * The default roll sound is silent, so this needs a custom clip.
+* **3b. The user saves a new music volume:** The playing loop takes it at once.
+  * Volume 0 silences it; a higher volume later makes it audible.
+  * The OBS page follows the same config.
 
 ## Postconditions
 

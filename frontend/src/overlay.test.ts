@@ -25,9 +25,18 @@ class Source implements EventSourceLike {
 
 function audio() {
   const played: string[] = []
-  const voice = (): Voice => ({started: Promise.resolve(true), stop() {}, pause() {}, resume() {}, onEnd() {}})
-  const backend: AudioBackend = {play: (src) => (played.push(src), voice())}
-  return {played, make: vi.fn(() => backend)}
+  // Each voice's current volume, in play order.
+  const volumes: number[] = []
+  const voice = (i: number): Voice => ({
+    started: Promise.resolve(true),
+    stop() {},
+    pause() {},
+    resume() {},
+    setVolume: (v) => void (volumes[i] = v),
+    onEnd() {},
+  })
+  const backend: AudioBackend = {play: (src, v) => (played.push(src), volumes.push(v), voice(volumes.length - 1))}
+  return {played, volumes, make: vi.fn(() => backend)}
 }
 
 function mountOverlay(search = '') {
@@ -98,6 +107,22 @@ describe('Overlay', () => {
     sources[0].emit('state', {...spinState({startedAt: server - 3000}), at: Date.now()})
     await tick()
     expect(Number(one(container, 'ImageCell').dataset.cell)).toBe(0)
+  })
+
+  it('a volume from the stream applies to the playing music (P7.1)', () => {
+    const {sources, audio: a} = mountOverlay()
+    const music = a.played.findIndex((s) => /rollMusic/.test(s))
+    expect(music).toBe(0)
+    const withMusic = (v: number) => {
+      const st = refState()
+      st.config.customSounds = st.config.customSounds.map((x) => (x.elementID === 'BACKGROUND_MUSIC_IMG' ? {...x, volume: v} : x))
+      return st
+    }
+    sources[0].emit('state', withMusic(0))
+    expect(a.volumes[music]).toBe(0)
+    sources[0].emit('state', withMusic(0.4))
+    expect(a.volumes[music]).toBe(0.4)
+    expect(a.played.filter((s) => /rollMusic/.test(s))).toHaveLength(1)
   })
 
   it('?sound=0 makes no audio', () => {

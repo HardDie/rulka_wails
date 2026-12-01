@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {bufferAudio, defaultAudio, type AudioCtx, COMMON_CLIPS, DEFAULT_CLIPS, Sound, SoundId, spinSounds, webAudio, type AudioBackend, type Voice} from './sound'
+import {bufferAudio, defaultAudio, unitVolume, type AudioCtx, COMMON_CLIPS, DEFAULT_CLIPS, Sound, SoundId, spinSounds, webAudio, type AudioBackend, type Voice} from './sound'
 import {Animator} from './animator'
 import {initialTouched, touched, type Plan} from './spin'
 import {planMax, refState, spinState} from '../../test/states'
@@ -17,8 +17,14 @@ class FakeVoice implements Voice {
   state: 'playing' | 'paused' | 'stopped' = 'playing'
   started: Promise<boolean>
   private ends: (() => void)[] = []
-  constructor(ok = true) {
+  constructor(
+    ok = true,
+    public volume = 1,
+  ) {
     this.started = Promise.resolve(ok)
+  }
+  setVolume = (v: number) => {
+    this.volume = v
   }
   stop = () => {
     this.state = 'stopped'
@@ -44,7 +50,7 @@ function recorder(time?: FakeTime) {
     blocked: false,
     backend: {
       play(src, volume, loop) {
-        const voice = new FakeVoice(!r.blocked)
+        const voice = new FakeVoice(!r.blocked, volume)
         calls.push({src, volume, loop, at: time?.t ?? 0, voice})
         return voice
       },
@@ -146,6 +152,81 @@ describe('Sound', () => {
   })
 })
 
+// A config whose module sounds all have `v`, except `over` per ID.
+function volumes(v: number, over: Partial<Record<SoundId, number>> = {}) {
+  const c = refState().config
+  c.arrowsPresence = [true, true]
+  c.customSounds = Object.values(SoundId).map((id) => ({elementID: id, filePath: '', showElement: false, volume: over[id] ?? v}))
+  return c
+}
+
+describe('Sound volumes (P7.1)', () => {
+  it('a running voice follows a new volume; an ended one is left alone', () => {
+    const r = recorder()
+    const s = new Sound(r.backend, CLIPS)
+    s.setConfig(volumes(1))
+    s.startMusic()
+    s.tick()
+    const music = r.of(SoundId.Music)[0].voice
+    const [tick, done] = r.of(SoundId.Arrow).map((c) => c.voice)
+    done.end()
+    s.setConfig(volumes(0.5, {[SoundId.Music]: 0.2}))
+    expect(music.volume).toBe(0.2)
+    expect(tick.volume).toBe(0.5)
+    expect(done.volume).toBe(1)
+  })
+
+  it('volume 0 silences new and running clips, also paused music', () => {
+    const r = recorder()
+    const s = new Sound(r.backend, CLIPS)
+    s.setConfig(volumes(1))
+    s.startMusic()
+    s.rollStart() // pauses the music
+    const [music, roll] = r.calls.map((c) => c.voice)
+    s.setConfig(volumes(0))
+    expect([music.volume, roll.volume]).toEqual([0, 0])
+    s.tick()
+    s.winner()
+    s.stopClick()
+    expect(r.calls.slice(2).map((c) => c.volume)).toEqual([0, 0, 0, 0])
+    // The music resumes silent after the winner sound.
+    r.of(SoundId.Winner)[0].voice.end()
+    expect(music.state).toBe('playing')
+    expect(music.volume).toBe(0)
+  })
+
+  it('music started at volume 0 stays silent and becomes audible when raised', () => {
+    const r = recorder()
+    const s = new Sound(r.backend)
+    s.setConfig(volumes(1, {[SoundId.Music]: 0}))
+    s.startMusic()
+    const music = r.of(SoundId.Music)[0]
+    expect(music.volume).toBe(0)
+    s.setConfig(volumes(1, {[SoundId.Music]: 0}))
+    expect(music.voice.volume).toBe(0)
+    s.setConfig(volumes(1, {[SoundId.Music]: 0.6}))
+    expect(music.voice.volume).toBe(0.6)
+    expect(r.of(SoundId.Music)).toHaveLength(1) // the same loop, not a new one
+  })
+
+  it('common clips keep volume 1; nothing changes after dispose', () => {
+    const r = recorder()
+    const s = new Sound(r.backend)
+    const timer = s.common('TimerStart') as FakeVoice
+    s.startMusic()
+    const music = r.of(SoundId.Music)[0].voice
+    s.setConfig(volumes(0))
+    expect(timer.volume).toBe(1)
+    s.dispose()
+    s.setConfig(volumes(0.5))
+    expect(music.volume).toBe(0)
+  })
+
+  it('clamps volumes to 0..1', () => {
+    expect([unitVolume(-1), unitVolume(0), unitVolume(0.3), unitVolume(1), unitVolume(2), unitVolume(NaN)]).toEqual([0, 0, 0.3, 1, 1, 0])
+  })
+})
+
 describe('spin sounds', () => {
   it('plays a tick per crossed cell and the winner sound at the end', () => {
     const time = new FakeTime()
@@ -201,6 +282,23 @@ describe('webAudio', () => {
     expect(late).toHaveBeenCalledTimes(1)
   })
 
+  it('sets the volume of a playing element; 0 is silent', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    const v = webAudio.play('/music.mp3', 0, true)
+    await v.started
+    const el = play.mock.contexts[0] as HTMLAudioElement
+    expect(el.volume).toBe(0)
+    v.setVolume(0.6)
+    expect(el.volume).toBe(0.6)
+    v.pause()
+    v.setVolume(0)
+    v.resume()
+    expect(el.volume).toBe(0)
+    v.setVolume(2)
+    expect(el.volume).toBe(1)
+  })
+
   it('ends a clip the browser refuses to play', async () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('NotAllowedError'))
     const v = webAudio.play('/a.mp3', 1, false)
@@ -215,21 +313,26 @@ describe('webAudio', () => {
 
 // A fake AudioContext: sources record start/stop; time is set by the test.
 function fakeCtx(state = 'running') {
-  const sources: {offset: number; loop: boolean; stopped: boolean; node: AudioBufferSourceNode}[] = []
+  const sources: {offset: number; loop: boolean; stopped: boolean; node: AudioBufferSourceNode; out: unknown}[] = []
+  const gains: {gain: {value: number}}[] = []
   const ctx = {
     currentTime: 0,
     state,
     destination: {} as AudioNode,
     resume: vi.fn(async () => {}),
     decodeAudioData: vi.fn(async () => ({duration: 2}) as AudioBuffer),
-    createGain: () => ({gain: {value: 1}, connect() {}, disconnect: vi.fn()}) as unknown as GainNode,
+    createGain: () => {
+      const g = {gain: {value: 1}, connect() {}, disconnect: vi.fn()}
+      gains.push(g)
+      return g as unknown as GainNode
+    },
     createBufferSource: () => {
-      const rec = {offset: -1, loop: false, stopped: false, node: null as unknown as AudioBufferSourceNode}
+      const rec = {offset: -1, loop: false, stopped: false, node: null as unknown as AudioBufferSourceNode, out: null as unknown}
       const node = {
         buffer: null,
         loop: false,
         onended: null as null | (() => void),
-        connect() {},
+        connect: (to: unknown) => void (rec.out = to),
         start: (_: number, off: number) => ((rec.offset = off), (rec.loop = node.loop)),
         stop: () => (rec.stopped = true),
       }
@@ -238,7 +341,7 @@ function fakeCtx(state = 'running') {
       return rec.node
     },
   }
-  return {ctx: ctx as AudioCtx & {currentTime: number; state: string}, sources}
+  return {ctx: ctx as AudioCtx & {currentTime: number; state: string}, sources, gains}
 }
 
 describe('bufferAudio', () => {
@@ -285,6 +388,26 @@ describe('bufferAudio', () => {
     v.onEnd(ended)
     sources[0].node.onended?.(new Event('ended'))
     expect(ended).not.toHaveBeenCalled()
+  })
+
+  it('a running voice follows a new volume through its gain; 0 is silent', async () => {
+    const {ctx, sources, gains} = fakeCtx()
+    const v = bufferAudio(ctx, async () => new ArrayBuffer(1)).play('/music.mp3', 0, true)
+    expect(gains[0].gain.value).toBe(0)
+    await v.started
+    expect(sources[0].out).toBe(gains[0])
+    v.setVolume(0.7)
+    expect(gains[0].gain.value).toBe(0.7)
+    // Pause and resume keep the gain: the new source plays through it.
+    ctx.currentTime = 1
+    v.pause()
+    v.setVolume(0)
+    v.resume()
+    expect(sources[1].out).toBe(gains[0])
+    expect(gains[0].gain.value).toBe(0)
+    v.setVolume(5)
+    expect(gains[0].gain.value).toBe(1)
+    expect(gains).toHaveLength(1)
   })
 
   it('does not start a clip paused before it was decoded', async () => {

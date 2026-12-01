@@ -120,7 +120,7 @@ The panel's OBS page (P6.6, ADR 017 §11). Plain style (`UiCard`, `UiCheck`, `Ui
 | `ObsStatusCard` | Row `ObsStatusRow`: `ObsStatus` (dot and state name, `data-state`) and `ObsUrl`; `ObsError`; `ObsCopy` button and `ObsCopied`; hints `ObsSizeHint`, `ObsSoundHint` |
 | `ObsPreviewCard` | `ObsPreview` ([Preview](#preview) below) |
 
-The Save bar follows the page (`App.svelte` wraps both in a `min-height: 100%` column). At 1920 × 1080 the three cards fit above it, in RU and EN (`obs.spec.ts`).
+The page scrolls above the Save bar, which stays at the panel bottom ([Screen frame](Screen-Frame#pages-and-the-save-bar)). At 1920 × 1080 the three cards fit above it, in RU and EN (`obs.spec.ts`).
 
 * **Enabled and Port.** Draft fields (`withOverlay`, `PORT` of `lib/form.ts`); the Save bar sends the form ([Settings panel](Settings-Panel#save-model)). `Settings.Save` sets the port, then starts or stops the server, then writes `overlay.json`. A start failure (busy port) is not a Save error: it shows as status `error`; the setting stays on, so the next app start tries again.
 * **Port field.** Digits only, never clamped. Empty or outside 1024–65535 (`LIMITS.port`): red border, the range text, Save disabled. Go saves the port the server has afterwards: a busy new port while running keeps the old one, and the field shows it after Save.

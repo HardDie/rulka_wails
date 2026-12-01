@@ -3,6 +3,8 @@ import {APP_PORT, CONTROL_PORT, OVERLAY_PORT} from './e2e/ports'
 
 const port = APP_PORT
 const OVERLAY_SPEC = /overlay-server\.spec\.ts/
+// Layout checks that also run in WebKit, the engine of the macOS and Linux webviews.
+const WEBKIT_SPEC = /savebar\.spec\.ts/
 
 export default defineConfig({
   testDir: 'e2e',
@@ -16,6 +18,7 @@ export default defineConfig({
   projects: [
     // The app window in Vite with the Wails mock.
     {name: 'chromium', testIgnore: OVERLAY_SPEC, use: {...devices['Desktop Chrome']}},
+    {name: 'webkit', testMatch: WEBKIT_SPEC, use: {...devices['Desktop Safari']}},
     // The OBS page served by the real Go server from a fresh build.
     {
       name: 'overlay',

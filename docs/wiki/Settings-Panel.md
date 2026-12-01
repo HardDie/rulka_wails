@@ -7,7 +7,7 @@ The Settings page of the plain panel (P6.5) and the save model shared with the O
 | File | What |
 |------|------|
 | `frontend/src/components/SettingsPage.svelte` | The eight cards of the form; it edits the draft only |
-| `frontend/src/components/SaveBar.svelte` | Sticky bar at the bottom of Settings and OBS: note, error, "Save changes" |
+| `frontend/src/components/SaveBar.svelte` | Bar at the bottom of Settings and OBS, below the scrolling form: note, error, "Save changes" |
 | `frontend/src/components/LeaveDialog.svelte` | Save / Discard / Stay when leaving with unsaved edits |
 | `frontend/src/components/UiNumber.svelte` | Number field: digits only, red when invalid, "Allowed: min–max" |
 | `frontend/src/components/UiRadio.svelte`, `UiCheck.svelte` | Text radios and checkboxes |
@@ -103,4 +103,4 @@ Since P6.3 the timer is the Home page's "Auto-roll timer" card: see [Screen fram
 
 * Go: `bindings/settings_test.go` (apply and write in one call, rejects, clamps, busy port, write errors, concurrent saves under `-race`); `app_test.go` `TestAppSettingsOldFiles`, `TestFrontendLimits`.
 * Vitest: `lib/form.test.ts`, `SettingsPage.test.ts`, `SaveBar.test.ts`, `LeaveDialog.test.ts`, `App.test.ts`.
-* Playwright: `e2e/settings.spec.ts` (edit, save, reload; invalid values; radios; language; Save / Discard / Stay). `SETTINGS_SHOTS=<folder>` also writes `settings-p65-top.png` and `settings-p65-bottom.png` at 1920×1080.
+* Playwright: `e2e/settings.spec.ts` (edit, save, reload; invalid values; radios; language; Save / Discard / Stay). `SETTINGS_SHOTS=<folder>` also writes `settings-p65-top.png` and `settings-p65-bottom.png` at 1920×1080. `e2e/savebar.spec.ts` (P7.1, also in WebKit): the Save bar box at the panel bottom and the last card reachable at 16:9, 16:10, 4:3 and 21:9, on Settings and OBS.

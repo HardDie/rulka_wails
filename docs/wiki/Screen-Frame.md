@@ -21,7 +21,7 @@ The module screen in Svelte: Rulka's work window and the port's plain panel with
 | `frontend/src/components/UiCard.svelte`, `UiButton.svelte`, `UiField.svelte` | Plain style parts: card with title, text button, field with label and hint; for every new page |
 | `frontend/src/components/TimerInput.svelte` | Four timer fields (d, h, m, s) in the plain style; logic in `lib/timer.ts` |
 | `frontend/src/components/SettingsPage.svelte` | Settings: the eight cards of the form (P6.5; [Settings panel](Settings-Panel)) |
-| `frontend/src/components/SaveBar.svelte`, `LeaveDialog.svelte` | The sticky Save bar of Settings and OBS; the Save / Discard / Stay dialog over the panel |
+| `frontend/src/components/SaveBar.svelte`, `LeaveDialog.svelte` | The Save bar of Settings and OBS, below the scrolling form; the Save / Discard / Stay dialog over the panel |
 | `frontend/src/components/UiNumber.svelte`, `UiRadio.svelte`, `UiCheck.svelte` | Plain style form controls (P6.5) |
 | `frontend/src/components/ObsPage.svelte` | OBS: settings, status and preview cards (P6.6; [Overlay](Overlay#obs-page-in-the-app)) |
 
@@ -66,7 +66,8 @@ Since P6.6 every page is a plain-style page; no old Rulka window is hosted (ADR 
 
 * Every page lives in the page's flow; nothing is placed against the panel, so nothing covers the work window.
 * `LegacyWindow` and the `--legacy-*` tokens (Rulka's `Windows` rect, x 1435, y 85, 404 × 960) went in P6.6; `lib/nav.ts` and `Screen` never used that rect.
-* On OBS, `App.svelte` wraps the page and the bar in a `min-height: 100%` column, so the bar sits at the bottom.
+* On Settings and OBS, `App.svelte` wraps the page and the bar in a `.form` column of the page's full height: the page scrolls in `FormScroll`, the bar sits below it at the panel bottom and never scrolls (P7.1).
+* No `position: sticky` there: under the canvas `transform: scale()` WebKit (the macOS and Linux webviews) placed a sticky bar mid-form at scale < 1 and below the panel at scale > 1. `e2e/savebar.spec.ts` checks the bar box at 16:9, 16:10, 4:3 and 21:9 in Chromium and WebKit (Playwright project `webkit`).
 * The panel has no ALT tooltips; only the work window's image cells keep theirs.
 
 ## Versus the reference

@@ -159,7 +159,7 @@
     outline-offset: -2px;
   }
 
-  /* The open page scrolls; the Save bar sticks to its bottom. */
+  /* The open page scrolls; Settings and OBS scroll their form above the Save bar. */
   .page {
     flex: 1;
     min-height: 0;
