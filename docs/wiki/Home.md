@@ -24,3 +24,4 @@ These pages do not replace the ADRs in `docs/architecture/`.
 * [Overlay](Overlay) — OBS page HTTP server, routes, `overlay.json` (`internal/overlay`), the OBS page of the panel.
 * [Visual regression](Visual-Regression) — the work window against the reference captures (P5.2): states, limits, results.
 * [Release](Release) — release workflow, packages, version stamp, smoke test, dry run (P5.4).
+* [Update](Update) — self-update from GitHub releases: check, download, verify, replace, restart (P8.4).

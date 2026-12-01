@@ -22,3 +22,4 @@
 | [018](018-short-home.md) | Short Home: no loading, no auto-roll timer | Accepted |
 | [019](019-release-builds.md) | Release builds: unsigned packages from a tag | Accepted |
 | [020](020-rulka-look.md) | Rulka look for the panel | Accepted |
+| [021](021-self-update.md) | Self-update from GitHub releases | Accepted |

@@ -23,6 +23,7 @@ func TestWailsRuntimeNotStarted(t *testing.T) {
 	if err := w.ClipboardSetText("x"); !errors.Is(err, ErrNotStarted) {
 		t.Errorf("ClipboardSetText err = %v", err)
 	}
+	w.Quit()
 	ctx := context.Background()
 	w.Start(ctx)
 	if w.context() != ctx {

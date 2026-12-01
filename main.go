@@ -58,6 +58,7 @@ func main() {
 			app.Roulette,
 			app.Settings,
 			app.OverlayUI,
+			app.Update,
 		},
 	})
 	if err != nil {

@@ -44,6 +44,8 @@ Tags must be `vX.Y.Z`. Anything else (`v0.1`, `v0.1.0-rc1`) fails in `build.sh`,
 
 Wails names the app `Rulka` (`wails.json`); `build.sh` adds `-o rulka` on Linux for a lower-case binary. v0.1.0 still used `rulka_wails` for the packages, the binary and the bundle; P8.2 renamed them.
 
+The in-app updater ([Update](Update), ADR 021) picks packages by exactly these names and checks them against `SHA256SUMS`, so renaming a package breaks updates from older versions.
+
 * Windows: a portable `.exe`, no installer. It needs the WebView2 runtime (part of Windows 10/11).
 * Linux: built on Ubuntu 24.04 with `-tags webkit2_41`; it needs glibc 2.34+, GTK 3, WebKitGTK 4.1 and libsoup 3 at run time (`libgtk-3-0 libwebkit2gtk-4.1-0` on Debian/Ubuntu, `webkit2gtk4.1` on Fedora). See "Linux minimum" below.
 * macOS: `wails build -platform darwin/universal` (amd64 + arm64), ad-hoc signed by `codesign --sign -`, zipped by `ditto` without extended attributes.

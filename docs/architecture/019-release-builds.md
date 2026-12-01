@@ -86,6 +86,9 @@ Use options 1 and 4.
    2. `build.sh` passes `-o rulka` on Linux: a lower-case binary.
    3. The macOS bundle id becomes `com.wails.rulka`.
    4. v0.1.0 used `rulka_wails` in the package, binary and bundle names.
+9. Self-update (P8.4, [ADR 021](021-self-update.md)).
+   1. The updater picks packages by the names of §3.
+   2. Renaming a package breaks updates from older versions.
 
 ## Consequences
 

@@ -76,3 +76,11 @@ func (w *WailsRuntime) ClipboardSetText(text string) error {
 	}
 	return runtime.ClipboardSetText(ctx, text)
 }
+
+// Quit is runtime.Quit: it closes the window and runs OnShutdown.
+// Before Start it does nothing.
+func (w *WailsRuntime) Quit() {
+	if ctx := w.context(); ctx != nil {
+		runtime.Quit(ctx)
+	}
+}

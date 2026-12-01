@@ -64,6 +64,31 @@ export namespace bindings {
 	        this.skipped = source["skipped"];
 	    }
 	}
+	
+	export class UpdateStatus {
+	    state: string;
+	    current: string;
+	    latest: string;
+	    notesUrl: string;
+	    done: number;
+	    total: number;
+	    error: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new UpdateStatus(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.state = source["state"];
+	        this.current = source["current"];
+	        this.latest = source["latest"];
+	        this.notesUrl = source["notesUrl"];
+	        this.done = source["done"];
+	        this.total = source["total"];
+	        this.error = source["error"];
+	    }
+	}
 
 }
 

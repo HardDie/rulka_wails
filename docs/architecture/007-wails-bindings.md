@@ -87,6 +87,9 @@ Use options 1 and 5.
     1. Struct `Settings`: `Get` and `Save` of one form.
     2. Live setters go: `UpdateConfig`, `Rotate`, `SetCellCount`, `SaveConfig`.
     3. `Overlay` keeps `Status`, `URL`, `CopyURL`; `Global` goes.
+11. Struct `Update` binds the self-updater ([ADR 021](021-self-update.md)).
+    1. Event `update:status`, `bindings.UpdateStatusEvent`.
+    2. `WailsRuntime.Quit` closes the app for a restart.
 
 ## Consequences
 

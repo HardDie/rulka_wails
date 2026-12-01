@@ -5,6 +5,9 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"os"
+	"sync"
+	"time"
 
 	"rulka_wails/bindings"
 	"rulka_wails/internal/config"
@@ -12,7 +15,9 @@ import (
 	"rulka_wails/internal/global"
 	"rulka_wails/internal/media"
 	"rulka_wails/internal/overlay"
+	"rulka_wails/internal/platform"
 	"rulka_wails/internal/roulette"
+	"rulka_wails/internal/update"
 )
 
 // Paths are the files the app keeps between runs (ADR 003, 004, 013, 015).
@@ -60,6 +65,15 @@ type App struct {
 	// Overlay is the OBS page server (ADR 015); it shares Images.
 	Overlay         *overlay.Server
 	overlaySettings overlay.Settings
+	// Update binds the self-updater (ADR 021).
+	Update  *bindings.Update
+	updater *update.Updater
+	// quit closes the window; launch starts a program. Tests replace them.
+	quit   func()
+	launch func(path string, args []string) error
+	// relaunch is the new app to start after shutdown, set by Restart.
+	mu       sync.Mutex
+	relaunch string
 }
 
 // NewApp loads the config, the last folder, the global and overlay
@@ -70,6 +84,7 @@ func NewApp(p Paths, page fs.FS) *App {
 	w := &bindings.WailsRuntime{}
 	a := newApp(p, w, page)
 	a.wails = w
+	a.quit = w.Quit
 	return a
 }
 
@@ -108,7 +123,18 @@ func newApp(p Paths, rt bindings.Runtime, page fs.FS) *App {
 		OnStatus: bindings.OverlayStatus(rt),
 		Logf:     log.Printf,
 	})
-	return &App{
+	exe, err := platform.Executable()
+	if err != nil {
+		log.Printf("executable: %v", err)
+	}
+	up := &update.Updater{
+		Current: AppVersion,
+		GOOS:    platform.GOOS,
+		GOARCH:  platform.GOARCH,
+		Exe:     exe,
+		Client:  &update.Client{},
+	}
+	a := &App{
 		svc:      svc,
 		rt:       rt,
 		Roulette: bindings.NewRoulette(svc, rt),
@@ -118,7 +144,56 @@ func newApp(p Paths, rt bindings.Runtime, page fs.FS) *App {
 		Images:          images,
 		Overlay:         srv,
 		overlaySettings: ov,
+		updater:         up,
+		quit:            func() {},
+		launch:          platform.Launch,
 	}
+	a.Update = bindings.NewUpdate(bindings.UpdateOptions{
+		Version: AppVersion,
+		Updater: up,
+		Runtime: rt,
+		Quit:    a.quitAndLaunch,
+	})
+	return a
+}
+
+// quitAndLaunch is the updater's Quit: remember the new app, then quit.
+// shutdown starts it once the OBS port is free.
+func (a *App) quitAndLaunch(path string) {
+	a.mu.Lock()
+	a.relaunch = path
+	a.mu.Unlock()
+	a.quit()
+}
+
+// startRelaunch starts the new app after an update, with the same
+// arguments. A failure is only logged: the window is already gone.
+func (a *App) startRelaunch() {
+	a.mu.Lock()
+	path := a.relaunch
+	a.mu.Unlock()
+	if path == "" {
+		return
+	}
+	if err := a.launch(path, os.Args[1:]); err != nil {
+		log.Printf("update: start %s: %v", path, err)
+	}
+}
+
+// cleanupUpdate removes the old app an update left. On Windows the old
+// exe may still be closing, so it retries for a few seconds.
+func (a *App) cleanupUpdate(tries int, wait time.Duration) {
+	if !update.IsRelease(a.updater.Current) {
+		return
+	}
+	var err error
+	for i := 0; i < tries; i++ {
+		if err = a.updater.Cleanup(); err == nil {
+			return
+		}
+		time.Sleep(wait)
+	}
+	log.Printf("update cleanup: %v", err)
 }
 
 // startup is OnStartup: start the runtime, push state changes,
@@ -128,6 +203,7 @@ func (a *App) startup(ctx context.Context) {
 		a.wails.Start(ctx)
 	}
 	a.attach()
+	go a.cleanupUpdate(10, time.Second)
 	if a.overlaySettings.Enabled {
 		if err := a.Overlay.Start(); err != nil {
 			log.Printf("overlay: %v", err)
@@ -140,7 +216,7 @@ func (a *App) attach() {
 }
 
 // shutdown is OnShutdown: stop events, the overlay server and the
-// spin timer.
+// spin timer; then start the updated app, if Restart asked for it.
 // The last folder is already saved after every load.
 func (a *App) shutdown(context.Context) {
 	if a.cancel != nil {
@@ -150,4 +226,5 @@ func (a *App) shutdown(context.Context) {
 		log.Printf("overlay stop: %v", err)
 	}
 	a.svc.Close()
+	a.startRelaunch()
 }

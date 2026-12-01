@@ -19,13 +19,31 @@
 // go out as `overlay:status`. CopyURL puts the URL in `window.__wailsClipboard`.
 // `window.__wailsPickerCancel = true` makes the next picks cancelled.
 // `window.__wailsSaveError = 'text'` makes Settings.Save fail with it.
+// bindings.Update (ADR 021) follows its Go states, see UpdateMock;
+// every change goes out as `update:status`. A download runs on timers,
+// 4 steps of `stepMs`; Restart sets `window.__wailsRestarted = true`.
 export interface MockOptions {
   state: unknown
   folder?: unknown[]
   overlayBusy?: number[]
+  update?: UpdateMock
 }
 
-export function installWailsMock({state, folder = [], overlayBusy = []}: MockOptions): void {
+// The mocked updater. `version` is main.AppVersion: "X.Y.Z", or "dev"
+// (never updates). `latest` is GitHub's latest release (default: the
+// same, up to date). The *Error texts make that step fail.
+export interface UpdateMock {
+  version?: string
+  latest?: string
+  notesUrl?: string
+  total?: number
+  stepMs?: number
+  checkError?: string
+  downloadError?: string
+  restartError?: string
+}
+
+export function installWailsMock({state, folder = [], overlayBusy = [], update = {}}: MockOptions): void {
   const noop = () => {}
   const w = window as any
   const st = state as any
@@ -219,9 +237,85 @@ export function installWailsMock({state, folder = [], overlayBusy = []}: MockOpt
     },
   }
 
+  // bindings.Update: the states of the Go binding, no network.
+  const u = {
+    version: '0.2.0',
+    notesUrl: 'https://github.com/HardDie/rulka_wails/releases/latest',
+    total: 4_000_000,
+    stepMs: 50,
+    ...update,
+  }
+  const semver = (v: string) => /^v?\d+\.\d+\.\d+$/.test(v) ? v.replace(/^v/, '').split('.').map(Number) : null
+  const newer = (a: number[], b: number[]) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
+  const cur = semver(u.version)
+  const ust = {state: cur ? 'idle' : 'dev', current: u.version, latest: '', notesUrl: '', done: 0, total: 0, error: ''}
+  let canFetch = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const setU = (patch: Partial<typeof ust>) => {
+    Object.assign(ust, patch)
+    for (const cb of listeners.get('update:status') ?? []) cb({...ust})
+  }
+  const notNow = () => { throw new Error('update: not now') }
+  const step = () => {
+    const done = Math.min(ust.total, ust.done + Math.ceil(ust.total / 4))
+    if (u.downloadError && done >= ust.total / 2) return setU({state: 'error', error: u.downloadError})
+    if (done >= ust.total) return setU({state: 'ready', done})
+    setU({done})
+    timer = setTimeout(step, u.stepMs)
+  }
+  const updateCalls: Record<string, (...a: any[]) => unknown> = {
+    Version: () => u.version,
+    Status: () => ({...ust}),
+    Check: () => {
+      if (['dev', 'checking', 'downloading', 'ready'].includes(ust.state)) return {...ust}
+      setU({state: 'checking', error: '', done: 0, total: 0})
+      const latest = semver(u.latest ?? u.version)!
+      if (u.checkError) {
+        canFetch = false
+        setU({state: 'error', error: u.checkError})
+        throw new Error(u.checkError)
+      }
+      canFetch = newer(latest, cur!) > 0
+      setU({state: canFetch ? 'available' : 'upToDate', latest: latest.join('.'), notesUrl: u.notesUrl})
+      return {...ust}
+    },
+    Download: () => {
+      if (!canFetch || !['available', 'error'].includes(ust.state)) notNow()
+      setU({state: 'downloading', error: '', done: 0, total: -1})
+      setU({total: u.total})
+      timer = setTimeout(step, u.stepMs)
+      return null
+    },
+    Cancel: () => {
+      if (ust.state !== 'downloading') return null
+      clearTimeout(timer)
+      setU({state: 'available', done: 0, total: 0})
+      return null
+    },
+    Restart: () => {
+      if (ust.state !== 'ready') notNow()
+      if (u.restartError) {
+        setU({state: 'error', error: u.restartError})
+        throw new Error(u.restartError)
+      }
+      w.__wailsRestarted = true
+      return null
+    },
+  }
+
   // bindings.Roulette: the methods above; every other one resolves to null.
   w.go = {
     bindings: {
+      Update: new Proxy({}, {
+        get: (_t, name: string) => (...args: unknown[]) => {
+          calls.push([`Update.${name}`, ...args])
+          try {
+            return Promise.resolve(updateCalls[name] ? updateCalls[name](...args) : null)
+          } catch (e) {
+            return Promise.reject((e as Error).message)
+          }
+        },
+      }),
       Overlay: new Proxy({}, {
         get: (_t, name: string) => (...args: unknown[]) => {
           calls.push([`Overlay.${name}`, ...args])
