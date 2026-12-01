@@ -13,7 +13,7 @@ The HTTP server for the OBS Browser Source page (P4.2), its state stream `/event
 | `internal/overlay/settings.go` | `overlay.json`: `Settings`, `Default`, `Load`, `Save`, `DefaultPath` |
 | `app.go` | Loads `overlay.json`, builds the server with the window's image handler and the service as `Source`, starts it if enabled, stops it on shutdown |
 | `main.go` | Passes `fs.Sub(assets, "frontend/dist")` as the page files |
-| `internal/overlay/e2eserver` | Test-only command for Playwright: the real server plus a control API (below) |
+| `internal/overlay/e2eserver` | Test-only command for Playwright: the real server plus a control API (below) and the app bridge ([E2E](E2E)) |
 | `frontend/overlay.html`, `src/overlay.ts` | Second Vite entry; mounts `Overlay.svelte` |
 | `frontend/src/Overlay.svelte` | The page: `WorkWindow`, scale, animator, sounds |
 | `frontend/src/components/WorkWindow.svelte` | Background, frame and `RouletteStrip`; shared with the app window ([Screen frame](Screen-Frame)) |
@@ -166,3 +166,5 @@ The "Preview" card shows the OBS page itself (P4.6, ADR 017 §11.3, UC-21).
 ## E2E harness
 
 `go run ./internal/overlay/e2eserver -dist frontend/dist -port 47470 -control 47471` writes ten PNGs to a temp folder, loads them into a `roulette.Service` (seeded RNG, a fast spin of about 2 s), and starts `overlay.Server` with `os.DirFS(dist)` as the page. A second listener on `-control` answers `GET /state` (the full state) and `POST /spin` (`Service.Spin`). It is not part of the app; the overlay server itself still has no write route. Playwright's second `webServer` runs `npm run build` and then this command, so `make test-e2e` always tests a fresh `overlay.html`. Ports are in `frontend/e2e/ports.ts`.
+
+With `-bridge 47472` the same command also serves app sessions for the app window on real Go: the full flow of P5.1 (`flow.spec.ts`, Playwright project `flow`). See [E2E](E2E).

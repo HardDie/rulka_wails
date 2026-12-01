@@ -4,7 +4,7 @@ Goal: tested builds for Windows, Linux and macOS.
 
 | ID | Sub-step | Status |
 |----|----------|--------|
-| P5.1 | Full e2e scenario | Todo |
+| P5.1 | Full e2e scenario | Done |
 | P5.2 | Visual regression | Todo |
 | P5.3 | Use cases | Todo |
 | P5.4 | Release builds | Todo |

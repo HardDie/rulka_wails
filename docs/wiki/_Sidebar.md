@@ -14,3 +14,4 @@
 * [Settings panel](Settings-Panel)
 * [Localization](Localization)
 * [Overlay](Overlay)
+* [E2E](E2E)

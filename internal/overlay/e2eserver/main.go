@@ -1,6 +1,6 @@
 // Command e2eserver runs the real overlay server for the Playwright
-// test frontend/e2e/overlay-server.spec.ts (P4.4). It is a test tool,
-// not part of the app.
+// tests frontend/e2e/overlay-server.spec.ts (P4.4) and flow.spec.ts
+// (P5.1). It is a test tool, not part of the app.
 //
 // It loads generated images into a roulette service, serves the built
 // page (frontend/dist) on -port, and a control API on -control:
@@ -8,8 +8,11 @@
 //	GET  /state  the full roulette.State as JSON
 //	POST /spin   Roulette.Roll; answers the new state
 //
-// The control API is on its own listener; the overlay server keeps its
-// read-only routes (ADR 015 §8.1).
+// With -bridge, a third listener serves app sessions for the app
+// window under vite dev (bridge.go).
+//
+// The control API and the bridge are on their own listeners; the
+// overlay server keeps its read-only routes (ADR 015 §8.1).
 package main
 
 import (
@@ -41,13 +44,14 @@ func main() {
 	port := flag.Int("port", 47470, "overlay port")
 	control := flag.Int("control", 47471, "control API port")
 	images := flag.Int("images", 10, "number of test images")
+	bridgePort := flag.Int("bridge", 0, "app bridge port; 0: off")
 	flag.Parse()
-	if err := run(*dist, *port, *control, *images); err != nil {
+	if err := run(*dist, *port, *control, *bridgePort, *images); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run(dist string, port, control, n int) error {
+func run(dist string, port, control, bridgePort, n int) error {
 	if _, err := os.Stat(filepath.Join(dist, overlay.PageFile)); err != nil {
 		return fmt.Errorf("no built page, run npm run build: %w", err)
 	}
@@ -81,6 +85,20 @@ func run(dist string, port, control, n int) error {
 		return err
 	}
 	defer srv.Stop()
+
+	// The bridge listens before the control API: Playwright waits on /state.
+	if bridgePort != 0 {
+		bln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(bridgePort)))
+		if err != nil {
+			return err
+		}
+		br := newBridge(dir, os.DirFS(dist), n)
+		defer br.closeAll()
+		bsrv := &http.Server{Handler: br.Handler()}
+		go bsrv.Serve(bln)
+		defer bsrv.Close()
+		log.Printf("bridge http://%s", bln.Addr())
+	}
 
 	ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(control)))
 	if err != nil {
