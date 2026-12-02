@@ -28,10 +28,9 @@ Tags must be `vX.Y.Z`. Anything else (`v0.1`, `v0.1.0-rc1`) fails in `build.sh`,
 | Job | Runs on | Steps |
 |-----|---------|-------|
 | `build` (matrix `linux`, `windows`, `darwin`) | `ubuntu-latest`, `windows-latest`, `macos-latest` | Go from `go.mod`, Node 24, Wails CLI v2.17.1, Linux GTK/WebKitGTK 4.1 and `xvfb`, `make frontend-deps`, version, `build.sh`, `smoke.sh`, Linux `glibc-max.sh … 2.34`, upload `dist/` |
-| `linux-compat` (matrix `debian:12`, `ubuntu:22.04`) | `ubuntu-latest`, in that container | Runtime packages only (`libgtk-3-0 libwebkit2gtk-4.1-0 xvfb xauth curl ca-certificates procps`), download `package-linux`, unpack, `xvfb-run -a smoke.sh` on the packaged binary |
 | `release` | `ubuntu-latest` | Download the three packages, `checksums.sh`, check there are three, upload them all; on a tag, `gh release create --verify-tag --generate-notes` |
 
-`release` needs `build` and `linux-compat`, so a tag cannot publish a Linux package that fails on Debian 12 or Ubuntu 22.04. Only `release` has `contents: write`. The Release uses the built-in `GITHUB_TOKEN`; no secrets are needed.
+`release` needs `build`, so a tag cannot publish a package whose smoke test failed. Only `release` has `contents: write`. The Release uses the built-in `GITHUB_TOKEN`; no secrets are needed.
 
 ## Packages
 
@@ -75,10 +74,7 @@ An early exit or a missing answer fails the job and prints the app's log. Linux 
 
 GTK and WebKitGTK cannot be linked statically, so the Linux binary is dynamic (P8.1, ADR 019). The v0.1.0 binary needs at most `GLIBC_2.34` and links libgtk-3, libgdk-3, libgdk_pixbuf-2.0, libgio/glib/gobject-2.0, libwebkit2gtk-4.1, libjavascriptcoregtk-4.1 and libsoup-3.0. That gives Debian 12 (glibc 2.36), Ubuntu 22.04 (glibc 2.35) and Fedora 36 or newer.
 
-Building on Ubuntu 24.04 (glibc 2.39) keeps working only while the Go and cgo code use no newer glibc symbol. Two checks guard this:
-
-1. `glibc-max.sh build/bin/rulka 2.34` in the Linux build job lists the offending symbols if the limit is crossed.
-2. `linux-compat` runs the real package on `debian:12` and `ubuntu:22.04` with only the runtime libraries installed, which also catches a missing or renamed shared library.
+Building on Ubuntu 24.04 (glibc 2.39) keeps working only while the Go and cgo code use no newer glibc symbol. `glibc-max.sh build/bin/rulka 2.34` in the Linux build job guards this and lists the offending symbols if the limit is crossed. The package is not run on older distros in CI (owner decision 2026-12-02, keep CI simple); P8.1 checked Debian 12 and Ubuntu 22.04 once.
 
 Check a binary by hand (macOS `objdump` reads ELF too): `scripts/release/glibc-max.sh rulka 2.34`.
 

@@ -78,9 +78,8 @@ Use options 1 and 4.
    3. So Debian 12+, Ubuntu 22.04+, Fedora 36+; the README says so.
    4. `scripts/release/glibc-max.sh <binary> 2.34` runs after the Linux build.
    5. It fails on any `GLIBC_` symbol above 2.34.
-   6. Job `linux-compat` smoke tests the package in `debian:12` and `ubuntu:22.04`.
-   7. Those containers get runtime packages only.
-   8. The publish job needs `linux-compat`.
+   6. No container smoke test (owner decision 2026-12-02: keep CI simple).
+   7. The glibc check is the only guard of the minimum.
 8. Names (P8.2, owner decision 2026-12-01).
    1. `wails.json` `name`, `outputfilename`, `productName`: `Rulka`.
    2. `build.sh` passes `-o rulka` on Linux: a lower-case binary.
