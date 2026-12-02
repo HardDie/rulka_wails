@@ -39,7 +39,8 @@ func newSettingsEnv(t *testing.T, ov overlay.Settings) settingsEnv {
 	}
 	e.svc = roulette.New(roulette.Options{Config: config.Default()})
 	t.Cleanup(e.svc.Close)
-	store, err := global.Open(e.global)
+	// First start in Russian: Open writes global.json at once.
+	store, err := global.Open(e.global, global.RU)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +56,7 @@ func (e settingsEnv) files(t *testing.T) (config.Config, global.Config, overlay.
 	if err != nil {
 		t.Fatal(err)
 	}
-	g, err := global.Load(e.global)
+	g, err := global.Load(e.global, global.RU)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,10 +69,14 @@ func (e settingsEnv) files(t *testing.T) (config.Config, global.Config, overlay.
 
 func (e settingsEnv) noFiles(t *testing.T) {
 	t.Helper()
-	for _, p := range []string{e.paths.Config, e.global, e.paths.Overlay} {
+	for _, p := range []string{e.paths.Config, e.paths.Overlay} {
 		if _, err := os.Stat(p); err == nil {
 			t.Errorf("%s written", filepath.Base(p))
 		}
+	}
+	// global.json holds the first-start language only.
+	if g, err := global.Load(e.global, global.EN); err != nil || g.CurrentLanguage != global.RU {
+		t.Errorf("global.json changed: %+v, %v", g, err)
 	}
 }
 
@@ -285,7 +290,7 @@ func TestSettingsWriteError(t *testing.T) {
 	if _, err := os.Stat(e.paths.Overlay); err != nil {
 		t.Errorf("overlay.json not written: %v", err)
 	}
-	if g, _ := global.Load(e.global); g.CurrentLanguage != global.EN {
+	if g, _ := global.Load(e.global, global.RU); g.CurrentLanguage != global.EN {
 		t.Error("global.json not written")
 	}
 }
@@ -297,7 +302,7 @@ func TestSettingsWriteErrors(t *testing.T) {
 	if err := os.WriteFile(blocker, nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	store, _ := global.Open(filepath.Join(blocker, global.FileName))
+	store, _ := global.Open(filepath.Join(blocker, global.FileName), global.RU)
 	e.s.lang = store
 	e.s.paths = SettingsPaths{Config: filepath.Join(blocker, "c.json"), Overlay: filepath.Join(blocker, "o.json")}
 	_, err := e.s.Save(e.s.Get())

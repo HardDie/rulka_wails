@@ -321,7 +321,7 @@ Use options 1, 4, 6, 10 and 12.
     | | Arrow tick / Щелчок стрелки | `ARROW_SOUND_IMG` | num % | 0–100 | 100 |
     | | Winner / Победитель | `ROLL_WINNER_IMG` | num % | 0–100 | 100 |
     | | Stop button / Кнопка «Стоп» | `SOUND_BUTTON_STOP_CLICK_IMG` | num % | 0–100 | 100 |
-    | Language / Язык | Language / Язык | `global.json` | radio | Русский, English | Русский |
+    | Language / Язык | Language / Язык | `global.json` | radio | Русский, English | OS language (§16) |
 
     6. Hints, EN / RU.
 
@@ -521,12 +521,32 @@ Use options 1, 4, 6, 10 and 12.
        11. P7.4 brought `assets/icons/` back for the nav icons (§3.10).
 14. Storage, unchanged.
     1. `config.json` (ADR 003), `content.json` (ADR 004).
-    2. `global.json`: `{"currentLanguage": 0|1}`, default RU (from ADR 013).
+    2. `global.json`: `{"currentLanguage": 0|1}`; first start from the OS (§16).
     3. `overlay.json` (ADR 015 §4); now written by `Settings.Save`.
 15. Docs per sub-step.
     1. Each P6 sub-step updates the use cases it changes.
     2. Affected: UC-01, UC-09–UC-12, UC-15, UC-16, UC-20.
     3. Wiki: Settings-Panel, Screen-Frame, Content-Panel, Overlay, Config.
+16. First-start language from the OS (P8.6, owner, 2026-12-02).
+    1. Replaces Rulka's fixed RU default (ADR 013 §2.2.3, §2.2.4).
+    2. First start: `global.json` is missing.
+       1. OS language Russian, any region: RU.
+       2. Anything else, or unknown: EN.
+       3. `global.json` is written at once.
+       4. Later starts keep it, even if the OS language changes.
+    3. Existing file: its language wins, as before.
+    4. Broken file or unknown value: the OS language.
+       1. A broken file is logged and not rewritten.
+       2. The next Save replaces it.
+    5. Pure mapping: `global.FromLocale(tag)`; table tests.
+    6. Detection: `platform.Locale()`, a tag like `ru-RU` or `""`.
+       1. Linux: `LC_ALL`, `LC_MESSAGES`, `LANG`; `C`, `POSIX` skipped.
+       2. macOS: the same variables, then `AppleLanguages`, then `AppleLocale`.
+       3. macOS reads them by `defaults read -g`, 2 s timeout.
+       4. Windows: first of `GetUserPreferredUILanguages`.
+    7. The frontend is unchanged; `Settings.Get` gives the language.
+       1. Before Go answers, the first frame is still Russian.
+    8. The e2e bridge starts its sessions in RU, not the OS language.
 
 ## Consequences
 

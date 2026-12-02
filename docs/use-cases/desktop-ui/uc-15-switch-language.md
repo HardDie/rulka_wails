@@ -21,7 +21,12 @@
 * **1a. "Русский":** The text switches to Russian after Save.
 * **3a. The user leaves for Home and picks Discard:** The language stays.
 * **4a. The write fails:** The error shows in the Save bar; the draft stays.
-* **6a. No or broken `global.json`:** The app starts in Russian, Rulka's default.
+* **6a. Broken `global.json`:** The app starts in the OS language (6b).
+
+* **6b. First start, no `global.json`:** The language follows the OS.
+  * Russian in any region: Russian; anything else: English.
+  * Go writes it to `global.json` at once.
+  * Later starts keep it, even if the OS language changes.
 
 ## Postconditions
 

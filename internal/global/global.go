@@ -2,7 +2,8 @@
 //
 // It mirrors the part of Rulka's GlobalConfig the port uses: the UI
 // language. The file is global.json next to config.json; see
-// docs/architecture/013-language-switch.md.
+// docs/architecture/013-language-switch.md and 017-simple-settings.md.
+// Unlike Rulka (default RU), the first start takes the OS language.
 package global
 
 import (
@@ -12,6 +13,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 )
 
@@ -30,16 +32,26 @@ const (
 	RU Language = 1
 )
 
-// DefaultLanguage is Rulka's default (GlobalConfig.currentLanguage).
-const DefaultLanguage = RU
+// FromLocale maps an OS language tag to a UI language.
+// Russian in any region ("ru", "ru-RU", "ru_UA.UTF-8") gives RU.
+// Anything else, "" included, gives EN.
+func FromLocale(tag string) Language {
+	primary, _, _ := strings.Cut(tag, "-")
+	primary, _, _ = strings.Cut(primary, "_")
+	primary, _, _ = strings.Cut(primary, ".")
+	if strings.EqualFold(strings.TrimSpace(primary), "ru") {
+		return RU
+	}
+	return EN
+}
 
 // Code is the frontend's language code: "en" or "ru".
-// Unknown values give the default's code.
+// Unknown values give "en".
 func (l Language) Code() string {
-	if l == EN {
-		return "en"
+	if l == RU {
+		return "ru"
 	}
-	return "ru"
+	return "en"
 }
 
 // ParseLanguage maps a code from Code back to a Language.
@@ -50,7 +62,7 @@ func ParseLanguage(code string) (Language, error) {
 	case "ru":
 		return RU, nil
 	}
-	return DefaultLanguage, fmt.Errorf("unknown language %q", code)
+	return EN, fmt.Errorf("unknown language %q", code)
 }
 
 // Config is the stored file. Keys are Rulka's GlobalConfig keys.
@@ -58,15 +70,16 @@ type Config struct {
 	CurrentLanguage Language `json:"currentLanguage"`
 }
 
-// Default is Rulka's GlobalConfig default for the keys above.
-func Default() Config {
-	return Config{CurrentLanguage: DefaultLanguage}
+// Default is the config when the file gives nothing.
+// fallback is the language detected from the OS (FromLocale).
+func Default(fallback Language) Config {
+	return Config{CurrentLanguage: fallback}.valid(EN)
 }
 
-// valid replaces unknown values with defaults.
-func (c Config) valid() Config {
+// valid replaces unknown values with fallback.
+func (c Config) valid(fallback Language) Config {
 	if c.CurrentLanguage != EN && c.CurrentLanguage != RU {
-		c.CurrentLanguage = DefaultLanguage
+		c.CurrentLanguage = fallback
 	}
 	return c
 }
@@ -84,29 +97,36 @@ func pathIn(userConfigDir func() (string, error)) (string, error) {
 	return filepath.Join(dir, AppDir, FileName), nil
 }
 
-// Load reads the file at path.
-// A missing file gives the defaults and no error.
-// A broken file gives the defaults and the error, for the log.
-// Fields left out keep their defaults; unknown values are replaced.
-func Load(path string) (Config, error) {
+// Load reads the file at path; fallback is the OS language.
+// A missing file gives Default(fallback) and no error.
+// A broken file gives Default(fallback) and the error, for the log.
+// Fields left out and unknown values become fallback.
+func Load(path string, fallback Language) (Config, error) {
+	c, _, err := load(path, fallback)
+	return c, err
+}
+
+// load is Load that also tells whether the file exists.
+func load(path string, fallback Language) (Config, bool, error) {
+	def := Default(fallback)
 	data, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		return Default(), nil
+		return def, false, nil
 	}
 	if err != nil {
-		return Default(), fmt.Errorf("read global config: %w", err)
+		return def, true, fmt.Errorf("read global config: %w", err)
 	}
-	c := Default()
+	c := def
 	if err := json.Unmarshal(data, &c); err != nil {
-		return Default(), fmt.Errorf("parse global config %s: %w", path, err)
+		return def, true, fmt.Errorf("parse global config %s: %w", path, err)
 	}
-	return c.valid(), nil
+	return c.valid(def.CurrentLanguage), true, nil
 }
 
 // Save writes c to path, creating its folder.
 // It writes a temp file and renames it.
 func Save(path string, c Config) error {
-	data, err := json.MarshalIndent(c.valid(), "", "  ")
+	data, err := json.MarshalIndent(c.valid(EN), "", "  ")
 	if err != nil {
 		return err
 	}
@@ -136,15 +156,26 @@ func Save(path string, c Config) error {
 // Rulka needs a Save click in its settings window; the port has no such
 // window, so a change is saved at once.
 type Store struct {
-	mu   sync.Mutex
-	path string
-	cfg  Config
+	mu       sync.Mutex
+	path     string
+	fallback Language
+	cfg      Config
 }
 
-// Open loads path into a Store. Errors are Load's; the store still works.
-func Open(path string) (*Store, error) {
-	c, err := Load(path)
-	return &Store{path: path, cfg: c}, err
+// Open loads path into a Store; fallback is the OS language.
+// First start (no file): the fallback is written at once, so a later
+// change of the OS language does not change the app's.
+// A broken file is not rewritten; the next SetLanguage replaces it.
+// Errors are Load's or the first write's; the store still works.
+func Open(path string, fallback Language) (*Store, error) {
+	c, found, err := load(path, fallback)
+	s := &Store{path: path, fallback: Default(fallback).CurrentLanguage, cfg: c}
+	if !found && err == nil {
+		if err := Save(path, c); err != nil {
+			return s, fmt.Errorf("first start: %w", err)
+		}
+	}
+	return s, err
 }
 
 // Language is the current UI language.
@@ -160,6 +191,6 @@ func (s *Store) SetLanguage(l Language) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.cfg.CurrentLanguage = l
-	s.cfg = s.cfg.valid()
+	s.cfg = s.cfg.valid(s.fallback)
 	return Save(s.path, s.cfg)
 }

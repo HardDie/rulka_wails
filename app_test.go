@@ -109,6 +109,42 @@ func TestAppLoadsSavedFiles(t *testing.T) {
 	a.shutdown(context.Background())
 }
 
+// setLocale fakes the OS language for one test.
+func setLocale(t *testing.T, tag string) {
+	t.Helper()
+	old := systemLocale
+	systemLocale = func() string { return tag }
+	t.Cleanup(func() { systemLocale = old })
+}
+
+// First start: the language follows the OS and is written at once.
+// A later start keeps it, even with another OS language.
+func TestAppFirstStartLanguage(t *testing.T) {
+	cases := map[string]string{"ru-RU": "ru", "ru": "ru", "en-US": "en", "uk-UA": "en", "": "en"}
+	for tag, want := range cases {
+		p := tempPaths(t)
+		setLocale(t, tag)
+		a := newApp(p, &appRuntime{}, nil)
+		if got := a.Settings.Get().Language; got != want {
+			t.Errorf("%q: language %q, want %q", tag, got, want)
+		}
+		a.shutdown(context.Background())
+		if _, err := os.Stat(p.Global); err != nil {
+			t.Errorf("%q: global.json not written: %v", tag, err)
+		}
+		other := "ru-RU"
+		if want == "ru" {
+			other = "en-US"
+		}
+		setLocale(t, other)
+		b := newApp(p, &appRuntime{}, nil)
+		if got := b.Settings.Get().Language; got != want {
+			t.Errorf("%q then %q: language %q, want %q", tag, other, got, want)
+		}
+		b.shutdown(context.Background())
+	}
+}
+
 func TestAppBrokenFiles(t *testing.T) {
 	p := tempPaths(t)
 	for _, f := range []string{p.Config, p.Content, p.Global, p.Overlay} {
@@ -119,6 +155,7 @@ func TestAppBrokenFiles(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	setLocale(t, "ru_RU.UTF-8")
 	a := newApp(p, &appRuntime{}, nil)
 	st := a.Roulette.State()
 	if st.Config.CellGap != config.Default().CellGap || st.LastFolder != "" || a.Settings.Get().Language != "ru" {

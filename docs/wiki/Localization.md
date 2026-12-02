@@ -11,14 +11,15 @@ Russian and English UI text, the language choice and Rulka's ALT tooltips (P3.7)
 | `frontend/src/lib/tooltip.ts` | Tooltip target, text, ALT key and position (`TooltipManager.CalculatePosition`) |
 | `frontend/src/components/Tooltip.svelte` | The single tooltip body, mounted by `App.svelte` |
 | `frontend/src/components/strings.test.ts` | Fails on literal words in component markup or Cyrillic outside the tables |
-| `internal/global` | `global.json`: Rulka's `GlobalConfig.currentLanguage` |
+| `internal/global` | `global.json`: Rulka's `GlobalConfig.currentLanguage`; `FromLocale` for the first start |
+| `internal/platform/locale*.go` | `Locale()`: the OS language tag |
 | `bindings/settings.go` | `Settings.Get()` gives `language`; `Settings.Save(form)` sets it and writes `global.json` |
 
 ## Text
 
 * Components write `{$t('KEY')}` and mark the element with `data-i18n="KEY"`; tooltips are `data-tooltip="KEY"`. Settings page keys are `PORT_SET_*`.
 * Lookup: current language, then Russian, then the key name itself. Rulka returns `EMPTY_STRING` for a missing key; the port shows the key, which is easier to spot.
-* Russian is the default, as in Rulka (`GlobalConfig.currentLanguage = RU`); Rulka does not read the system locale.
+* Rulka's default is Russian (`GlobalConfig.currentLanguage = RU`) and it does not read the system locale. The port differs since P8.6 (ADR 017 §16): on the first start (no `global.json`) Go takes the OS language from `platform.Locale()` — Russian in any region gives Russian, anything else English — and writes `global.json` at once. A broken file or an unknown value also falls back to the OS language. `platform.Locale()` reads `LC_ALL` / `LC_MESSAGES` / `LANG` on Linux; the same, then `defaults read -g AppleLanguages` and `AppleLocale` on macOS; `GetUserPreferredUILanguages` on Windows. `global.FromLocale` maps the tag.
 * `App.svelte` asks Go for the form on start (`Settings.Get`) and applies its language, so the first frame is Russian.
 * Not localized, as in Rulka: the picker titles. The language names "Русский" and "English" are the same in both tables.
 * Port-only text (the OBS overlay window) comes from `i18n/port.json`, merged over Rulka's tables ([Strings](Strings)).

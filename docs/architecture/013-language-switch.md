@@ -66,6 +66,7 @@ Use options 1, 4 and 7.
    4. Unknown values become RU.
    5. Saved at once on a click; there is no global Save button.
    6. Code: `internal/global`.
+   7. Since P8.6 the first start takes the OS language (ADR 017 §16).
 3. Binding.
    1. `bindings.Global`: `Language()`, `SetLanguage(code)`.
    2. Codes are `"en"` and `"ru"`.

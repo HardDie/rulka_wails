@@ -173,8 +173,9 @@ func newSession(dir string, page fs.FS, port, n int) (*session, error) {
 		OnStatus: bindings.OverlayStatus(h),
 		Logf:     log.Printf,
 	})
-	// A missing global.json is fine: the store starts from defaults.
-	lang, _ := global.Open(filepath.Join(conf, global.FileName))
+	// A missing global.json is a first start. The tests expect Russian,
+	// so the session does not depend on the OS language.
+	lang, _ := global.Open(filepath.Join(conf, global.FileName), global.RU)
 	s := &session{
 		dir:    dir,
 		folder: folder,

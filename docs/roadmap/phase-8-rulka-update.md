@@ -20,6 +20,9 @@ Owner decisions (2026-12-01):
    2. The user can close it.
    3. Check, download with a progress bar, restart with the new app.
    4. Modelled on `HardDie/ytmemchat_wails` (`bindings/update`).
+6. The first start takes the OS language (2026-12-02).
+   1. Russian OS language: Russian; any other: English.
+   2. Saved at once; the user's choice still wins later.
 
 | ID | Sub-step | Status |
 |----|----------|--------|
@@ -28,6 +31,7 @@ Owner decisions (2026-12-01):
 | P8.3 | Rulka look for the panel | Done |
 | P8.4 | Updater backend | Done |
 | P8.5 | Version and update panel | Done |
+| P8.6 | Language from the system | Done |
 
 ## P8.1. Linux compatibility
 
@@ -95,3 +99,19 @@ Owner decisions (2026-12-01):
    5. A progress bar while downloading; then Restart.
 4. Tests: Vitest states; Playwright with a mocked updater.
 5. Done when: use case for updating is written.
+
+## P8.6. Language from the system
+
+1. Goal: the first start is in the user's OS language.
+2. Inputs: ADR 013, 017, `internal/global`, `internal/platform`.
+3. Outputs:
+   1. `platform.Locale()`: the OS language tag, per OS.
+   2. `global.FromLocale`: Russian gives RU, the rest EN.
+   3. `global.Open` writes `global.json` on the first start.
+   4. Broken file or unknown value: the OS language.
+   5. ADR 017 §16, UC-15, wiki Localization.
+4. Tests:
+   1. Go: tag table, first-start write, kept file, broken file.
+   2. Platform: env and `AppleLanguages` parsing; `Locale()` on the runner.
+   3. App: first start per locale, then a start with another locale.
+5. Done when: a missing `global.json` is created in the OS language.

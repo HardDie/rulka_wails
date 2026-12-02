@@ -16,9 +16,42 @@ func TestAppDirMatchesConfig(t *testing.T) {
 	}
 }
 
-func TestDefaultIsRussian(t *testing.T) {
-	if Default().CurrentLanguage != RU || RU != 1 || EN != 0 {
-		t.Errorf("default %+v, RU %d, EN %d", Default(), RU, EN)
+func TestDefaultIsFallback(t *testing.T) {
+	if RU != 1 || EN != 0 {
+		t.Errorf("RU %d, EN %d", RU, EN)
+	}
+	for _, l := range []Language{EN, RU} {
+		if Default(l).CurrentLanguage != l {
+			t.Errorf("Default(%d) = %+v", l, Default(l))
+		}
+	}
+	if Default(Language(7)).CurrentLanguage != EN {
+		t.Error("unknown fallback should give EN")
+	}
+}
+
+func TestFromLocale(t *testing.T) {
+	cases := map[string]Language{
+		"ru":          RU,
+		"RU":          RU,
+		"ru-RU":       RU,
+		"ru-UA":       RU,
+		"ru_RU.UTF-8": RU,
+		"ru_RU":       RU,
+		"ru.UTF-8":    RU,
+		"en-US":       EN,
+		"en_GB.UTF-8": EN,
+		"uk-UA":       EN,
+		"be-BY":       EN,
+		"rue":         EN,
+		"":            EN,
+		"C":           EN,
+		"POSIX":       EN,
+	}
+	for tag, want := range cases {
+		if got := FromLocale(tag); got != want {
+			t.Errorf("FromLocale(%q) = %d, want %d", tag, got, want)
+		}
 	}
 }
 
@@ -29,10 +62,10 @@ func TestCodes(t *testing.T) {
 			t.Errorf("round trip %d: %d, %v", l, got, err)
 		}
 	}
-	if Language(7).Code() != "ru" {
-		t.Error("unknown language should give the default code")
+	if Language(7).Code() != "en" {
+		t.Error("unknown language should give en")
 	}
-	if l, err := ParseLanguage("de"); err == nil || l != DefaultLanguage {
+	if l, err := ParseLanguage("de"); err == nil || l != EN {
 		t.Errorf("ParseLanguage(de) = %d, %v", l, err)
 	}
 }
@@ -51,9 +84,11 @@ func TestPaths(t *testing.T) {
 }
 
 func TestLoadMissingFile(t *testing.T) {
-	c, err := Load(filepath.Join(t.TempDir(), "none.json"))
-	if err != nil || c != Default() {
-		t.Errorf("Load = %+v, %v", c, err)
+	for _, l := range []Language{EN, RU} {
+		c, err := Load(filepath.Join(t.TempDir(), "none.json"), l)
+		if err != nil || c != Default(l) {
+			t.Errorf("Load = %+v, %v", c, err)
+		}
 	}
 }
 
@@ -67,27 +102,32 @@ func write(t *testing.T, body string) string {
 }
 
 func TestLoadValues(t *testing.T) {
-	cases := map[string]Language{
-		`{"currentLanguage": 0}`: EN,
-		`{"currentLanguage": 1}`: RU,
-		`{"currentLanguage": 5}`: RU,
-		`{"other": true}`:        RU,
+	// The stored value wins; unknown or missing values take the fallback.
+	cases := map[string][2]Language{
+		`{"currentLanguage": 0}`: {EN, EN},
+		`{"currentLanguage": 1}`: {RU, RU},
+		`{"currentLanguage": 5}`: {EN, RU},
+		`{"other": true}`:        {EN, RU},
 	}
 	for body, want := range cases {
-		c, err := Load(write(t, body))
-		if err != nil || c.CurrentLanguage != want {
-			t.Errorf("%s: %+v, %v", body, c, err)
+		for i, fallback := range []Language{EN, RU} {
+			c, err := Load(write(t, body), fallback)
+			if err != nil || c.CurrentLanguage != want[i] {
+				t.Errorf("%s, fallback %d: %+v, %v", body, fallback, c, err)
+			}
 		}
 	}
 }
 
 func TestLoadBrokenFile(t *testing.T) {
-	c, err := Load(write(t, "{"))
-	if err == nil || c != Default() {
-		t.Errorf("Load = %+v, %v", c, err)
+	for _, l := range []Language{EN, RU} {
+		c, err := Load(write(t, "{"), l)
+		if err == nil || c != Default(l) {
+			t.Errorf("Load = %+v, %v", c, err)
+		}
 	}
 	// A directory cannot be read as a file.
-	if _, err := Load(t.TempDir()); err == nil {
+	if _, err := Load(t.TempDir(), EN); err == nil {
 		t.Error("want read error")
 	}
 }
@@ -101,7 +141,7 @@ func TestSaveAndLoad(t *testing.T) {
 	if !strings.Contains(string(data), `"currentLanguage": 0`) {
 		t.Errorf("file = %s", data)
 	}
-	c, err := Load(p)
+	c, err := Load(p, RU)
 	if err != nil || c.CurrentLanguage != EN {
 		t.Errorf("Load = %+v, %v", c, err)
 	}
@@ -110,7 +150,7 @@ func TestSaveAndLoad(t *testing.T) {
 func TestSaveErrors(t *testing.T) {
 	// The parent "folder" is a file.
 	f := write(t, "x")
-	if err := Save(filepath.Join(f, FileName), Default()); err == nil {
+	if err := Save(filepath.Join(f, FileName), Default(EN)); err == nil {
 		t.Error("want mkdir error")
 	}
 	// The target is a non-empty directory: rename fails.
@@ -118,21 +158,21 @@ func TestSaveErrors(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, "x"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := Save(dir, Default()); err == nil {
+	if err := Save(dir, Default(EN)); err == nil {
 		t.Error("want rename error")
 	}
 }
 
 func TestStore(t *testing.T) {
 	p := filepath.Join(t.TempDir(), FileName)
-	s, err := Open(p)
+	s, err := Open(p, RU)
 	if err != nil || s.Language() != RU {
 		t.Fatalf("Open = %d, %v", s.Language(), err)
 	}
 	if err := s.SetLanguage(EN); err != nil || s.Language() != EN {
 		t.Fatalf("SetLanguage = %d, %v", s.Language(), err)
 	}
-	again, err := Open(p)
+	again, err := Open(p, RU)
 	if err != nil || again.Language() != EN {
 		t.Errorf("reopen = %d, %v", again.Language(), err)
 	}
@@ -141,16 +181,62 @@ func TestStore(t *testing.T) {
 	}
 }
 
+// First start: the OS language is written at once and kept later,
+// even when the OS language changes.
+func TestStoreFirstStart(t *testing.T) {
+	for _, l := range []Language{EN, RU} {
+		p := filepath.Join(t.TempDir(), "sub", FileName)
+		s, err := Open(p, l)
+		if err != nil || s.Language() != l {
+			t.Fatalf("Open = %d, %v", s.Language(), err)
+		}
+		if c, err := Load(p, 1-l); err != nil || c.CurrentLanguage != l {
+			t.Errorf("file = %+v, %v", c, err)
+		}
+		again, err := Open(p, 1-l)
+		if err != nil || again.Language() != l {
+			t.Errorf("second start = %d, %v", again.Language(), err)
+		}
+	}
+}
+
+// An existing file is not rewritten on start.
+func TestStoreKeepsFile(t *testing.T) {
+	p := write(t, `{"currentLanguage": 1}`)
+	s, err := Open(p, EN)
+	if err != nil || s.Language() != RU {
+		t.Fatalf("Open = %d, %v", s.Language(), err)
+	}
+	if data, _ := os.ReadFile(p); string(data) != `{"currentLanguage": 1}` {
+		t.Errorf("file rewritten: %s", data)
+	}
+}
+
+func TestStoreFirstStartWriteFails(t *testing.T) {
+	f := write(t, "x")
+	s, err := Open(filepath.Join(f, FileName), RU)
+	if err == nil || s == nil || s.Language() != RU {
+		t.Errorf("Open = %v, %v", s, err)
+	}
+}
+
+// A broken file takes the OS language and stays until the next save.
 func TestStoreBrokenFile(t *testing.T) {
-	s, err := Open(write(t, "nope"))
-	if err == nil || s == nil || s.Language() != DefaultLanguage {
-		t.Errorf("Open broken = %v, %v", s, err)
+	for _, l := range []Language{EN, RU} {
+		p := write(t, "nope")
+		s, err := Open(p, l)
+		if err == nil || s == nil || s.Language() != l {
+			t.Errorf("Open broken = %v, %v", s, err)
+		}
+		if data, _ := os.ReadFile(p); string(data) != "nope" {
+			t.Errorf("broken file rewritten: %s", data)
+		}
 	}
 }
 
 func TestStoreSaveFails(t *testing.T) {
 	f := write(t, "x")
-	s, _ := Open(filepath.Join(f, FileName))
+	s, _ := Open(filepath.Join(f, FileName), RU)
 	if err := s.SetLanguage(EN); err == nil {
 		t.Error("want save error")
 	}

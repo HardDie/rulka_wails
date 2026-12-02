@@ -20,6 +20,10 @@ import (
 	"rulka_wails/internal/update"
 )
 
+// systemLocale is the OS language tag; the first start takes the UI
+// language from it (P8.6). Tests replace it.
+var systemLocale = platform.Locale
+
 // Paths are the files the app keeps between runs (ADR 003, 004, 013, 015).
 type Paths struct {
 	Config  string
@@ -97,7 +101,7 @@ func newApp(p Paths, rt bindings.Runtime, page fs.FS) *App {
 	if err != nil {
 		log.Printf("content state: %v", err)
 	}
-	gs, err := global.Open(p.Global)
+	gs, err := global.Open(p.Global, global.FromLocale(systemLocale()))
 	if err != nil {
 		log.Printf("global config: %v", err)
 	}
