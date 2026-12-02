@@ -7,10 +7,11 @@ sounds/wrongGuess.mp3	AudioClip	wrongGuess	268
 sprites/arrowLeft.png	Sprite	arrowLeft	350
 sprites/arrowNew.png	Sprite	arrowNew	410
 sprites/commonBorder.png	Sprite	commonBorder	527
-icons/iconImageRoulette.png	Sprite	iconImageRoulette	342
 icons/iconImageViewer.png	Sprite	iconImageViewer	525
 icons/iconSettings.png	Sprite	iconSettings	397
 sprites/contorlWindow.png	Sprite	contorlWindow	411
 sprites/commonBorderBookmark.png	Sprite	commonBorderBookmark	353
 sprites/commonBorderFill.png	Sprite	commonBorderFill	380
 sprites/UICheckMark.png	Sprite	UICheckMark	118
+icons/iconRandomizer.png	Sprite	iconRandomizer	456
+icons/iconYoutubeSettings.png	Sprite	iconYoutubeSettings	333

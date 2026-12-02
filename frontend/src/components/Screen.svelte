@@ -10,7 +10,7 @@
   import type {Snippet} from 'svelte'
   import WorkWindow from './WorkWindow.svelte'
   import {scaleCanvas} from '../lib/scaler'
-  import {ariaCurrent, go, iconSize, PAGES, START_PAGE, type PageId} from '../lib/nav'
+  import {ariaCurrent, go, ICON_SIZE, PAGES, START_PAGE, type PageId} from '../lib/nav'
   import {t} from '../lib/i18n'
   import type {State} from '../lib/model'
   import type {Frame} from '../lib/animator'
@@ -72,9 +72,8 @@
           ><img
               src={p.icon}
               alt=""
-              class:pixel={p.pixel}
-              width={iconSize(p)}
-              height={iconSize(p)}
+              width={ICON_SIZE}
+              height={ICON_SIZE}
               draggable="false"
             /></button>
         {/each}
@@ -179,13 +178,9 @@
     pointer-events: none;
   }
 
-  /* Rulka's pixel art stays sharp; the OBS logo is a vector. */
-  .nav img.pixel {
+  /* Rulka's pixel art stays sharp. */
+  .nav img {
     image-rendering: pixelated;
-  }
-
-  .nav img:not(.pixel) {
-    image-rendering: auto;
   }
 
   .nav button:hover img,

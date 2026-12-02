@@ -65,12 +65,19 @@ test.describe('screen frame at 1920x1080', () => {
       // Loaded, not a broken image.
       expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), name).toBe(true)
     }
-    // Rulka's icons: 64 x 64, sharp pixels; the OBS logo is smaller and smooth.
+    // Rulka's icons: 64 x 64, sharp pixels.
     const icons = page.locator('[data-el="PanelNav"] img')
     const looks = await icons.evaluateAll((list) =>
       list.map((i) => [i.getBoundingClientRect().width, getComputedStyle(i).imageRendering]),
     )
-    expect(looks).toEqual([[64, 'pixelated'], [64, 'pixelated'], [64, 'pixelated'], [40, 'auto']])
+    expect(looks).toEqual(Array(4).fill([64, 'pixelated']))
+    const files = await icons.evaluateAll((list) => list.map((i) => (i as HTMLImageElement).src.split('/').pop()))
+    expect(files.map((f) => f!.replace(/\?.*$/, ''))).toEqual([
+      'iconRandomizer.png',
+      'iconImageViewer.png',
+      'iconSettings.png',
+      'iconYoutubeSettings.png',
+    ])
     await expect(page.locator('[aria-current="page"]')).toHaveAttribute('data-el', 'NavHome')
     const nav = await box(page, 'PanelNav')
     for (const [name] of NAV) {

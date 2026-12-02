@@ -1,6 +1,6 @@
 # Assets
 
-Assets of Rulka's Image Roulette module, copied into `frontend/src/assets/`. All of them come from Rulka by Amanwaf (see `NOTICE`), except the fonts and the OBS logo.
+Assets of Rulka's Image Roulette module, copied into `frontend/src/assets/`. All of them come from Rulka by Amanwaf (see `NOTICE`), except the fonts.
 
 ## How they are made
 
@@ -62,17 +62,14 @@ Wine Tahoma has Tahoma's metrics, so text keeps its size and line breaks. CSS sh
 | `sprites/commonBorderBookmark.png` | Sprite `commonBorderBookmark` | `sharedassets0.assets` #353 | 48×48 | 14 12 14 15 | Rulka's module tabs (`TabController`); nav tabs (`lib/look.ts`) |
 | `sprites/commonBorderFill.png` | Sprite `commonBorderFill` | `sharedassets0.assets` #380 | 48×48 | 14 14 14 14 | Primary buttons, tinted `#a9af47` (`lib/look.ts`) |
 | `sprites/UICheckMark.png` | Sprite `UICheckMark` | `resources.assets` #118 | 11×11 |  | Check box mark, drawn 2× as a mask (`lib/look.ts`) |
-| `icons/iconImageRoulette.png` | Sprite `iconImageRoulette` | `sharedassets0.assets` #342 | 64×64 |  | Nav button Home (`lib/nav.ts`); Rulka's `MainTab` |
 | `icons/iconImageViewer.png` | Sprite `iconImageViewer` | `sharedassets0.assets` #525 | 64×64 |  | Nav button Images (`lib/nav.ts`); Rulka's `Tab1` |
 | `icons/iconSettings.png` | Sprite `iconSettings` | `sharedassets0.assets` #397 | 64×64 |  | Nav button Settings (`lib/nav.ts`) |
+| `icons/iconRandomizer.png` | Sprite `iconRandomizer` | `sharedassets0.assets` #456 | 64×64 |  | Nav button Home (`lib/nav.ts`); Rulka's Randomizer module |
+| `icons/iconYoutubeSettings.png` | Sprite `iconYoutubeSettings` | `sharedassets0.assets` #333 | 64×64 |  | Nav button OBS (`lib/nav.ts`); Rulka's YouTube settings |
 
 ## Not from Rulka
 
-| File | Source | Size | License | Used by |
-|------|--------|------|---------|---------|
-| `icons/obs-logo.svg` | OBS Studio, `frontend/cmake/linux/icons/obs-logo-scalable.svg` at commit `6b658101861d406e6e5c0e2d3c99fa094a0bfde4` | viewBox 993×993 | GPL-2.0-or-later; the OBS name and logo are trademarks of the OBS Project | Nav button OBS (`lib/nav.ts`), drawn 40×40 |
-
-The OBS logo was downloaded alone from `https://raw.githubusercontent.com/obsproject/obs-studio/6b658101861d406e6e5c0e2d3c99fa094a0bfde4/frontend/cmake/linux/icons/obs-logo-scalable.svg` and copied unchanged (SHA-256 `d879e0ce0d6a181af4fe5582230f63a70f3ed5ff33a09debe0ddd83b239f4b2b`). It is a plain Illustrator export: paths, gradients and clip paths, no script, no event handler, no external reference. It only labels the button of the OBS page.
+None. The OBS Studio logo used by v0.1.0 was replaced by `iconYoutubeSettings` (owner, 2026-12-02).
 
 ## App icon
 

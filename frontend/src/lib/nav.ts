@@ -1,9 +1,9 @@
 // Panel pages and the navigation rule (ADR 017 §3).
 // Icon buttons in one row (P7.4); only the open page is mounted.
-import iconImageRoulette from '../assets/icons/iconImageRoulette.png'
 import iconImageViewer from '../assets/icons/iconImageViewer.png'
+import iconRandomizer from '../assets/icons/iconRandomizer.png'
 import iconSettings from '../assets/icons/iconSettings.png'
-import obsLogo from '../assets/icons/obs-logo.svg'
+import iconYoutubeSettings from '../assets/icons/iconYoutubeSettings.png'
 
 export type PageId = 'home' | 'images' | 'settings' | 'obs'
 
@@ -13,23 +13,18 @@ export interface NavPage {
   label: string
   // data-el of the nav button.
   el: string
-  // Icon url.
+  // Icon url: a Rulka sprite, drawn at ICON_SIZE with sharp pixels.
   icon: string
-  // Pixel art: drawn at 64 x 64 with sharp pixels (Rulka's sprites).
-  // Else a vector logo, drawn at OBS_SIZE.
-  pixel: boolean
 }
 
 // Rulka's icon sprites are 64 x 64, margin included (wiki Assets).
 export const ICON_SIZE = 64
-// The OBS logo matches the drawn part of Rulka's icons (about 40 px).
-export const OBS_SIZE = 40
 
 export const PAGES: readonly NavPage[] = [
-  {id: 'home', label: 'PORT_NAV_HOME', el: 'NavHome', icon: iconImageRoulette, pixel: true},
-  {id: 'images', label: 'PORT_NAV_IMAGES', el: 'NavImages', icon: iconImageViewer, pixel: true},
-  {id: 'settings', label: 'PORT_NAV_SETTINGS', el: 'NavSettings', icon: iconSettings, pixel: true},
-  {id: 'obs', label: 'PORT_NAV_OBS', el: 'NavObs', icon: obsLogo, pixel: false},
+  {id: 'home', label: 'PORT_NAV_HOME', el: 'NavHome', icon: iconRandomizer},
+  {id: 'images', label: 'PORT_NAV_IMAGES', el: 'NavImages', icon: iconImageViewer},
+  {id: 'settings', label: 'PORT_NAV_SETTINGS', el: 'NavSettings', icon: iconSettings},
+  {id: 'obs', label: 'PORT_NAV_OBS', el: 'NavObs', icon: iconYoutubeSettings},
 ]
 
 // Page open on start.
@@ -47,9 +42,4 @@ export function go(current: PageId, next: unknown): PageId {
 // `aria-current` of the nav button for `id`.
 export function ariaCurrent(open: PageId, id: PageId): 'page' | undefined {
   return open === id ? 'page' : undefined
-}
-
-// Drawn size of a nav icon, in reference px.
-export function iconSize(p: NavPage): number {
-  return p.pixel ? ICON_SIZE : OBS_SIZE
 }

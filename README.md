@@ -92,6 +92,5 @@ wails build                 # Linux: wails build -tags webkit2_41 -o rulka
 ## Credits and license
 
 * [Rulka](https://amanwaf.itch.io/rulka) by Amanwaf: the original app. Its sounds, sprites and icons used here are listed in [NOTICE](NOTICE); all rights in them remain with Amanwaf.
-* The OBS Studio logo labels the OBS page; it belongs to the OBS Project (GPLv2+), see [NOTICE](NOTICE). This project is not affiliated with OBS.
 * Wine Tahoma font (LGPL 2.1+) and other third-party parts: [NOTICE](NOTICE).
 * This project: GPLv3, see [LICENSE](LICENSE).

@@ -29,8 +29,7 @@ describe('Screen', () => {
     expect(buttons.map((b) => b.textContent!.trim())).toEqual(['', '', '', ''])
     const imgs = buttons.map((b) => b.querySelector('img')!)
     expect(imgs.map((i) => i.alt)).toEqual(['', '', '', ''])
-    expect(imgs.map((i) => i.classList.contains('pixel'))).toEqual([true, true, true, false])
-    expect(imgs.map((i) => i.getAttribute('width'))).toEqual(['64', '64', '64', '40'])
+    expect(imgs.map((i) => i.getAttribute('width'))).toEqual(['64', '64', '64', '64'])
   })
 
   it('opens Home and mounts only the open page', async () => {

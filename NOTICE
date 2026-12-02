@@ -97,9 +97,10 @@ sprites/contorlWindow.png                 Sprite contorlWindow
 sprites/commonBorderBookmark.png          Sprite commonBorderBookmark
 sprites/commonBorderFill.png              Sprite commonBorderFill
 sprites/UICheckMark.png                   Sprite UICheckMark
-icons/iconImageRoulette.png               Sprite iconImageRoulette
 icons/iconImageViewer.png                 Sprite iconImageViewer
 icons/iconSettings.png                    Sprite iconSettings
+icons/iconRandomizer.png                  Sprite iconRandomizer
+icons/iconYoutubeSettings.png             Sprite iconYoutubeSettings
 
 Test fixture outside frontend/src/assets/:
 
@@ -132,22 +133,7 @@ taken as visual references for the port (see docs/wiki/Reference-Captures.md).
 All rights in what they show remain with Amanwaf.
 
 
-7. OBS Studio logo
-==================
-
-frontend/src/assets/icons/obs-logo.svg is the OBS Studio logo, unchanged.
-Source: https://github.com/obsproject/obs-studio
-File:   frontend/cmake/linux/icons/obs-logo-scalable.svg
-Commit: 6b658101861d406e6e5c0e2d3c99fa094a0bfde4
-URL:    https://raw.githubusercontent.com/obsproject/obs-studio/6b658101861d406e6e5c0e2d3c99fa094a0bfde4/frontend/cmake/linux/icons/obs-logo-scalable.svg
-OBS Studio is Copyright (C) the OBS Project and contributors,
-licensed under the GNU General Public License v2.0 or later.
-The OBS name and logo are trademarks of the OBS Project.
-This project is not affiliated with or endorsed by the OBS Project.
-The logo is used only to label the button that opens the OBS page.
-
-
-8. Test images
+7. Test images
 ==============
 
 frontend/test/ref-images/img01.png ... img10.png are test images made
@@ -159,7 +145,7 @@ Aileron is released as CC0 1.0 ("No Rights Reserved",
 https://creativecommons.org/publicdomain/zero/1.0/).
 
 
-9. README screenshot
+8. README screenshot
 ====================
 
 docs/screenshots/home.png is a screenshot of this port, made by the
