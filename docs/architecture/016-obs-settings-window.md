@@ -14,7 +14,7 @@
    3. `overlay.json` saved at once (ADR 015 §4).
 2. Rulka has no overlay UI; nothing to copy.
 3. The port must still look like Rulka (CLAUDE.md §1.3).
-4. The panel has six bookmarks (Layout-Spec "Tabs").
+4. The panel has six bookmarks (Rulka's module tabs).
    1. Tabs 2–4 have no window in the module.
    2. Their icons exist but are hidden.
    3. Rulka hides every window on a click; the port ignores it.
@@ -128,7 +128,7 @@ Use options 1, 4, 7, 9 and 11.
    4. `TestFrontendOverlayLimits` checks the limits and defaults in `obs.ts`.
 9. Strings.
    1. Port-only keys in `frontend/src/i18n/port.json`, prefix `PORT_`.
-   2. `make re-strings` does not write that file.
+   2. No generator writes that file.
    3. `lib/i18n.ts` merges it over Rulka's tables.
 10. Preview (P4.6).
     1. `components/ObsPreview.svelte`, `data-el="ObsPreview"`.

@@ -1,7 +1,6 @@
 // Package random picks the image for each new roulette cell.
 //
 // It ports Rulka's ContentFiller and ContentRandomizer.
-// See docs/wiki/Mechanics.md §3 and §4.
 // A Filler is not safe for concurrent use; the roulette service owns it.
 package random
 

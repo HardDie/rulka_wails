@@ -78,7 +78,7 @@ for (const rot of [0, 90]) {
       await info.attach('port winner', {body: end, contentType: 'image/png'})
 
       for (const [name, file] of [['reference mid-spin', REF[rot][0]], ['reference winner', REF[rot][1]]]) {
-        const ref = readFileSync(fileURLToPath(new URL(`../../docs/wiki/images/${file}`, import.meta.url)))
+        const ref = readFileSync(fileURLToPath(new URL(`../test/ref-captures/${file}`, import.meta.url)))
         await info.attach(name, {body: ref, contentType: 'image/png'})
       }
     })

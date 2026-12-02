@@ -16,7 +16,7 @@ export interface CanvasSize {
   height: number
 }
 
-// Rulka's MainMenuCanvas: 1920x1080, match = 0 (Layout-Spec "Canvas").
+// Rulka's MainMenuCanvas: 1920x1080, match = 0.
 export const RULKA_SCALER: ScalerConfig = {refWidth: 1920, refHeight: 1080, match: 0}
 
 // Scale and canvas size for a screen of `width` x `height` px.

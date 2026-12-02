@@ -1,5 +1,5 @@
 /* Design tokens of the Image Roulette screen.
-   Source: docs/wiki/Layout-Spec.md. Sizes are reference px (1920x1080 canvas). */
+   Values match Rulka's module screen. Sizes are reference px (1920x1080 canvas). */
 
 @font-face {
   font-family: 'Wine Tahoma';

@@ -23,7 +23,7 @@
    1. Won.
    2. Wine's clone, metric-compatible with Tahoma.
    3. LGPL-2.1-or-later; may ship in a GPLv3 repo.
-   4. Ships with Whisky, so `assets.sh` copies it from there.
+   4. Ships with Whisky; copied from there.
 2. **Commit Microsoft Tahoma from Rulka**
    1. Lost: not ours to redistribute.
 3. **System font only (`font-family: Tahoma`)**

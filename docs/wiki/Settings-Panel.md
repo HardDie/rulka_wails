@@ -63,7 +63,7 @@ Strings: `PORT_SET_*` in `port.json` (ADR 017 §10). The "Order" and "Size" hint
 * Nothing is clamped in the frontend. Out of range or empty: red border, `Allowed: min–max` below, and Save is disabled. Go still clamps (defence).
 * `data-el` is the field id: `moveSpeed`, `cellCount`, `paddingLeft`, `fieldTop`, `volume:ROLL_WINNER_IMG`, ….
 * Volumes show percent; the config holds value / 100. A missing sound entry is added (`SOUND_BUTTON_STOP_CLICK_IMG` is not in the defaults).
-* Arrow size (`arrowSize`, P7.3) shows percent of the cell height; the config holds `arrowConfig.cellCoverage` = value / 100. Range 1–100, default 50, as Rulka's `ArrowSize` field. Go clamps it to 0.01–1 (`ArrowCoverageMin`, `ArrowCoverageMax`); pivot and attach point stay forced.
+* Arrow size (`arrowSize`, P7.3) shows percent of the cell height; the config holds `arrowConfig.cellCoverage` = value / 100. Range 1–100, default 50. Go clamps it to 0.01–1 (`ArrowCoverageMin`, `ArrowCoverageMax`); pivot and attach point stay forced.
 * `LIMITS` in `form.ts` mirrors `internal/config/clamp.go` and the overlay port range; `TestFrontendLimits` in `app_test.go` checks them, and `WORK_WIDTH` / `WORK_HEIGHT` in `overlay.ts` against `roulette.WorkWidth` / `WorkHeight`.
 
 ## Cell count
@@ -77,7 +77,7 @@ Strings: `PORT_SET_*` in `port.json` (ADR 017 §10). The "Order" and "Size" hint
 
 ## Auto-roll timer
 
-Removed in P7.2 (ADR 018, which supersedes ADR 014). Rulka's timer is described in [Mechanics](Mechanics) §9; the port has no timer card, bindings or state.
+Removed in P7.2 (ADR 018, which supersedes ADR 014). The port has no timer card, bindings or state.
 
 ## Removed in P6.5
 
@@ -90,7 +90,7 @@ Removed in P7.2 (ADR 018, which supersedes ADR 014). Rulka's timer is described 
 ## Removed in P6.7
 
 * Go: Alternate cell mode in `internal/roulette` (`Cell.odd`, the sprite counter); `Config.Sprite`; arrow geometry and color limits in `internal/config` (the arrow size limit came back in P7.3).
-* `Clamp()` forces the removed fields; see [Config](Config) "For the port" item 7.
+* `Clamp()` forces the removed fields; see [Config](Config) "For the port" item 5.
 * Frontend: `CellMode.Alternate`, `colorHex`, `spriteColors`, `stripColors` of `lib/strip.ts`; the arrow tint of `RouletteStrip.svelte`.
 * Assets: all of `assets/icons/` and the panel-only sprites (63 files). `TestAssetsAreReferenced` (`assets_doc_test.go`) fails on any asset no source references.
 

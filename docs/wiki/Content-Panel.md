@@ -1,6 +1,6 @@
 # Content panel
 
-The Images page of the panel (P6.4); since P7.2 it is the only place that loads images (ADR 018). Decision record: ADR 017 §6 (`docs/architecture/017-simple-settings.md`). It replaced Rulka's tab 1 window (`ContentViewerWindow`) and its `Viewer` list over the work window (P3.4, ADR 011, now superseded).
+The Images page of the panel (P6.4); since P7.2 it is the only place that loads images (ADR 018). Decision record: ADR 017 §6 (`docs/architecture/017-simple-settings.md`). It replaced the port's earlier Rulka-style list window over the work window (P3.4, ADR 011, now superseded).
 
 ## Files
 
@@ -19,19 +19,19 @@ The Images page of the panel (P6.4); since P7.2 it is the only place that loads 
 * Thumbnails follow image filtering (`imageParameters.filtation`): `image-rendering` `auto` when on, `pixelated` when off, like the cells.
 * Thumbnails are `loading="lazy"` and `decoding="async"`. P3.4 saw lazy images hang while the old list was mounted but hidden; now only the open page is mounted, and `images.spec.ts` checks that the first and, after scrolling, the 300th thumbnail load. The server caps `/img/{id}` at 1600 px.
 * 300 rows render and scroll without windowing; none was added.
-* Since P8.3 (ADR 020) the list has no frame of its own; each row is a Rulka list row: `commonBorder` tinted `#133b17` (Rulka's `ContentElementView`), 4 px apart.
+* Since P8.3 (ADR 020) the list has no frame of its own; each row is a Rulka list row: `commonBorder` tinted `#133b17` (Rulka's list row color), 4 px apart.
 * An empty list shows one line, `ImagesEmpty` ("No images loaded").
 * Text: `PORT_IMAGES_*` in `port.json`; the load buttons and the count label reuse `PORT_HOME_*`.
 
 ## Load results
 
-* Rulka shows no message for a busy load (it ignores the click) or for files that fail to decode (dropped silently). The port shows nothing either; `LoadResult` is dropped.
-* Rulka shows a loading cursor (`CursorManager.StartLoading`) while images load. The port sets `cursor: progress` on the page while `state.loading` is true.
+* A busy load (the click is ignored) and files that fail to decode (dropped) show no message, as in Rulka; `LoadResult` is dropped.
+* The page sets `cursor: progress` while `state.loading` is true, like Rulka's loading cursor.
 * A cancelled picker clears the list (bindings call `Clear()`), as in Rulka (UC-06). The e2e mock does the same when `window.__wailsPickerCancel` is set.
 
 ## Dropped: saved lists
 
-Rulka's `ContentViewer` is a `DataStore<ContentList>` that saves named lists (`FileName`, the list's save button, `StoreWindow`). The port never had a backend for it; P3.4 drew the controls inert. They went with the old window in P6.4.
+Rulka can save named image lists. The port never had a backend for it; P3.4 drew the controls inert. They went with the old window in P6.4.
 
 ## Tests
 

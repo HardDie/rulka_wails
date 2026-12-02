@@ -1,7 +1,6 @@
 // Package fit places an image inside a roulette cell.
 //
 // It follows Rulka's ImageCell.SetContentSize and ResizeImage.
-// See docs/wiki/Mechanics.md §6 and §8.
 //
 // Coordinates are CSS-like: px, origin at the top-left of the cell's
 // upright view, y down. The view counter-rotates, so images stay upright

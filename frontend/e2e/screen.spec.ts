@@ -5,7 +5,7 @@ import {expect, test} from './fixtures'
 import type {Page} from '@playwright/test'
 
 // Expected boxes (x, y, w, h) at the reference resolution 1920x1080.
-// Work window: docs/wiki/Layout-Spec.md, column "Rect"; CellsContainer uses the runtime field (10 each side).
+// Work window: Rulka's module boxes; CellsContainer uses the runtime field (10 each side).
 // Panel: ADR 017 §2 (right 20, width 480, top 20, bottom 20; 1 px border; nav 64 px).
 const BOXES: [string, number, number, number, number][] = [
   ['Canvas', 0, 0, 1920, 1080],
@@ -165,7 +165,7 @@ test.describe('screen frame at the capture size 1344x756', () => {
     await page.evaluate(() => document.fonts.ready)
     const shot = await page.screenshot({path: info.outputPath('screen-idle-empty.png')})
     await info.attach('port', {body: shot, contentType: 'image/png'})
-    const ref = readFileSync(fileURLToPath(new URL('../../docs/wiki/images/ref-idle-empty.png', import.meta.url)))
+    const ref = readFileSync(fileURLToPath(new URL('../test/ref-captures/ref-idle-empty.png', import.meta.url)))
     await info.attach('reference', {body: ref, contentType: 'image/png'})
   })
 })

@@ -44,7 +44,7 @@ async function box(page: Page | FrameLocator, name: string) {
   return b
 }
 
-// The work window boxes of the app at 1920x1080 (screen.spec.ts, Layout-Spec.md).
+// The work window boxes of the app at 1920x1080 (screen.spec.ts).
 const APP_BOXES: [string, number, number, number, number][] = [
   ['WorkWindow', 20, 20, 1386, 1040],
   ['View', 20, 20, 1386, 1040],

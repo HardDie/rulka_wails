@@ -3,7 +3,7 @@
 //
 // Frame: the work window's own box before its rotation ("local"), in
 // reference px, CSS-like (origin top-left, y down). At 90° and 270° it is
-// the work window with width and height swapped (Mechanics §8).
+// the work window with width and height swapped.
 // Cell positions come from spin.ts (y up, 0 = field centre line).
 import {cellY, step, top} from './spin'
 import type {Config, Entry, State} from './model'

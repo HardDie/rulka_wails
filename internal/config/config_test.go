@@ -355,7 +355,7 @@ func TestCellsCount(t *testing.T) {
 	if n := d.CellsCount(1020); n != 5 {
 		t.Errorf("CellsCount(1020) = %d, want 5", n)
 	}
-	// Rotated field (Mechanics: 1366 long gives 7 cells of 187).
+	// Rotated field: 1366 long gives 7 cells of 187.
 	if n := d.CellsCount(1366); n != 7 {
 		t.Errorf("CellsCount(1366) = %d, want 7", n)
 	}

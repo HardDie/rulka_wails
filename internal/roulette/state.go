@@ -10,7 +10,6 @@ import (
 )
 
 // Work window size of the module (WorkWindow), in reference px.
-// See docs/wiki/Layout-Spec.md.
 const (
 	WorkWidth  = 1386
 	WorkHeight = 1040

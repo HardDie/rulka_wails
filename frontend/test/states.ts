@@ -4,7 +4,7 @@ import type {State} from '../src/lib/model'
 import {initialTouched, range, roll, type Plan} from '../src/lib/spin'
 import defaultConfig from './default-config.json' with {type: 'json'}
 
-// The ten test images of the reference captures (scripts/re/ref-images.py).
+// The ten test images of the reference captures (scripts/ref-images.py).
 export const REF_COLORS = ['e6194b', '3cb44b', 'ffe119', '4363d8', 'f58231', '911eb4', '46f0f0', 'f032e6', 'bcf60c', 'fabebe']
 
 export const refSize = (id: number) => (id % 2 ? {w: 600, h: 400} : {w: 300, h: 450})

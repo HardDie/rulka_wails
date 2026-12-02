@@ -50,18 +50,6 @@ Rules for agents and contributors.
 
 ## 5. Source app
 
-1. Install path under Whisky:
-   `~/Library/Containers/com.isaacmarovitz.Whisky/Bottles/3A0817B3-B52C-49B3-BEF2-659CBE97148A/drive_c/Rulka/`
-2. Unity build, Mono backend.
-3. Code: `Rulka_Data/Managed/Assembly-CSharp.dll`.
-4. Assets: `Rulka_Data/data.unity3d`, `sharedassets0.resource`.
-5. Strings: `Rulka_Data/LocalizationRU.xml`, `LocalizationEN.xml`.
-6. Key classes:
-   1. `ImageRouletteController`, `ImageRoulette`, `ImageCell`.
-   2. `Roulette`, `RouletteCell`, `RouletteController`.
-   3. `RouletteConfig`, `ImageParameters`, `RouletteRandomMode`.
-   4. `ContentFiller`, `ContentViewer`, `AssetsLoader`.
-   5. `RouletteArrow`, `RouletteArrowController`, `AudioPlayer`.
 7. Upstream: <https://amanwaf.itch.io/rulka>, by Amanwaf.
    1. Free download, Windows only.
    2. The page states no license.
@@ -70,21 +58,10 @@ Rules for agents and contributors.
 
 ## 6. Reverse engineering
 
-1. Code: REA MCP server, <https://github.com/morluto/rea>.
-   1. Install: `npx rea-agents setup`, pick Claude Code.
-   2. Needs Node 22.23.4+, 24.22.1+ or 26.12.1+.
-   3. .NET: built-in `inspect-managed-members`; C# text from ILSpy.
-   4. Fallback: `scripts/re/decompile.sh` (ILSpy only).
-2. Assets: `scripts/re/assets.sh` + `assets.py`, UnityPy.
-   1. REA does not read Unity asset bundles.
-   2. UnityPy pinned to 1.25.4 in a venv under `re/.venv`.
-   3. Always run Python with `-I`: the bundles are not ours.
-   4. Audio to WAV, then mono MP3 by `ffmpeg`.
-   5. TypeTreeGeneratorAPI 0.0.10 rebuilds stripped typetrees.
-   6. `scripts/re/used-assets.tsv` lists the copied assets.
-3. Raw output goes to `re/` and is git-ignored.
+1. Removed by owner decision (2026-12-02).
+   1. No RE tooling, `make re-*` targets or RE wiki pages.
+   2. A local `re/` folder stays git-ignored.
 4. Only assets the port uses are copied into `frontend/src/assets/`.
-5. Findings go to `docs/wiki/`.
 6. `NOTICE` lists every copied asset and its source name.
 
 ## 7. Workflow
@@ -103,5 +80,5 @@ Rules for agents and contributors.
 1. `README.md`: users.
 2. `docs/architecture/`: ADRs.
 3. `docs/use-cases/`: user-visible scenarios.
-4. `docs/wiki/`: developer notes, including RE findings.
+4. `docs/wiki/`: developer notes.
 5. `docs/roadmap/`: phases and sub-steps.

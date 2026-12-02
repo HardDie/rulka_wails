@@ -13,7 +13,7 @@ import type {State} from '../src/lib/model'
 // The work window at the capture size 1344x756: (20, 20, 1386, 1040) x 0.7.
 const CLIP = {x: 14, y: 14, width: 970, height: 728}
 // Per-pixel color threshold (pixelmatch scale) and match radius in px.
-// The captures went through JPEG (Reference-Captures.md) and Unity scales
+// The captures went through JPEG and Unity scales
 // images with its own filter: soft edges and 1 px shifts must pass.
 const THRESHOLD = 0.15
 const RADIUS = 1
@@ -80,7 +80,7 @@ const CASES: Case[] = [
 const fixture = (id: number) =>
   readFileSync(fileURLToPath(new URL(`../test/ref-images/img${String(id).padStart(2, '0')}.png`, import.meta.url)))
 
-const reference = (file: string) => readFileSync(fileURLToPath(new URL(`../../docs/wiki/images/${file}`, import.meta.url)))
+const reference = (file: string) => readFileSync(fileURLToPath(new URL(`../test/ref-captures/${file}`, import.meta.url)))
 
 // Decodes both PNGs in the page, crops the reference to CLIP and diffs them.
 // Returns the counts and the diff picture as base64 PNG.
@@ -120,7 +120,7 @@ async function compare(page: Page, port: Buffer, ref: Buffer, mask: Rect[]) {
 
 // Opens the app on the real test images and shoots the work window.
 async function shoot(page: Page, st: State): Promise<Buffer> {
-  // Byte-identical to the images Rulka showed (scripts/re/ref-images.py).
+  // Byte-identical to the images Rulka showed (scripts/ref-images.py).
   await page.route('**/img/*', (route) => {
     const id = Number(new URL(route.request().url()).pathname.split('/').pop())
     return route.fulfill({contentType: 'image/png', body: fixture(id)})

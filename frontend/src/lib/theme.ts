@@ -1,4 +1,4 @@
-// Sprite tints of the work window (Layout-Spec "Runtime colors").
+// Sprite tints of the work window (Rulka's default colors).
 // Colors are not configurable (ADR 017 §12): Go forces the default
 // customSprites, so these constants are what Rulka draws by default.
 // The arrows' default tint is white, so they are drawn untinted.

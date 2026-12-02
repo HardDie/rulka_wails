@@ -1,44 +1,26 @@
 # Assets
 
-Assets of Rulka's Image Roulette module, copied into `frontend/src/assets/`. All of them come from Rulka by Amanwaf (see `NOTICE`), except the fonts.
+Assets under `frontend/src/assets/`. All of them come from Rulka by Amanwaf (see `NOTICE`), except the fonts. Sounds were re-encoded to mono MP3.
 
-## How they are made
-
-```sh
-make re-assets      # scripts/re/assets.sh "$RULKA_DIR"
-```
-
-1. `scripts/re/assets.py` dumps every Texture2D, Sprite, AudioClip and Font of Rulka into `re/assets/` and writes `re/assets/index.tsv`.
-2. `scripts/re/used-assets.tsv` lists what the port uses, by type and path ID (names repeat in Rulka, path IDs do not).
-3. `assets.sh` copies those files. Sprites stay PNG; audio becomes mono MP3 (`ffmpeg -ac 1 -q:a 4`).
-
-The list was built from the module's scene dump (`make re-layout`, see [Layout spec](Layout-Spec)): every Sprite and AudioClip that a component of `ImageRouletteModule`, its cell prefab `ImageCell`, the list row `ContentElementView#1733` or the file button `TextFileButton` references. Since P6.7 (ADR 017 §13.3) only what the work window, the OBS page and the sounds use is kept: the panel's icons and sprites went with Rulka's panel. P7.4 (owner decision 2026-12-01) brought three Rulka icons back for the nav buttons. P8.3 (ADR 020) brought four frame sprites back for the panel's Rulka look: `contorlWindow`, `commonBorderBookmark`, `commonBorderFill` and `UICheckMark`; `commonBorder` now also frames the panel, the cards, the list rows and the dialog. `TestAssetsAreReferenced` in `assets_doc_test.go` fails when a file under `frontend/src/assets/` is not referenced by app source.
-
-### UnityPy notes
-
-* Rulka's MonoBehaviours carry no typetrees. `scripts/re/unity.py` rebuilds them from `Rulka_Data/Managed/*.dll` with TypeTreeGeneratorAPI 0.0.10 (same author as UnityPy).
-* That generator has two bugs, patched in `unity.py`: the align flag of the MonoBehaviour header sits on `m_GameObject` instead of `m_Enabled`, and `List<string>` is typed `string` instead of `vector`.
-* Audio data lives in `Rulka_Data/sharedassets0.resource`; it must be loaded next to `data.unity3d`.
-* The Unity version (2021.3.45f2) is read from the `data.unity3d` header.
-* Some sprites are tight-packed: UnityPy's `Sprite.image` crops them to their texture rect (e.g. `iconImageRoulette` comes out 43×45). Unity's Image draws the whole sprite rect, margin included, so `assets.py` pads each sprite back to `m_Rect` at `m_RD.textureRectOffset`. Without it the tab icons and the save icon render too large.
+Only what the work window, the OBS page, the panel's Rulka look and the sounds use is kept (ADR 017 §13.3, ADR 020). `TestAssetsDocMatchesFiles` in `assets_doc_test.go` checks that the table under Files lists exactly the files on disk; `TestAssetsAreReferenced` fails when a file under `frontend/src/assets/` is not referenced by app source.
 
 ## Sounds
 
-Rulka plays sounds by ID. The module's `AudioStore` binds each ID to a default clip; a user may replace it in the customization tab. The port plays only the default clips: own sound files are removed (ADR 017 §12).
+The port plays only the default clips: own sound files are removed (ADR 017 §12). Volumes come from `config.customSounds[].volume` (see [Spin animation](Spin-Animation)).
 
-| Sound ID | Default clip | Played when |
-|----------|--------------|-------------|
-| `ARROW_SOUND_IMG` | `arrowImpact` | A cell passes the arrows (`RouletteArrow.Trigger`) |
-| `ROLL_MUSIC_IMG` | none (silent) | Spin starts (`Roulette.Roll`) |
-| `ROLL_WINNER_IMG` | `rouletteStop` | Winner announced (`Roulette.AnnounceWinner`) |
-| `BACKGROUND_MUSIC_IMG` | `rollMusic` | Module shown; loops (`GameModule.PlayMusic`) |
-| `SOUND_BUTTON_STOP_CLICK_IMG` | `wrongGuess` | Stop button click (`ClickSound`) |
+| Sound ID | Clip | Played when |
+|----------|------|-------------|
+| `ARROW_SOUND_IMG` | `arrowImpact` | A cell passes the arrows, once per active arrow |
+| `ROLL_MUSIC_IMG` | none (silent) | Spin starts |
+| `ROLL_WINNER_IMG` | `rouletteStop` | Winner announced |
+| `BACKGROUND_MUSIC_IMG` | `rollMusic` | App start; loops |
+| `SOUND_BUTTON_STOP_CLICK_IMG` | `wrongGuess` | Stop button click |
 
-Rulka's store also lists `SOUND_TIMER_STOP_IMG` (clip `buttonClick`), and its timers fall back to the common clips `ButtonClick`, `TimerStart` and `TimerStop` (`GlobalConfig.commonClips`). The port has no auto-roll timer since P7.2 (ADR 018), so those three clips are not copied.
+The port has no auto-roll timer since P7.2 (ADR 018), so no timer clips are copied.
 
 ## Fonts
 
-Rulka renders all module text with the TextMeshPro asset `TAHOMA SDF`, made from Microsoft Tahoma (`re/assets/fonts/tahoma.ttf`, signed by Microsoft). Microsoft's font may not be redistributed, so it is not copied (ADR 002, `docs/architecture/002-wine-tahoma-font.md`).
+Rulka draws its text with Microsoft Tahoma. Microsoft's font may not be redistributed, so it is not copied (ADR 002, `docs/architecture/002-wine-tahoma-font.md`).
 
 | File | Source | License |
 |------|--------|---------|
@@ -49,23 +31,23 @@ Wine Tahoma has Tahoma's metrics, so text keeps its size and line breaks. CSS sh
 
 ## Files
 
-| File | Rulka name | Source | Size | 9-slice (l b r t) | Used by |
-|------|------------|--------|------|-------------------|---------|
-| `sounds/arrowImpact.mp3` | AudioClip `arrowImpact` | `sharedassets0.assets` #270 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/ARROW_SOUND |
-| `sounds/rollMusic.mp3` | AudioClip `rollMusic` | `sharedassets0.assets` #273 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/BACKGROUND_MUSIC |
-| `sounds/rouletteStop.mp3` | AudioClip `rouletteStop` | `sharedassets0.assets` #278 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/ROLL_WINNER |
-| `sounds/wrongGuess.mp3` | AudioClip `wrongGuess` | `sharedassets0.assets` #268 |  |  | CustomizationWindowPrefab/AudioCustomizationPart/Viewport/Mask/Content/STOP_BUTTON_CLICK |
-| `sprites/arrowLeft.png` | Sprite `arrowLeft` | `sharedassets0.assets` #350 | 122×92 |  | WorkWindow/ArrowLeft; CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor (5) |
-| `sprites/arrowNew.png` | Sprite `arrowNew` | `sharedassets0.assets` #410 | 133×99 |  | WorkWindow/ArrowRight; CustomizationWindowPrefab/ImageCustomizationPart/Viewport/Mask/Content/SpriteElementEditor (6) |
-| `sprites/commonBorder.png` | Sprite `commonBorder` | `sharedassets0.assets` #527 | 48×48 | 14 14 14 14 | WorkWindow/View/Border; SaveButton/Border (+7); panel frame, cards, list rows, invalid fields (`lib/look.ts`) |
-| `sprites/contorlWindow.png` | Sprite `contorlWindow` | `sharedassets0.assets` #411 | 100×64 | 14 13 13 13 | Rulka's input fields (MainWindow `RollSpeed` …); panel buttons, number fields, check boxes, radios (`lib/look.ts`) |
-| `sprites/commonBorderBookmark.png` | Sprite `commonBorderBookmark` | `sharedassets0.assets` #353 | 48×48 | 14 12 14 15 | Rulka's module tabs (`TabController`); nav tabs (`lib/look.ts`) |
-| `sprites/commonBorderFill.png` | Sprite `commonBorderFill` | `sharedassets0.assets` #380 | 48×48 | 14 14 14 14 | Primary buttons, tinted `#a9af47` (`lib/look.ts`) |
-| `sprites/UICheckMark.png` | Sprite `UICheckMark` | `resources.assets` #118 | 11×11 |  | Check box mark, drawn 2× as a mask (`lib/look.ts`) |
-| `icons/iconImageViewer.png` | Sprite `iconImageViewer` | `sharedassets0.assets` #525 | 64×64 |  | Nav button Images (`lib/nav.ts`); Rulka's `Tab1` |
-| `icons/iconSettings.png` | Sprite `iconSettings` | `sharedassets0.assets` #397 | 64×64 |  | Nav button Settings (`lib/nav.ts`) |
-| `icons/iconRandomizer.png` | Sprite `iconRandomizer` | `sharedassets0.assets` #456 | 64×64 |  | Nav button Home (`lib/nav.ts`); Rulka's Randomizer module |
-| `icons/iconYoutubeSettings.png` | Sprite `iconYoutubeSettings` | `sharedassets0.assets` #333 | 64×64 |  | Nav button OBS (`lib/nav.ts`); Rulka's YouTube settings |
+| File | Rulka name | Size | 9-slice (l b r t) | Used by |
+|------|------------|------|-------------------|---------|
+| `sounds/arrowImpact.mp3` | AudioClip `arrowImpact` |  |  | Arrow tick (`lib/sound.ts`) |
+| `sounds/rollMusic.mp3` | AudioClip `rollMusic` |  |  | Background music (`lib/sound.ts`) |
+| `sounds/rouletteStop.mp3` | AudioClip `rouletteStop` |  |  | Winner (`lib/sound.ts`) |
+| `sounds/wrongGuess.mp3` | AudioClip `wrongGuess` |  |  | Stop button click (`lib/sound.ts`) |
+| `sprites/arrowLeft.png` | Sprite `arrowLeft` | 122×92 |  | Left arrow of the work window |
+| `sprites/arrowNew.png` | Sprite `arrowNew` | 133×99 |  | Right arrow of the work window |
+| `sprites/commonBorder.png` | Sprite `commonBorder` | 48×48 | 14 14 14 14 | Work window frame, cell borders; panel frame, cards, list rows, invalid fields (`lib/look.ts`) |
+| `sprites/contorlWindow.png` | Sprite `contorlWindow` | 100×64 | 14 13 13 13 | Panel buttons, number fields, check boxes, radios (`lib/look.ts`) |
+| `sprites/commonBorderBookmark.png` | Sprite `commonBorderBookmark` | 48×48 | 14 12 14 15 | Nav tabs (`lib/look.ts`) |
+| `sprites/commonBorderFill.png` | Sprite `commonBorderFill` | 48×48 | 14 14 14 14 | Primary buttons, tinted `#a9af47` (`lib/look.ts`) |
+| `sprites/UICheckMark.png` | Sprite `UICheckMark` | 11×11 |  | Check box mark, drawn 2× as a mask (`lib/look.ts`) |
+| `icons/iconImageViewer.png` | Sprite `iconImageViewer` | 64×64 |  | Nav button Images (`lib/nav.ts`) |
+| `icons/iconSettings.png` | Sprite `iconSettings` | 64×64 |  | Nav button Settings (`lib/nav.ts`) |
+| `icons/iconRandomizer.png` | Sprite `iconRandomizer` | 64×64 |  | Nav button Home (`lib/nav.ts`) |
+| `icons/iconYoutubeSettings.png` | Sprite `iconYoutubeSettings` | 64×64 |  | Nav button OBS (`lib/nav.ts`) |
 
 ## Not from Rulka
 
@@ -73,4 +55,4 @@ None. The OBS Studio logo used by v0.1.0 was replaced by `iconYoutubeSettings` (
 
 ## App icon
 
-`build/appicon.png` is Rulka's own app icon (owner decision 2026-12-01). The Unity data has no player icon texture, so it comes from `Rulka.exe`: `make re-appicon` (`scripts/re/appicon.py`) takes the 256×256 image of icon group 103 and scales it 4× nearest-neighbour to 1024×1024, alpha kept. `wails build` makes the macOS `iconfile.icns` from it on every build, and `build/windows/icon.ico` when that file is missing. It is not under `frontend/src/assets/`, so it has no row above; `NOTICE` lists it.
+`build/appicon.png` is Rulka's own app icon (owner decision 2026-12-01): the 256×256 image of icon group 103 of `Rulka.exe`, scaled 4× nearest-neighbour to 1024×1024, alpha kept. `wails build` makes the macOS `iconfile.icns` from it on every build, and `build/windows/icon.ico` when that file is missing. It is not under `frontend/src/assets/`, so it has no row above; `NOTICE` lists it.

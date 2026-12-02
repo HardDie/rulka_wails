@@ -128,8 +128,8 @@ Rulka itself uses Microsoft Tahoma, which is not included here.
 6. Screenshots of Rulka
 =======================
 
-docs/wiki/images/ref-*.png are screenshots of Rulka by Amanwaf,
-taken as visual references for the port (see docs/wiki/Reference-Captures.md).
+frontend/test/ref-captures/ref-*.png are screenshots of Rulka by Amanwaf,
+taken as visual references for the port's end-to-end tests.
 All rights in what they show remain with Amanwaf.
 
 
@@ -137,7 +137,7 @@ All rights in what they show remain with Amanwaf.
 ==============
 
 frontend/test/ref-images/img01.png ... img10.png are test images made
-for this project by scripts/re/ref-images.py (Pillow 11.3.0).
+for this project by scripts/ref-images.py (Pillow 11.3.0).
 They are the pictures shown in the Rulka screenshots of section 6.
 Their digits are drawn with Pillow's built-in default font,
 Aileron Regular (https://dotcolon.net/fonts/aileron).

@@ -287,7 +287,7 @@ Use options 1, 4, 6, 10 and 12.
    5. Editing rotation or field padding recounts, as Go does.
       1. The count at the new field, then the height for that count.
    6. Go repeats the same recount on apply; the result is the same.
-   7. Vitest: 5 × 196 at defaults; 7 × 187 at 90° (wiki Mechanics §8).
+   7. Vitest: 5 × 196 at defaults; 7 × 187 at 90°.
 10. Settings page groups and fields (P6.5).
     1. Defaults and ranges from wiki Config; strings in `port.json`.
     2. Keys: `PORT_SET_<NAME>`, hint `PORT_SET_<NAME>_HINT`.
@@ -505,7 +505,7 @@ Use options 1, 4, 6, 10 and 12.
     3. Assets: one stays only if the work window, OBS page or sounds import it.
        1. Expected to go: all of `assets/icons/`.
        2. Expected to go: sprites `commonBorderBookmark`, `contorlWindow`, `InputFieldBackground`, `digitsOff`, `handle`, `slider*`.
-       3. `NOTICE`, `scripts/re/used-assets.tsv` and wiki Assets follow.
+       3. `NOTICE` and wiki Assets follow.
     4. Rulka's `ru.json` and `en.json` stay as generated; unused keys are harmless.
     5. Done in P6.7.
        1. `GridButton` and `TintedImage` went earlier (P6.5, P6.6).

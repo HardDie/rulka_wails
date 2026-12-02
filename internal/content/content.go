@@ -1,7 +1,6 @@
 // Package content is the Image Roulette image list.
 //
 // It follows Rulka's AssetsLoader, SpriteLoader and ContentViewer.
-// See docs/wiki/Mechanics.md §4 and §7.
 // A Library is not safe for concurrent use; the roulette service owns it.
 package content
 

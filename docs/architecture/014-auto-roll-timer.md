@@ -8,7 +8,7 @@
 
 ## Context
 
-1. Rulka's module has an auto-roll timer (Mechanics §9).
+1. Rulka's module has an auto-roll timer.
    1. `TriggerTimer` links two `CustomTimer`s.
    2. The clock: fields, play/pause, stop, direction.
    3. `Period`: fields only; read at each start.

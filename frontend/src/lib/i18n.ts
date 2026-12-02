@@ -1,12 +1,12 @@
-// UI text by Rulka's localization key (frontend/src/i18n, Strings.md).
+// UI text by Rulka's localization key (frontend/src/i18n).
 // Pure: no Wails imports, so the OBS page can use it too.
 // Components read `$t(key)`; the store re-renders them on a switch.
 // Elements that show text also carry `data-i18n` with the key.
 import {derived, get, writable} from 'svelte/store'
 import en from '../i18n/en.json'
 import ru from '../i18n/ru.json'
-// Strings the port adds (the OBS overlay window). Not from Rulka, so
-// `make re-strings` does not touch this file; keys start with PORT_.
+// Strings the port adds (the OBS overlay window). Not from Rulka;
+// keys start with PORT_.
 import port from '../i18n/port.json'
 
 // Rulka's Localization.Language order: EN = 0, RU = 1.

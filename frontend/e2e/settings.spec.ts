@@ -154,7 +154,7 @@ test.describe('settings page', () => {
     await openSettings(page)
     await expect(radio(page, 'Rotation', 0)).toBeChecked()
     await radio(page, 'Rotation', 90).check()
-    // Recounted as Go does: 7 cells of 187 (wiki Mechanics §8).
+    // Recounted as Go does: 7 cells of 187.
     await expect(field(page, 'cellHeight')).toHaveValue('187')
     await expect(field(page, 'cellCount')).toHaveValue('7')
     await radio(page, 'CellMode', 2).check()

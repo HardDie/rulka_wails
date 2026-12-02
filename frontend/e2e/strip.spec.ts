@@ -91,7 +91,7 @@ for (const rot of [0, 90, 180, 270]) {
 
       const shot = await page.screenshot({path: info.outputPath(`strip-${rot}.png`)})
       await info.attach('port', {body: shot, contentType: 'image/png'})
-      const ref = readFileSync(fileURLToPath(new URL(`../../docs/wiki/images/${REF_FILE[rot]}`, import.meta.url)))
+      const ref = readFileSync(fileURLToPath(new URL(`../test/ref-captures/${REF_FILE[rot]}`, import.meta.url)))
       await info.attach('reference', {body: ref, contentType: 'image/png'})
     })
   })

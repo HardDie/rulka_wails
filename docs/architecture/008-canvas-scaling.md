@@ -12,7 +12,7 @@
    1. Canvas Scaler: Scale With Screen Size.
    2. Match Width Or Height, match = 0.
 2. The window can have any size and aspect.
-3. `Layout-Spec.md` gives every box in reference px.
+3. Rulka's scene gives every box in reference px.
 4. Sprites are pixel art with 9-slice borders.
    1. Unity tints them with `Image.color` (multiply).
    2. Tints are theme values, changed at runtime.

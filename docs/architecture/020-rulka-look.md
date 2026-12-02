@@ -49,7 +49,7 @@
 
 Use option 1.
 
-1. Sprites, copied via `used-assets.tsv`.
+1. Sprites, copied from Rulka's data.
    1. `contorlWindow` #411: buttons, fields, boxes.
    2. `commonBorderBookmark` #353: nav tabs.
    3. `commonBorderFill` #380: primary buttons.

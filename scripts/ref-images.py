@@ -1,6 +1,7 @@
 """Write 10 numbered test images for the reference captures.
 
-Usage: python -I scripts/re/ref-images.py <out dir>
+Usage: python3 -I scripts/ref-images.py <out dir>  (needs Pillow 11.3.0)
+Writes frontend/test/ref-images/ when run with that folder.
 Odd images are 600x400 (landscape), even ones 300x450 (portrait),
 so each ImageFill mode looks different.
 """

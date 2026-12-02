@@ -64,7 +64,7 @@ Use option 1.
    3. Cells past the strip are drawn below the mask, so views need no range logic.
    4. Arrow ticks start from `strip.touched`.
 4. Image fit is not in the state.
-   1. CSS `object-fit` gives the same rect (wiki Mechanics §6).
+   1. CSS `object-fit` gives the same rect.
 5. Events:
    1. `Subscriber.OnChange(State)` gets a full snapshot per change.
    2. Changes are delivered in order, one at a time; `version` grows.

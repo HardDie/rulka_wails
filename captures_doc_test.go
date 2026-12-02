@@ -8,24 +8,29 @@ import (
 	"testing"
 )
 
-// Every row of docs/wiki/Reference-Captures.md names an image that exists,
-// and every docs/wiki/images/ref-*.png is listed there.
-func TestCapturesDocMatchesFiles(t *testing.T) {
-	doc, err := os.ReadFile(filepath.Join("docs", "wiki", "Reference-Captures.md"))
+// Every ref-*.png named by a Playwright spec exists in
+// frontend/test/ref-captures, and every file there is used by a spec.
+func TestCapturesMatchSpecs(t *testing.T) {
+	specs, err := filepath.Glob(filepath.Join("frontend", "e2e", "*.ts"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	row := regexp.MustCompile("(?m)^\\| `(ref-[^`]+\\.png)` \\|")
-	listed := map[string]bool{}
-	for _, m := range row.FindAllStringSubmatch(string(doc), -1) {
-		listed[m[1]] = true
+	name := regexp.MustCompile(`ref-[a-z0-9-]+\.png`)
+	used := map[string]bool{}
+	for _, p := range specs {
+		data, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range name.FindAllString(string(data), -1) {
+			used[m] = true
+		}
 	}
-	if len(listed) == 0 {
-		t.Fatal("no image rows found in Reference-Captures.md")
+	if len(used) == 0 {
+		t.Fatal("no ref-*.png named in frontend/e2e")
 	}
 
-	dir := filepath.Join("docs", "wiki", "images")
-	entries, err := os.ReadDir(dir)
+	entries, err := os.ReadDir(filepath.Join("frontend", "test", "ref-captures"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,14 +41,14 @@ func TestCapturesDocMatchesFiles(t *testing.T) {
 		}
 	}
 
-	for _, f := range sorted(listed) {
+	for _, f := range sorted(used) {
 		if !onDisk[f] {
-			t.Errorf("Reference-Captures.md lists %s, but it is missing", f)
+			t.Errorf("a spec names %s, but frontend/test/ref-captures has no such file", f)
 		}
 	}
 	for _, f := range sorted(onDisk) {
-		if !listed[f] {
-			t.Errorf("%s is not listed in Reference-Captures.md", f)
+		if !used[f] {
+			t.Errorf("frontend/test/ref-captures/%s is not used by any spec", f)
 		}
 	}
 }

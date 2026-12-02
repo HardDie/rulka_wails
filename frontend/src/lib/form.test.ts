@@ -20,7 +20,7 @@ describe('cell count math (Go: FieldSize, CellsCount, WithCellsCount)', () => {
     expect(recount(c).cellHeight).toBe(196)
   })
 
-  it('7 cells of 187 at 90° (wiki Mechanics §8), back to 5 × 196 at 0°', () => {
+  it('7 cells of 187 at 90°, back to 5 × 196 at 0°', () => {
     const d = withRotation(draftOf(form()), 90)
     expect(fieldSize(d.config).h).toBe(1366)
     expect(d.config.cellHeight).toBe(187)

@@ -59,7 +59,7 @@ Use options 1 and 3: Home shows only the Roulette card.
    6. Rulka's `en.json` and `ru.json` keep their timer keys (ADR 017 §13.4).
 4. Assets.
    1. Removed: `buttonClick.mp3`, `timerStart.mp3`, `timerStop.mp3`.
-   2. `NOTICE`, `used-assets.tsv` and wiki Assets follow.
+   2. `NOTICE` and wiki Assets follow.
 5. Stored files: unchanged; nothing to migrate.
 6. Test `TestNoAutoRollTimer` fails on timer names in Go or frontend source.
 7. Supersedes [ADR 014](014-auto-roll-timer.md).
@@ -74,7 +74,7 @@ Use options 1 and 3: Home shows only the Roulette card.
 
 ### Negative and risks
 
-1. Rulka's auto-roll is gone (Mechanics §9); the port lacks it.
+1. Rulka's auto-roll is gone; the port lacks it.
 2. Loading needs a switch to the Images page.
 
 ### Neutral

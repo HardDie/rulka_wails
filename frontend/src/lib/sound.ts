@@ -1,4 +1,4 @@
-// Module sounds (Mechanics §10): which clip plays on which event.
+// Module sounds: which clip plays on which event.
 // The audio backend is injected, so Vitest records calls instead of playing.
 import type {Config} from './model'
 import type {Events, Frame} from './animator'

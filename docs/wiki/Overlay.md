@@ -127,7 +127,7 @@ The page scrolls above the Save bar, which stays at the panel bottom ([Screen fr
 * **Status and URL.** The applied server, not the draft. `obs.watch` takes `Status()` once, then every `overlay:status` event; an event that arrives first wins over the late snapshot. Dot: a 14 px square with a 2 px black edge (P8.3); stopped `--ui-muted`, running `--ui-accent`, error `--ui-danger`. `status.url`: `0.0.0.0` and `::` show `127.0.0.1` (`PageURL`); selectable.
 * **Copy URL.** Go's `CopyURL` (Wails clipboard); "Copied" for 1.5 s when it resolves; nothing on failure.
 * **Hints.** Source size 1386 × 1040 or `?scale=0.5`; sounds twice: `?sound=0` (UC-20).
-* **Strings.** `PORT_OBS_*` keys in `frontend/src/i18n/port.json` ([Strings](Strings)). No tooltips.
+* **Strings.** `PORT_OBS_*` keys in `frontend/src/i18n/port.json`. No tooltips.
 * `TestFrontendOverlayLimits` (`app_test.go`) checks the status defaults in `obs.ts`; `TestFrontendLimits` the port range in `form.ts`; `TestFrontendNames` `OVERLAY_STATUS_EVENT`.
 * Before P6.6 this was ADR 016's Rulka-style window in tab 2 (`ObsWindow`, `PortField`, grid buttons with `usersOn` / `usersOff` / `saveTxt`).
 

@@ -14,7 +14,7 @@ import uiCheckMark from '../assets/sprites/UICheckMark.png'
 import {borderWidthCss, sliceCss, type SlicedSprite} from './sprites'
 import {tinted} from './tint'
 
-// Rulka's colors (wiki Layout-Spec, Assets).
+// Rulka's colors (wiki Assets).
 export const LOOK_COLORS = {
   // Main menu frame and tabs: ControlPanel's commonBorder #387ccd.
   blue: '#387ccd',

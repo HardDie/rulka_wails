@@ -1,6 +1,6 @@
 # Roulette service
 
-`internal/roulette` owns the runtime state of the module: the image list, the strip cells, the running spin and the last winner. It ports the glue of Rulka's `ImageRouletteController`, `Roulette` and `ContentFiller` on top of `config`, `content`, `random`, `spin` and `fit`. Design: ADR 006 (`docs/architecture/006-roulette-service.md`).
+`internal/roulette` owns the runtime state of the module: the image list, the strip cells, the running spin and the last winner. It sits on top of `config`, `content`, `random`, `spin` and `fit`. Design: ADR 006 (`docs/architecture/006-roulette-service.md`).
 
 ## API
 
@@ -13,21 +13,21 @@ s := roulette.New(roulette.Options{
 cancel := s.Subscribe(roulette.Func(func(st roulette.State) { /* push */ }))
 ```
 
-| Method | Rulka | Notes |
-|--------|-------|-------|
-| `State()` | | Copy of the current state. |
-| `Subscribe(sub)` | | Returns cancel. Ordered, one event at a time. |
-| `LoadFolder(dir)`, `LoadFile(path)` | `LoadImages`, `LoadImage` | `ErrBusy` while a load runs. Saves the last folder. |
-| `Remove(i)` | row remove button | Reset + FillPresent. |
-| `Clear()` | `ClearList(true)` | Bindings call it when a picker is cancelled. |
-| `Regenerate()` | Regenerate (`ToggleDuplicates`) | Reset + FillPresent. |
-| `Spin()` | `Roll` | Ignored during the winner snap. |
-| `Stop()` | `StopRoll` | Repeated-stop quirk kept. |
-| `DeleteWinner()` | `DeleteWinnerRelatedContent` | Works at rest and while spinning. |
-| `ToggleCover(cell)` | click on a `CellCover` | Closed mode only. |
-| `ApplyConfig(c)` | settings Save | Clamps, applies under one lock, returns the applied config; see below. No IO. |
-| `Close()` | | Stops the spin timer. |
-| `Entry(id)` | | Entry by ID while the list, a cell or the pool refers to it. Image lookup. |
+| Method | Notes |
+|--------|-------|
+| `State()` | Copy of the current state. |
+| `Subscribe(sub)` | Returns cancel. Ordered, one event at a time. |
+| `LoadFolder(dir)`, `LoadFile(path)` | `ErrBusy` while a load runs. Saves the last folder. |
+| `Remove(i)` | Reset + FillPresent. |
+| `Clear()` | Bindings call it when a picker is cancelled. |
+| `Regenerate()` | Reset + FillPresent. |
+| `Spin()` | Ignored during the winner snap. |
+| `Stop()` | Repeated-stop quirk kept. |
+| `DeleteWinner()` | Works at rest and while spinning. |
+| `ToggleCover(cell)` | Closed mode only. |
+| `ApplyConfig(c)` | Clamps, applies under one lock, returns the applied config; see below. No IO. |
+| `Close()` | Stops the spin timer. |
+| `Entry(id)` | Entry by ID while the list, a cell or the pool refers to it. Image lookup. |
 
 A subscriber must not call a mutating method from inside `OnChange`: delivery holds the event lock. Start a goroutine for that.
 
@@ -83,49 +83,47 @@ Package `bindings` (ADR 007) binds the service to Wails. `app.go` builds it from
 * Sprite: Default → even; Closed → even plus a cover (`SPRITE_CELL_ODD_IMG`) unless `open`. Alternate is removed (ADR 017 §12): `Clamp()` turns `cellMode` 1 into Default, so cells carry no odd flag.
 * Motion: at rest `strip.offset`; while `spin` is set, `offset(plan, (Date.now() − startedAt)/1000)`.
 * Arrow ticks: start each spin from `prev = strip.touched`, then `ticks(layout, prev, offset)` per frame.
-* At the end of a plan, play the winner sound (also when `plan.winner` is −1, as `AnnounceWinner(null)` does). The next state has `winner`.
+* At the end of a plan, play the winner sound (also when `plan.winner` is −1). The next state has `winner`.
 * `at` lets a remote view estimate its clock skew against `startedAt`.
 * No `unsaved` flag since P6.5: Go applies only what it saves, so the frontend computes "unsaved" from its draft (ADR 017 §7.4).
 * No `autoRoll` since P7.2: the auto-roll timer is removed (ADR 018, which supersedes ADR 014).
-* Image fit is not sent: CSS `object-fit` on the padded box gives the rect of `internal/fit` (see [Mechanics](Mechanics) §6).
+* Image fit is not sent: CSS `object-fit` on the padded box gives the rect of `internal/fit`.
 
 ## Cell stream
 
-Rulka spawns and disposes cells while the strip moves (`CheckForSpawn`, `DisposeCell`). Both depend only on the offset:
+Cells spawn and are disposed while the strip moves. Both depend only on the offset:
 
 * cell i (> `count`) spawns once `offset > spawnY − top + (i − 1)·step`;
 * cell j is disposed once `offset > disposeY − top + j·step`;
-* equal offsets: spawn first, as in `MoveCells`.
+* equal offsets: spawn first.
 
 So when a plan starts, Go runs these events up to the plan's highest offset. Each spawn takes its content from the filler; each dispose in RandomOnScreen returns the content to the pool. The winner snap's `has(i)` spawns cells on demand. The result is the same for any frame rate and any number of views.
 
 * `spawned` / `disposed` are the processed events. They can run ahead of the strip (a plan was cut short by a width change); the present cells are always `layout.Range(high)`.
-* A content change (load, remove, clear, regenerate, mode change, delete winner) rewinds the events to the current moment, then resets the filler. Rulka resets the filler on all of them, so no undo of the pool is needed.
-* During a spin, after a content change, the snap is planned again from the same decelerate end. Once the snap runs, the winner cell is fixed (Rulka's `AdjustWinner` holds the cell).
+* A content change (load, remove, clear, regenerate, mode change, delete winner) rewinds the events to the current moment, then resets the filler, so no undo of the pool is needed.
+* During a spin, after a content change, the snap is planned again from the same decelerate end. Once the snap runs, the winner cell is fixed.
 
 ## Config changes
 
-| Change | Effect | Rulka |
-|--------|--------|-------|
-| `fieldSize`, `startRotation` | recount cell height, rebuild | `SetWorkFieldSize` |
-| cell height, gap, cell mode | rebuild (new `gen`, offset 0, Fill) | `CheckCellParameters` |
-| cell width only | stop the spin, keep cells | `CheckCellParameters` width branch |
-| random mode | Reset + FillPresent | `ToggleDuplicates` |
-| speeds | stored; next Spin/Stop uses them | read live each frame |
-| arrows, images, sprites, sounds | stored | views redraw |
+| Change | Effect |
+|--------|--------|
+| `fieldSize`, `startRotation` | recount cell height, rebuild |
+| cell height, gap, cell mode | rebuild (new `gen`, offset 0, Fill) |
+| cell width only | stop the spin, keep cells |
+| random mode | Reset + FillPresent |
+| speeds | stored; next Spin/Stop uses them |
+| arrows, images, sprites, sounds | stored |
 
 The field is the work window (1386 × 1040, swapped at 90°/270°) minus `fieldSize`.
 
 `ApplyConfig` compares the new config with the current one, so one Save that changes several fields gets every effect above in one state event. `frontend/src/lib/form.ts` repeats the recount, so the form shows the height Go will apply.
 
-## Deviations
+## Behavior notes
 
 * Speed settings changed mid-spin apply from the next Spin or Stop (plans are closed form, ADR 005).
-* A geometry change cancels the spin. In Rulka `Roulette.Stop` zeroes the speed but the coroutine goes on: it may re-accelerate, and it snaps a winner later.
-* Stop during the winner snap is ignored. Rulka would start a second decelerate on the snap speed.
-* Spin during a manual stop replaces the stop. Rulka runs both coroutines at once.
-* While a load runs, the list shows empty but the filler keeps the old options until the load ends. Rulka empties the shared options at once without a reset.
-* Rulka disposes at most one cell per frame (the `foreach` over a changing list throws). The port has no frames.
-* Rulka empties the list view before the picker opens; the bindings clear only when it is cancelled (or the load replaces the list).
-* Disposing an empty cell: Rulka throws inside `MoveCells` (caught). The port returns nothing to the pool. No visible difference.
-* Rulka's auto-roll timer is not ported (ADR 018; [Mechanics](Mechanics) §9).
+* A geometry change cancels the spin.
+* Stop during the winner snap is ignored.
+* Spin during a manual stop replaces the stop.
+* While a load runs, the list shows empty but the filler keeps the old options until the load ends.
+* The bindings clear the list only when a picker is cancelled (or the load replaces the list).
+* Rulka's auto-roll timer is not ported (ADR 018).
