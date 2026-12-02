@@ -7,7 +7,6 @@ These pages do not replace the ADRs in `docs/architecture/`.
 ## Pages
 
 * [Home](Home) — this page.
-* [Reverse engineering](Reverse-Engineering) — tools and how to rerun them.
 * [Assets](Assets) — extracted assets, sound IDs, fonts.
 * [Layout spec](Layout-Spec) — geometry, colors, fonts of the module screen.
 * [Config](Config) — settings model, defaults, limits, storage.

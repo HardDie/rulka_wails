@@ -73,4 +73,4 @@ None. The OBS Studio logo used by v0.1.0 was replaced by `iconYoutubeSettings` (
 
 ## App icon
 
-`build/appicon.png` is Rulka's own app icon (owner decision 2026-12-01). The Unity data has no player icon texture, so it comes from `Rulka.exe`: `make re-appicon` (`scripts/re/appicon.py`, see [Reverse engineering](Reverse-Engineering#app-icon)) takes the 256×256 image of icon group 103 and scales it 4× nearest-neighbour to 1024×1024, alpha kept. `wails build` makes the macOS `iconfile.icns` from it on every build, and `build/windows/icon.ico` when that file is missing. It is not under `frontend/src/assets/`, so it has no row above; `NOTICE` lists it.
+`build/appicon.png` is Rulka's own app icon (owner decision 2026-12-01). The Unity data has no player icon texture, so it comes from `Rulka.exe`: `make re-appicon` (`scripts/re/appicon.py`) takes the 256×256 image of icon group 103 and scales it 4× nearest-neighbour to 1024×1024, alpha kept. `wails build` makes the macOS `iconfile.icns` from it on every build, and `build/windows/icon.ico` when that file is missing. It is not under `frontend/src/assets/`, so it has no row above; `NOTICE` lists it.
