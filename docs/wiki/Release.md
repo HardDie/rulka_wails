@@ -27,8 +27,8 @@ Tags must be `vX.Y.Z`. Anything else (`v0.1`, `v0.1.0-rc1`) fails in `build.sh`,
 
 | Job | Runs on | Steps |
 |-----|---------|-------|
-| `build` (matrix `linux`, `windows`, `darwin`) | `ubuntu-latest`, `windows-latest`, `macos-latest` | Go, Node and Wails CLI from `mise.toml` (`jdx/mise-action`), Linux GTK/WebKitGTK 4.1 and `xvfb`, `mise run frontend-deps`, version, `build.sh`, `smoke.sh`, Linux `glibc-max.sh … 2.34`, upload `dist/` |
-| `release` | `ubuntu-latest` | Download the three packages, `checksums.sh`, check there are three, upload them all; on a tag, `gh release create --verify-tag --generate-notes` |
+| `build` (matrix `linux`, `windows`, `darwin`) | `ubuntu-latest`, `windows-latest`, `macos-latest` | Go, Node and Wails CLI from `mise.toml` (`jdx/mise-action`), Linux GTK/WebKitGTK 4.1 and `xvfb`, `mise run ci:linux-deps`, `frontend-deps`, version, `release:build` (`build.sh`), `release:smoke` (`smoke.sh`), Linux `release:glibc` (`glibc-max.sh … 2.34`), upload `dist/` |
+| `release` | `ubuntu-latest` | Download the three packages, `mise run release:checksums` (`checksums.sh`), check there are three, upload them all; on a tag, `gh release create --verify-tag --generate-notes` |
 
 `release` needs `build`, so a tag cannot publish a package whose smoke test failed. Only `release` has `contents: write`. The Release uses the built-in `GITHUB_TOKEN`; no secrets are needed.
 

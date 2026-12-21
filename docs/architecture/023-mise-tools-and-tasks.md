@@ -45,6 +45,14 @@ Use option 1.
    1. `jdx/mise-action@v5` replaces `setup-go`, `setup-node` and `go install wails`.
    2. Steps call `mise run <task>`.
 5. The `Makefile` is removed.
+6. Every workflow step that runs a command calls a mise task.
+   1. `build`, `playwright-install`: also for local use.
+   2. `ci:linux-deps`, `ci:test-go`: CI only (apt, annotations).
+   3. `release:build`, `release:smoke`, `release:glibc`, `release:checksums`.
+   4. Task scripts run in `bash -c` on every OS.
+7. GitHub glue stays in the workflows.
+   1. The version output, the package count, `gh release create`.
+   2. `GOFLAGS=-tags=webkit2_41` on Linux, as a job env.
 
 ## Consequences
 
@@ -58,6 +66,7 @@ Use option 1.
 1. Contributors need mise installed.
 2. CI loses the npm and Go module caches of `setup-node` and `setup-go`.
    1. mise-action caches only the tools.
+3. Windows tasks need Git Bash on `PATH`.
 
 ### Neutral
 

@@ -45,3 +45,70 @@ description = "Frontend coverage to frontend/coverage/"
 hide = true
 dir = "frontend"
 run = "npm run test:cover"
+
+[tasks.playwright-install]
+description = "Playwright browsers and their system deps (no WebKit on Windows)"
+dir = "frontend"
+run = "npx playwright install --with-deps chromium webkit"
+run_windows = "npx playwright install --with-deps chromium"
+
+[tasks.build]
+description = "wails build into build/bin/ (Linux: WebKitGTK 4.1, binary rulka)"
+shell = "bash -c"
+run = '''
+# Ubuntu 24.04 ships WebKitGTK 4.1 only.
+if [ "$(uname -s)" = Linux ]; then
+  wails build -tags webkit2_41 -o rulka
+else
+  wails build
+fi
+'''
+
+[tasks."ci:linux-deps"]
+description = "Linux: GTK 3, WebKitGTK 4.1 and xvfb via apt (sudo)"
+shell = "bash -c"
+run = '''
+sudo apt-get update
+sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb
+'''
+
+[tasks."ci:test-go"]
+description = "go test with failures as GitHub annotations"
+shell = "bash -c"
+run = '''
+set +e
+go test ./... 2>&1 | tee go-test.log
+status=${PIPESTATUS[0]}
+# Failures as annotations: the job log needs admin rights to read.
+grep -E -e '--- FAIL' -e '_test\.go:[0-9]+:' -e '^FAIL' -e 'build failed' -e 'cannot find|undefined:|error:' go-test.log \
+  | head -n 40 | while IFS= read -r line; do echo "::error title=go test::$line"; done
+exit $status
+'''
+
+[tasks."release:build"]
+description = "Build and package one target: <linux|windows|darwin> <X.Y.Z> [outdir]"
+shell = "bash -c"
+run = "scripts/release/build.sh"
+
+[tasks."release:smoke"]
+description = "Smoke test the app in build/bin/ (Linux under xvfb-run)"
+usage = 'arg "<version>" help="X.Y.Z stamped into the build"'
+shell = "bash -c"
+run = '''
+case "$(uname -s)" in
+  Linux)  xvfb-run -a scripts/release/smoke.sh build/bin/rulka "$usage_version" ;;
+  Darwin) scripts/release/smoke.sh build/bin/Rulka.app "$usage_version" ;;
+  *)      scripts/release/smoke.sh build/bin/Rulka.exe "$usage_version" ;;
+esac
+'''
+
+[tasks."release:glibc"]
+description = "Linux: fail if build/bin/rulka needs glibc above 2.34"
+shell = "bash -c"
+# Debian 12 has glibc 2.36, Ubuntu 22.04 has 2.35: allow up to 2.34.
+run = "scripts/release/glibc-max.sh build/bin/rulka 2.34"
+
+[tasks."release:checksums"]
+description = "SHA256SUMS for the packages in dist/"
+shell = "bash -c"
+run = "scripts/release/checksums.sh dist"
