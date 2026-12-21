@@ -5,10 +5,30 @@ go = "1.26"
 node = "24"
 "go:github.com/wailsapp/wails/v2/cmd/wails" = "2.17.1"
 
+[tasks.dev]
+description = "Run dev application"
+run = "wails dev"
+
 [tasks.frontend-deps]
 description = "Install frontend packages (npm ci)"
 dir = "frontend"
 run = "npm ci"
+
+[tasks.update-deps]
+description = "Update Go modules and frontend packages to their newest versions"
+run = [
+  { task = "update-deps-go" },
+  { task = "update-deps-ui" },
+]
+
+[tasks.update-deps-go]
+description = "go get -u every module, then go mod tidy"
+run = ["go get -u -t ./...", "go mod tidy"]
+
+[tasks.update-deps-ui]
+description = "Bump package.json to the newest versions (majors too), then npm install"
+dir = "frontend"
+run = ["npx --yes npm-check-updates@latest -u", "npm install"]
 
 [tasks.test]
 description = "Run every test layer, one after another"
