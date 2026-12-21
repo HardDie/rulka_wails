@@ -20,7 +20,8 @@ jobs:
         shell: bash
     env:
       # Ubuntu 24.04 ships WebKitGTK 4.1 only; go test needs the tag too.
-      GOFLAGS: ${{ runner.os == 'Linux' && '-tags=webkit2_41' || '' }}
+      # Job env has no runner context: match the matrix OS instead.
+      GOFLAGS: ${{ matrix.os == 'ubuntu-latest' && '-tags=webkit2_41' || '' }}
 
     steps:
       - uses: actions/checkout@v5
