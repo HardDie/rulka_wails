@@ -44,7 +44,7 @@
 3. The agent:
    1. Reads `CLAUDE.md` and the sub-step.
    2. Does the work.
-   3. Runs `make test`.
+   3. Runs `mise run test`.
    4. Sets the sub-step status to Done in the phase file.
    5. Commits once: `PN.M: short summary`.
    6. Never starts the next sub-step itself.

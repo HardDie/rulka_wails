@@ -26,11 +26,14 @@ Rules for agents and contributors.
 2. Go tests: `go test ./...`.
 3. Frontend unit tests: Vitest.
 4. E2E tests: Playwright.
-5. One `make test` runs all of them.
+5. One `mise run test` runs all of them.
 6. Release targets: Windows, Linux, macOS.
    1. No OS-specific code outside `internal/platform/`.
    2. Paths via `os.UserConfigDir` and `filepath`.
    3. CI builds and tests on all three.
+7. Tools and tasks live in `mise.toml` (ADR 023).
+   1. `mise install` pins Go, Node and the Wails CLI.
+   2. `mise tasks` lists the tasks.
 
 ## 3. Principles
 

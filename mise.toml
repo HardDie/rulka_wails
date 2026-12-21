@@ -1,0 +1,47 @@
+# Tools and tasks (ADR 023). `mise install`, then `mise run test`.
+
+[tools]
+go = "1.26"
+node = "24"
+"go:github.com/wailsapp/wails/v2/cmd/wails" = "2.17.1"
+
+[tasks.frontend-deps]
+description = "Install frontend packages (npm ci)"
+dir = "frontend"
+run = "npm ci"
+
+[tasks.test]
+description = "Run every test layer, one after another"
+run = [
+  { task = "test-go" },
+  { task = "test-ui" },
+  { task = "test-e2e" },
+]
+
+[tasks.test-go]
+description = "Go unit and integration tests"
+run = "go test ./..."
+
+[tasks.test-ui]
+description = "Svelte check and Vitest"
+dir = "frontend"
+run = ["npm run check", "npm test"]
+
+[tasks.test-e2e]
+description = "Playwright e2e tests"
+dir = "frontend"
+run = "npm run test:e2e"
+
+[tasks.cover]
+description = "Go coverage to coverage.out, frontend to frontend/coverage/"
+run = [
+  "go test -coverprofile=coverage.out ./...",
+  "go tool cover -func=coverage.out",
+  { task = "cover-ui" },
+]
+
+[tasks.cover-ui]
+description = "Frontend coverage to frontend/coverage/"
+hide = true
+dir = "frontend"
+run = "npm run test:cover"

@@ -18,21 +18,12 @@ jobs:
     defaults:
       run:
         shell: bash
-    env:
-      WAILS_VERSION: v2.17.1
 
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+      # Go, Node and the Wails CLI, pinned in mise.toml (ADR 023).
+      - uses: jdx/mise-action@v5
 
       - name: Linux packages
         if: runner.os == 'Linux'
@@ -42,15 +33,8 @@ jobs:
           # Ubuntu 24.04 ships WebKitGTK 4.1 only; go test needs the tag too.
           echo "GOFLAGS=-tags=webkit2_41" >> "$GITHUB_ENV"
 
-      - name: GNU make
-        if: runner.os == 'Windows'
-        run: command -v make || choco install make -y
-
-      - name: Install Wails CLI
-        run: go install "github.com/wailsapp/wails/v2/cmd/wails@${WAILS_VERSION}"
-
       - name: Frontend dependencies
-        run: make frontend-deps
+        run: mise run frontend-deps
 
       - name: Playwright browser
         working-directory: frontend
@@ -69,10 +53,10 @@ jobs:
           exit $status
 
       - name: Test UI
-        run: make test-ui
+        run: mise run test-ui
 
       - name: Test e2e
-        run: make test-e2e
+        run: mise run test-e2e
 
       - name: Build
         run: |

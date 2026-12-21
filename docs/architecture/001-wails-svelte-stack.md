@@ -46,7 +46,7 @@ Use option 1.
    1. Go: `go test ./...`, unit and integration.
    2. Frontend unit: Vitest.
    3. E2E: Playwright on `vite dev` with mocked Wails bindings.
-   4. `make test` runs all of them.
+   4. `mise run test` runs all of them (ADR 023).
 4. Targets: Windows, Linux, macOS.
    1. OS-specific code only in `internal/platform/`.
    2. CI builds and tests on all three.

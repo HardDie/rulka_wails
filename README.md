@@ -72,10 +72,11 @@ v0.1.0 used a `rulka_wails/` folder; newer versions do not read it. To keep old 
 
 ## Build from source
 
-Needs Go, Node 24 and the Wails v2 CLI (v2.17.1); see [CLAUDE.md](CLAUDE.md) and the [release notes for developers](docs/wiki/Release.md).
+Needs [mise](https://mise.jdx.dev/); it installs Go, Node and the Wails CLI from `mise.toml`. See [CLAUDE.md](CLAUDE.md) and the [release notes for developers](docs/wiki/Release.md).
 
 ```bash
-make frontend-deps && make test
+mise install
+mise run frontend-deps && mise run test
 wails build                 # Linux: wails build -tags webkit2_41 -o rulka
 ```
 

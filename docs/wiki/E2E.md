@@ -1,6 +1,6 @@
 # E2E
 
-Playwright runs in `frontend/` (`make test-e2e`, `frontend/playwright.config.ts`). Three kinds of runs share one config:
+Playwright runs in `frontend/` (`mise run test-e2e`, `frontend/playwright.config.ts`). Three kinds of runs share one config:
 
 | Project | Specs | App window | Go |
 |---------|-------|------------|----|
@@ -52,6 +52,6 @@ No sleeps: every wait polls Go's state or the DOM. No page errors on either page
 
 ## Run
 
-* `make test-e2e`: every project.
+* `mise run test-e2e`: every project.
 * `cd frontend && npx playwright test --project=flow`: the scenario only; add `--repeat-each=10` for the stability check.
 * Ports: `frontend/e2e/ports.ts`.

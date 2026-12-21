@@ -24,3 +24,4 @@
 | [020](020-rulka-look.md) | Rulka look for the panel | Accepted |
 | [021](021-self-update.md) | Self-update from GitHub releases | Accepted |
 | [022](022-custom-sound-files.md) | Custom sound files | Accepted |
+| [023](023-mise-tools-and-tasks.md) | mise for tools and tasks instead of make | Accepted |
