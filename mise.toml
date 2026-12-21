@@ -26,9 +26,13 @@ description = "go get -u every module, then go mod tidy"
 run = ["go get -u -t ./...", "go mod tidy"]
 
 [tasks.update-deps-ui]
-description = "Bump package.json to the newest versions (majors too), then npm install"
+description = "Bump package.json to the newest versions (rules: frontend/.ncurc.cjs), npm install, browsers"
 dir = "frontend"
-run = ["npx --yes npm-check-updates@latest -u", "npm install"]
+run = [
+  "npx --yes npm-check-updates@latest -u",
+  "npm install",
+  { task = "playwright-install" },
+]
 
 [tasks.test]
 description = "Run every test layer, one after another"

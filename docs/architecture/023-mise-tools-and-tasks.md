@@ -53,6 +53,16 @@ Use option 1.
 7. GitHub glue stays in the workflows.
    1. The version output, the package count, `gh release create`.
    2. `GOFLAGS=-tags=webkit2_41` on Linux, as a job env.
+8. `update-deps` bumps dependencies to their newest versions.
+   1. `update-deps-go`: `go get -u -t ./...`, then `go mod tidy`.
+   2. `update-deps-ui`: `npm-check-updates -u`, then `npm install`.
+   3. Majors are bumped too; run `mise run test` after.
+   4. Tool pins in `[tools]` are not touched.
+   5. `frontend/.ncurc.cjs` holds TypeScript to minor updates.
+      1. TypeScript 7 has no JS API.
+      2. `svelte-preprocess` and `svelte-check` need it.
+   6. `update-deps-ui` then runs `playwright-install`.
+      1. A new Playwright needs new browser builds.
 
 ## Consequences
 
