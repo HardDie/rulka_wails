@@ -1,6 +1,6 @@
 // Module sounds: which clip plays on which event.
 // The audio backend is injected, so Vitest records calls instead of playing.
-import type {Config} from './model'
+import {SOUND_PREFIX, type Config} from './model'
 import type {Events, Frame} from './animator'
 import arrowImpact from '../assets/sounds/arrowImpact.mp3'
 import rollMusic from '../assets/sounds/rollMusic.mp3'
@@ -24,6 +24,23 @@ export const DEFAULT_CLIPS: Record<SoundId, string | null> = {
   [SoundId.Winner]: rouletteStop,
   [SoundId.Music]: rollMusic,
   [SoundId.StopClick]: wrongGuess,
+}
+
+// media.SoundURL: Go serves the file the saved config names for `id`;
+// `key` (the path, or its hash on the OBS page) only makes a new file a new URL.
+export function soundUrl(id: string, key: string): string {
+  return `${SOUND_PREFIX}${id}?v=${encodeURIComponent(key)}`
+}
+
+// The clip of each ID for a config (ADR 022): a set filePath plays the
+// user's file through Go, else the default clip. ROLL_MUSIC_IMG stays silent.
+export function clipsFor(c: Config, defaults: Record<SoundId, string | null> = DEFAULT_CLIPS): Record<SoundId, string | null> {
+  const out = {...defaults}
+  for (const s of c.customSounds ?? []) {
+    const id = s.elementID as SoundId
+    if (s.filePath && defaults[id] !== undefined && id !== SoundId.Roll) out[id] = soundUrl(id, s.filePath)
+  }
+  return out
 }
 
 // One playing clip.
@@ -201,21 +218,45 @@ export class Sound {
   private arrows = [false, true]
   private music: Voice | null = null
   private musicBlocked = false
+  private musicPaused = false
   private roll: Voice | null = null
   private disposed = false
+  private clips: Record<SoundId, string | null>
 
   constructor(
     private backend: AudioBackend,
-    private clips: Record<SoundId, string | null> = DEFAULT_CLIPS,
-  ) {}
+    private defaults: Record<SoundId, string | null> = DEFAULT_CLIPS,
+  ) {
+    this.clips = {...defaults}
+  }
 
-  // Volumes (customSounds) and active arrows (arrowsPresence).
-  // Own clip files are removed (ADR 017): the default clips play.
+  // Volumes and files (customSounds) and active arrows (arrowsPresence).
   // New volumes apply to the clips already playing, as well as to later ones.
+  // A new music file replaces the running loop; other new files play
+  // from their next event (ADR 022).
   setConfig(c: Config): void {
     this.volumes = new Map((c.customSounds ?? []).map((s) => [s.elementID, s.volume]))
     this.arrows = [!!c.arrowsPresence?.[0], !!c.arrowsPresence?.[1]]
     for (const [v, id] of this.live) v.setVolume(this.volume(id))
+    const old = this.clips[SoundId.Music]
+    this.clips = clipsFor(c, this.defaults)
+    if (this.music && this.clips[SoundId.Music] !== old) {
+      const paused = this.musicPaused
+      this.music.stop()
+      this.music = null
+      this.startMusic()
+      if (paused) this.pauseMusic()
+    }
+  }
+
+  private pauseMusic(): void {
+    this.musicPaused = true
+    this.music?.pause()
+  }
+
+  private resumeMusic(): void {
+    this.musicPaused = false
+    this.music?.resume()
   }
 
   private volume(id: SoundId): number {
@@ -261,7 +302,7 @@ export class Sound {
     v.onEnd(() => {
       if (this.roll === v) this.roll = null
     })
-    this.music?.pause()
+    this.pauseMusic()
   }
 
   // RouletteArrow.Trigger: each active arrow plays the tick.
@@ -275,7 +316,7 @@ export class Sound {
     this.roll?.stop()
     this.roll = null
     const v = this.play(SoundId.Winner)
-    v?.onEnd(() => this.music?.resume())
+    v?.onEnd(() => this.resumeMusic())
   }
 
   // ClickSound on the Stop button.

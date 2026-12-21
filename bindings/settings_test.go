@@ -45,7 +45,7 @@ func newSettingsEnv(t *testing.T, ov overlay.Settings) settingsEnv {
 		t.Fatal(err)
 	}
 	e.srv = newServer(t, ov, e.rt)
-	e.s = NewSettings(e.svc, store, e.srv, ov, e.paths)
+	e.s = NewSettings(e.svc, store, e.srv, ov, e.paths, e.rt)
 	return e
 }
 
@@ -344,5 +344,59 @@ func TestSettingsConcurrent(t *testing.T) {
 	if !reflect.DeepEqual(c, want.Config) || g.CurrentLanguage.Code() != want.Language ||
 		o.Port != want.Overlay.Port || o.Enabled != want.Overlay.Enabled {
 		t.Errorf("files differ from memory: %+v %+v", g, o)
+	}
+}
+
+// PickSound only asks for a path; Save stores it (ADR 022).
+func TestSettingsPickSound(t *testing.T) {
+	e := newSettingsEnv(t, overlay.Default())
+	if p, err := e.s.PickSound(); p != "" || err != nil {
+		t.Fatalf("cancel = %q, %v", p, err)
+	}
+	e.rt.file = "/music/tick.ogg"
+	if p, err := e.s.PickSound(); p != "/music/tick.ogg" || err != nil {
+		t.Fatalf("pick = %q, %v", p, err)
+	}
+	o := e.rt.opts[1]
+	if o.Title != SoundTitle || len(o.Filters) != 1 || o.Filters[0].Pattern != "*.mp3;*.wav;*.ogg" {
+		t.Errorf("dialog = %+v", o)
+	}
+	if _, ok := e.svc.State().Config.SoundFile(config.SoundArrow); ok {
+		t.Error("a pick changed the config")
+	}
+	e.noFiles(t)
+}
+
+// A saved file is served through SoundLookup; a reset stops it.
+func TestSettingsSaveSoundFile(t *testing.T) {
+	e := newSettingsEnv(t, overlay.Default())
+	lookup := SoundLookup(e.svc)
+	f := e.s.Get()
+	for i := range f.Config.CustomSounds {
+		if f.Config.CustomSounds[i].ElementID == config.SoundArrow {
+			f.Config.CustomSounds[i].FilePath = "/s/tick.wav"
+		}
+	}
+	got, err := e.s.Save(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p, ok := lookup(config.SoundArrow); !ok || p != "/s/tick.wav" {
+		t.Errorf("lookup = %q %v", p, ok)
+	}
+	if s, _ := got.Config.Sound(config.SoundArrow); s.FilePath != "/s/tick.wav" {
+		t.Errorf("saved form = %+v", s)
+	}
+	if c, _, _ := e.files(t); c.CustomSounds[0].FilePath != "/s/tick.wav" {
+		t.Errorf("config.json sound = %+v", c.CustomSounds[0])
+	}
+	for i := range f.Config.CustomSounds {
+		f.Config.CustomSounds[i].FilePath = ""
+	}
+	if _, err := e.s.Save(f); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := lookup(config.SoundArrow); ok {
+		t.Error("a reset sound is still served")
 	}
 }

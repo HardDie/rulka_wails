@@ -37,8 +37,39 @@ func do(h http.Handler, method, target, host string) *httptest.ResponseRecorder 
 	return rec
 }
 
+// fakeSounds answers 200 "sound <path>" for any request it gets.
+var fakeSounds = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	io.WriteString(w, "sound "+r.URL.Path)
+})
+
+func TestHandlerSounds(t *testing.T) {
+	h := Handler(fakeImages, fakeSounds, testPage(), nil)
+	for _, c := range []struct {
+		path string
+		code int
+	}{
+		{"/sound/ARROW_SOUND_IMG", 200},
+		{"/sound/ARROW_SOUND_IMG?v=x", 200},
+		{"/sound/", 404},
+		{"/sound/arrow", 404},
+		{"/sound/A/B", 404},
+		{"/sound/..", 404},
+	} {
+		rec := do(h, "GET", c.path, "")
+		if rec.Code != c.code {
+			t.Errorf("%s: code %d, want %d", c.path, rec.Code, c.code)
+		}
+		if c.code == 200 && rec.Body.String() != "sound /sound/ARROW_SOUND_IMG" {
+			t.Errorf("%s: body %q", c.path, rec.Body.String())
+		}
+	}
+	if rec := do(Handler(fakeImages, nil, testPage(), nil), "GET", "/sound/ARROW_SOUND_IMG", ""); rec.Code != 404 {
+		t.Errorf("no sounds handler: %d", rec.Code)
+	}
+}
+
 func TestHandlerRoutes(t *testing.T) {
-	h := Handler(fakeImages, testPage(), nil)
+	h := Handler(fakeImages, nil, testPage(), nil)
 	for _, c := range []struct {
 		method, path string
 		code         int
@@ -82,7 +113,7 @@ func TestHandlerRoutes(t *testing.T) {
 }
 
 func TestHandlerPageHeaders(t *testing.T) {
-	rec := do(Handler(fakeImages, testPage(), nil), "GET", "/", "")
+	rec := do(Handler(fakeImages, nil, testPage(), nil), "GET", "/", "")
 	if rec.Header().Get("Cache-Control") != "no-cache" || rec.Header().Get("X-Content-Type-Options") != "nosniff" {
 		t.Errorf("headers %v", rec.Header())
 	}
@@ -92,21 +123,21 @@ func TestHandlerPageHeaders(t *testing.T) {
 }
 
 func TestHandlerNoPage(t *testing.T) {
-	h := Handler(fakeImages, nil, nil)
+	h := Handler(fakeImages, nil, nil, nil)
 	if rec := do(h, "GET", "/", ""); rec.Code != http.StatusServiceUnavailable {
 		t.Errorf("/ without build: %d", rec.Code)
 	}
 	if rec := do(h, "GET", "/assets/app.js", ""); rec.Code != http.StatusNotFound {
 		t.Errorf("asset without build: %d", rec.Code)
 	}
-	h = Handler(fakeImages, fstest.MapFS{"index.html": {Data: []byte("x")}}, nil)
+	h = Handler(fakeImages, nil, fstest.MapFS{"index.html": {Data: []byte("x")}}, nil)
 	if rec := do(h, "GET", "/", ""); rec.Code != http.StatusServiceUnavailable {
 		t.Errorf("/ without overlay.html: %d", rec.Code)
 	}
 }
 
 func TestHandlerMethods(t *testing.T) {
-	h := Handler(fakeImages, testPage(), nil)
+	h := Handler(fakeImages, nil, testPage(), nil)
 	for _, m := range []string{"POST", "PUT", "DELETE", "PATCH", "OPTIONS"} {
 		for _, p := range []string{"/", "/img/1", "/assets/app.js", "/nothing"} {
 			rec := do(h, m, p, "")
@@ -118,7 +149,7 @@ func TestHandlerMethods(t *testing.T) {
 }
 
 func TestHandlerTraversal(t *testing.T) {
-	h := Handler(fakeImages, testPage(), nil)
+	h := Handler(fakeImages, nil, testPage(), nil)
 	for _, p := range []string{
 		"/assets/../secret.txt",
 		"/assets/../../etc/passwd",
@@ -139,7 +170,7 @@ func TestHandlerTraversal(t *testing.T) {
 }
 
 func TestHandlerHost(t *testing.T) {
-	h := Handler(fakeImages, testPage(), nil)
+	h := Handler(fakeImages, nil, testPage(), nil)
 	for host, code := range map[string]int{
 		"127.0.0.1:4747":     200,
 		"127.0.0.1":          200,

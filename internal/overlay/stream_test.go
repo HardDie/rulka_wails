@@ -287,6 +287,32 @@ func TestSanitize(t *testing.T) {
 	}
 }
 
+func TestSanitizeSoundFiles(t *testing.T) {
+	st := pathState()
+	st.Config = config.Default()
+	st.Config.CustomSounds[0].FilePath = "/home/secret/tick.mp3"
+	p := Sanitize(st)
+	b, _ := json.Marshal(p)
+	if strings.Contains(string(b), "secret") {
+		t.Errorf("sound path streamed: %s", b)
+	}
+	if got := p.Config.CustomSounds[0].FilePath; got != FileKey("/home/secret/tick.mp3") || len(got) != 16 {
+		t.Errorf("file key = %q", got)
+	}
+	if p.Config.CustomSounds[1].FilePath != "" {
+		t.Error("an empty path got a key")
+	}
+	if FileKey("/a.mp3") == FileKey("/b.mp3") {
+		t.Error("two paths, one key")
+	}
+	if st.Config.CustomSounds[0].FilePath != "/home/secret/tick.mp3" {
+		t.Error("input changed")
+	}
+	if p.Config.CellWidth != st.Config.CellWidth || p.Config.CustomSounds[0].Volume != 1 {
+		t.Error("other config fields changed")
+	}
+}
+
 func TestSanitizeEmpty(t *testing.T) {
 	b, _ := json.Marshal(Sanitize(roulette.State{}))
 	if !strings.Contains(string(b), `"items":[]`) || !strings.Contains(string(b), `"retained":[]`) {
@@ -534,7 +560,7 @@ func TestStreamSlowClient(t *testing.T) {
 // HEAD gives the headers only; no Source means no /events route.
 func TestStreamHEADAndNoSource(t *testing.T) {
 	src := newFakeSource(pathState())
-	h := Handler(fakeImages, nil, NewStream(src, StreamOptions{}))
+	h := Handler(fakeImages, nil, nil, NewStream(src, StreamOptions{}))
 	rec := do(h, "HEAD", EventsPath, "")
 	if rec.Code != 200 || rec.Header().Get("Content-Type") != "text/event-stream" || rec.Body.Len() != 0 {
 		t.Errorf("HEAD: %d %v %q", rec.Code, rec.Header(), rec.Body.String())
@@ -542,7 +568,7 @@ func TestStreamHEADAndNoSource(t *testing.T) {
 	if src.subscribers() != 0 {
 		t.Error("HEAD subscribed")
 	}
-	if rec := do(Handler(fakeImages, nil, nil), "GET", EventsPath, ""); rec.Code != 404 {
+	if rec := do(Handler(fakeImages, nil, nil, nil), "GET", EventsPath, ""); rec.Code != 404 {
 		t.Errorf("no source: %d", rec.Code)
 	}
 	if rec := do(h, "POST", EventsPath, ""); rec.Code != 405 {

@@ -417,7 +417,7 @@ Use options 1, 4, 6, 10 and 12.
     |---------|-------|--------------|
     | Colors and themes | `customSprites` (colors, text params) | `DefaultSprites()` |
     | Own sprite files | `customSprites[].filePath` | `""` |
-    | Own sound files | `customSounds[].filePath` | `""`; volumes kept |
+    | Own sound files | `customSounds[].filePath` | Back in ADR 022 |
     | Arrow position | `arrowConfig` pivot, attach, `isOn` | 0.85, 0.6, false |
     | Alternate cell mode | `cellMode` 1 | 0 Default |
 
@@ -427,7 +427,7 @@ Use options 1, 4, 6, 10 and 12.
     6. Go test: an old file with colors, Alternate, arrow position loads as defaults.
     7. Built in P6.7.
        1. Any `cellMode` but 2 becomes 0: Alternate, 3 and out of range.
-       2. Sounds keep `showElement` and unknown IDs; only `filePath` clears.
+       2. Sounds keep `showElement` and unknown IDs; `filePath` follows ADR 022.
        3. Test: `TestDecodeForcesRemovedFeatures` in `internal/config`.
        4. Gone from Go: the arrow position and color limits, `clampColor`, `Config.Sprite`.
        5. Gone from `internal/roulette`: `Cell.odd` and the Alternate counter.
@@ -438,6 +438,7 @@ Use options 1, 4, 6, 10 and 12.
     9. Arrow size is back (owner decision 2026-12-01, P7.3).
        1. Field "Arrow size" in group Arrows, percent of the cell height.
        2. Range 1–100 %, default 50, as Rulka's `ArrowSize` field.
+    10. Own sound files are back (owner decision 2026-12-21, ADR 022).
        3. `Clamp()` keeps `cellCoverage`, clamped to 0.01–1.
        4. Pivot, attach point and `isOn` stay forced.
        5. The app window and the OBS page draw the stored size.

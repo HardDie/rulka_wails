@@ -72,7 +72,7 @@ data: {"at":1700000015123.456}
 ```
 
 * On connect: `retry: 1000`, then one `state` with the current snapshot. Then a `state` per service change and a `time` every 15 s (`KeepAlive`).
-* `data` is `PageState`: `roulette.State` without `lastFolder`, without `items[].path` and `strip.retained[].path` (the keys are absent), and with `at` first. `at` is the server clock in Unix ms, taken just before the event is written, for the page's skew estimate (ADR 015 §12). The snapshot's own `at` is not sent.
+* `data` is `PageState`: `roulette.State` without `lastFolder`, without `items[].path` and `strip.retained[].path` (the keys are absent), with each `config.customSounds[].filePath` replaced by `FileKey(path)` (a short hash), and with `at` first. `at` is the server clock in Unix ms, taken just before the event is written, for the page's skew estimate (ADR 015 §12). The snapshot's own `at` is not sent.
 * Each client has a one-slot mailbox. `OnChange` only puts the state there; a newer state replaces a pending one, and the writer skips states not newer than the last it sent. A client that does not read never blocks the service; it gets the newest state when it reads again.
 * A state is sanitized and encoded once, on first use, and the bytes are shared by every client. The stream is subscribed to the service only while at least one client is open.
 * The handler joins the mailbox first, then puts the `State()` snapshot: no change between the two is lost, and the newer of the two wins.
@@ -90,7 +90,7 @@ The page imports neither `backend.ts` nor `wailsjs/` (except erased type imports
 * **Stream.** `followStream('/events')`: on every `open` the next `state` is taken as is (the app may have restarted with lower versions); later states must pass `newer()` from `model.ts`. `EventSource` reconnects by itself after `retry: 1000`; when it gives up (readyState `CLOSED`, e.g. the server answered 503), the client opens a new one after 1 s.
 * **Clock.** Every `state` and `time` event's `at` goes to `Skew.add`: sample `at − Date.now()`; the estimate is the largest sample of the last 60 s (least network delay), 0 before the first. The `Animator` gets `Skew.clock()`: `Date.now() + skew`. A page joining mid-spin draws `offset(plan, now − startedAt)` at once.
 * **Clicks.** `RouletteStrip` gets no `onCellClick`: no `CellHit` buttons, nothing changes state.
-* **Sounds.** `Sound` with `defaultAudio()` (Web Audio), the same clips and `customSounds` volumes; `spinSounds` for roll, ticks and winner; background music from the start. A `pointerdown` calls `Sound.unlock` for a browser tab that blocked autoplay. `?sound=0`: no `Sound` at all.
+* **Sounds.** `Sound` with `defaultAudio()` (Web Audio), the same clips, own files from `/sound/{id}` (ADR 022) and `customSounds` volumes; `spinSounds` for roll, ticks and winner; background music from the start. A `pointerdown` calls `Sound.unlock` for a browser tab that blocked autoplay. `?sound=0`: no `Sound` at all.
 * **Not on the page.** Tooltips, i18n text, fonts in use, the panel, the Save button.
 
 ## Settings file

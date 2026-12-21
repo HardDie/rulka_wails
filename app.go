@@ -64,8 +64,12 @@ type App struct {
 	Settings *bindings.Settings
 	// OverlayUI binds the OBS page's status, URL and copy (ADR 016).
 	OverlayUI *bindings.Overlay
-	// Images serves media.Prefix{id} through the Wails AssetServer.
+	// Images serves media.Prefix{id}; with Sounds it is Media.
 	Images http.Handler
+	// Sounds serves media.SoundPrefix{id}, the user's sound files (ADR 022).
+	Sounds http.Handler
+	// Media is the Wails AssetServer Handler: Images and Sounds.
+	Media http.Handler
 	// Overlay is the OBS page server (ADR 015); it shares Images.
 	Overlay         *overlay.Server
 	overlaySettings overlay.Settings
@@ -118,10 +122,12 @@ func newApp(p Paths, rt bindings.Runtime, page fs.FS) *App {
 		e, ok := svc.Entry(id)
 		return e.Path, ok
 	})
+	sounds := media.SoundHandler(bindings.SoundLookup(svc))
 	srv := overlay.New(overlay.Options{
 		Host:     ov.Host,
 		Port:     ov.Port,
 		Images:   images,
+		Sounds:   sounds,
 		Page:     page,
 		Source:   svc,
 		OnStatus: bindings.OverlayStatus(rt),
@@ -143,9 +149,11 @@ func newApp(p Paths, rt bindings.Runtime, page fs.FS) *App {
 		rt:       rt,
 		Roulette: bindings.NewRoulette(svc, rt),
 		Settings: bindings.NewSettings(svc, gs, srv, ov,
-			bindings.SettingsPaths{Config: p.Config, Overlay: p.Overlay}),
+			bindings.SettingsPaths{Config: p.Config, Overlay: p.Overlay}, rt),
 		OverlayUI:       bindings.NewOverlay(srv, rt),
 		Images:          images,
+		Sounds:          sounds,
+		Media:           mediaMux(images, sounds),
 		Overlay:         srv,
 		overlaySettings: ov,
 		updater:         up,
@@ -159,6 +167,14 @@ func newApp(p Paths, rt bindings.Runtime, page fs.FS) *App {
 		Quit:    a.quitAndLaunch,
 	})
 	return a
+}
+
+// mediaMux sends media.Prefix to images and media.SoundPrefix to sounds.
+func mediaMux(images, sounds http.Handler) http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle(media.Prefix, images)
+	mux.Handle(media.SoundPrefix, sounds)
+	return mux
 }
 
 // quitAndLaunch is the updater's Quit: remember the new app, then quit.

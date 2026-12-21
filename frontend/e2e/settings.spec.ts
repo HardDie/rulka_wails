@@ -24,10 +24,10 @@ async function openSettings(page: Page) {
 test.describe('settings page', () => {
   test.use({viewport: {width: 1920, height: 1080}, wailsState: makeState({images: 10, cells: [4, 2, 1, 5, 8]})})
 
-  test('eight groups with the module defaults; no Rulka windows', async ({page}) => {
+  test('nine groups with the module defaults; no Rulka windows', async ({page}) => {
     await openSettings(page)
     await expect(el(page, 'SettingsPage').locator(':scope > section > h2')).toHaveText([
-      'Вращение', 'Ячейки', 'Выбор картинок', 'Картинка в ячейке', 'Стрелки', 'Поле', 'Звуки', 'Язык',
+      'Вращение', 'Ячейки', 'Выбор картинок', 'Картинка в ячейке', 'Стрелки', 'Поле', 'Звуки', 'Файлы звуков', 'Язык',
     ])
     const values = await el(page, 'SettingsPage').locator('input[inputmode="numeric"]').evaluateAll(
       (els) => els.map((e) => (e as HTMLInputElement).value))
@@ -103,6 +103,33 @@ test.describe('settings page', () => {
     const [sent] = await saves(page)
     expect(sent.config.moveSpeed).toBe(123)
     expect(sent.config.customSounds.find((s: any) => s.elementID === 'ROLL_WINNER_IMG').volume).toBe(0.5)
+  })
+
+  test('sound files: Choose, Save, reload, Reset (ADR 022)', async ({page}) => {
+    await openSettings(page)
+    const sentFile = (f: any) => f.config.customSounds.find((s: any) => s.elementID === 'ARROW_SOUND_IMG')?.filePath
+    await expect(el(page, 'SoundFileARROW/Name')).toHaveText('Стандартный')
+    await expect(el(page, 'SoundFileARROW/Reset')).toBeDisabled()
+    // A cancelled picker changes nothing.
+    await el(page, 'SoundFileARROW/Choose').click()
+    await expect(save(page)).toBeDisabled()
+    await page.evaluate(() => ((window as any).__wailsSoundPick = '/home/streamer/Music/tick.ogg'))
+    await el(page, 'SoundFileARROW/Choose').click()
+    await expect(el(page, 'SoundFileARROW/Name')).toHaveText('tick.ogg')
+    await expect(el(page, 'SoundFileARROW/Reset')).toBeEnabled()
+    expect(await saves(page)).toEqual([])
+    await save(page).click()
+    await expect(save(page)).toBeDisabled()
+    expect((await saves(page)).map(sentFile)).toEqual(['/home/streamer/Music/tick.ogg'])
+
+    await page.reload()
+    await el(page, 'NavSettings').click()
+    await expect(el(page, 'SoundFileARROW/Name')).toHaveText('tick.ogg')
+    await el(page, 'SoundFileARROW/Reset').click()
+    await expect(el(page, 'SoundFileARROW/Name')).toHaveText('Стандартный')
+    await save(page).click()
+    await expect(save(page)).toBeDisabled()
+    expect((await saves(page)).map(sentFile)).toEqual([''])
   })
 
   test('arrow size: percent of the cell height; Save redraws the arrow', async ({page}) => {

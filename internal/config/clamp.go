@@ -1,6 +1,11 @@
 package config
 
-import "math"
+import (
+	"math"
+	"path/filepath"
+	"slices"
+	"strings"
+)
 
 // Input limits, as in Rulka's UI fields (UIDataReader clamps on input).
 const (
@@ -62,8 +67,9 @@ func NormalizeRotation(deg float64) float64 {
 //
 // It also forces the fields of removed features (ADR 017 §12):
 // Alternate cell mode becomes Default, arrow pivot and attach point
-// and sprites are the module defaults, and sound files are cleared
-// (volumes kept). The arrow size is kept and clamped (P7.3).
+// and sprites are the module defaults. The arrow size is kept and
+// clamped (P7.3). A sound file is kept only on a FileSounds entry with
+// one of SoundExtensions (ADR 022); volumes are kept and clamped.
 func (c Config) Clamp() Config {
 	d := Default()
 	c = c.Clone()
@@ -102,7 +108,9 @@ func (c Config) Clamp() Config {
 	c.StartRotation = NormalizeRotation(c.StartRotation)
 
 	for i := range c.CustomSounds {
-		c.CustomSounds[i].FilePath = ""
+		if !FileSoundOK(c.CustomSounds[i].ElementID, c.CustomSounds[i].FilePath) {
+			c.CustomSounds[i].FilePath = ""
+		}
 		c.CustomSounds[i].Volume = clamp(c.CustomSounds[i].Volume, 0, 1)
 	}
 	for _, s := range d.CustomSounds {
@@ -112,6 +120,14 @@ func (c Config) Clamp() Config {
 	}
 	c.CustomSprites = d.CustomSprites
 	return c
+}
+
+// FileSoundOK reports whether sound id may play the file at path:
+// id is one of FileSounds and path has one of SoundExtensions.
+// The file itself is not checked; a missing one is silent.
+func FileSoundOK(id, path string) bool {
+	ext := strings.ToLower(filepath.Ext(path))
+	return slices.Contains(FileSounds, id) && slices.Contains(SoundExtensions, ext)
 }
 
 // EffectiveCellWidth is RouletteConfig.CellWidth: at least 100.
@@ -137,4 +153,14 @@ func (c Config) WithCellsCount(fieldHeight float64, n int) Config {
 	c = c.Clone()
 	c.CellHeight = math.RoundToEven((fieldHeight - float64(n-1)*c.CellGap) / float64(n))
 	return c
+}
+
+// SoundFile is the user's file of sound id, if the config names one
+// that FileSoundOK accepts.
+func (c Config) SoundFile(id string) (string, bool) {
+	s, ok := c.Sound(id)
+	if !ok || !FileSoundOK(id, s.FilePath) {
+		return "", false
+	}
+	return s.FilePath, true
 }

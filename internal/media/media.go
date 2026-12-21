@@ -1,4 +1,5 @@
-// Package media serves loaded images by entry ID over HTTP.
+// Package media serves loaded images by entry ID, and the user's sound
+// files by sound ID, over HTTP.
 //
 // The app window gets it through the Wails AssetServer Handler; the OBS
 // page (P4) can mount the same handler. Only IDs the lookup knows are

@@ -334,6 +334,50 @@ func TestAppFlow(t *testing.T) {
 	}
 }
 
+// The window's Media handler serves images and sound files; the OBS
+// server serves the same sound file (ADR 022).
+func TestAppServesSoundFiles(t *testing.T) {
+	dir := t.TempDir()
+	mp3 := filepath.Join(dir, "tick.mp3")
+	if err := os.WriteFile(mp3, []byte("mp3 bytes"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a := newApp(tempPaths(t), &appRuntime{dir: dir}, nil)
+	defer a.svc.Close()
+	get := func(h http.Handler, path string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		r := httptest.NewRequest("GET", path, nil)
+		r.Host = "127.0.0.1:4747"
+		h.ServeHTTP(rec, r)
+		return rec
+	}
+	url := media.SoundURL(config.SoundArrow, "k")
+	if rec := get(a.Media, url); rec.Code != http.StatusNotFound {
+		t.Errorf("default sound served: %d", rec.Code)
+	}
+	f := a.Settings.Get()
+	for i := range f.Config.CustomSounds {
+		if f.Config.CustomSounds[i].ElementID == config.SoundArrow {
+			f.Config.CustomSounds[i].FilePath = mp3
+		}
+	}
+	if _, err := a.Settings.Save(f); err != nil {
+		t.Fatal(err)
+	}
+	for name, h := range map[string]http.Handler{"window": a.Media, "obs": a.Overlay.Handler()} {
+		rec := get(h, url)
+		if rec.Code != http.StatusOK || rec.Body.String() != "mp3 bytes" || rec.Header().Get("Content-Type") != "audio/mpeg" {
+			t.Errorf("%s: %d %q %q", name, rec.Code, rec.Header().Get("Content-Type"), rec.Body.String())
+		}
+	}
+	if rec := get(a.Media, "/img/1"); rec.Code != http.StatusNotFound {
+		t.Errorf("unknown image: %d", rec.Code)
+	}
+	if rec := get(a.Media, "/other"); rec.Code != http.StatusNotFound {
+		t.Errorf("other path: %d", rec.Code)
+	}
+}
+
 // frontend/src/lib/backend.ts, model.ts and update.ts repeat the Go names.
 func TestFrontendNames(t *testing.T) {
 	for _, c := range []struct{ file, want string }{
@@ -345,6 +389,8 @@ func TestFrontendNames(t *testing.T) {
 			bindings.UpdateDownloading, bindings.UpdateReady, bindings.UpdateError, bindings.UpdateDev,
 		}, "', '") + "']"},
 		{"model.ts", "IMAGE_PREFIX = '" + media.Prefix + "'"},
+		{"model.ts", "SOUND_PREFIX = '" + media.SoundPrefix + "'"},
+		{"form.ts", "SOUND_EXTENSIONS = ['" + strings.Join(config.SoundExtensions, "', '") + "']"},
 	} {
 		src, err := os.ReadFile(filepath.Join("frontend", "src", "lib", c.file))
 		if err != nil {

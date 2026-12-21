@@ -2,7 +2,7 @@ import {fireEvent, render} from '@testing-library/svelte'
 import {afterEach, describe, expect, it} from 'vitest'
 import SettingsPage from './SettingsPage.svelte'
 import {config} from '../../test/states'
-import {draftOf, validate, type Draft} from '../lib/form'
+import {draftOf, soundFile, validate, withSoundFile, type Draft} from '../lib/form'
 import {setLanguage} from '../lib/i18n'
 
 const one = (c: HTMLElement, name: string) => c.querySelector<HTMLElement>(`[data-el="${name}"]`)!
@@ -20,14 +20,14 @@ function mount(d = draft()) {
 describe('SettingsPage', () => {
   afterEach(() => setLanguage('ru'))
 
-  it('eight groups in order, each with a title', () => {
+  it('nine groups in order, each with a title', () => {
     const {container} = mount()
     const cards = [...container.querySelectorAll<HTMLElement>('[data-el="SettingsPage"] > section')]
     expect(cards.map((c) => c.dataset.el)).toEqual([
-      'SetSpin', 'SetCells', 'SetChoosing', 'SetImage', 'SetArrows', 'SetField', 'SetSounds', 'SetLanguage',
+      'SetSpin', 'SetCells', 'SetChoosing', 'SetImage', 'SetArrows', 'SetField', 'SetSounds', 'SetSoundFiles', 'SetLanguage',
     ])
     expect(cards.map((c) => c.querySelector('h2')!.textContent)).toEqual([
-      'Вращение', 'Ячейки', 'Выбор картинок', 'Картинка в ячейке', 'Стрелки', 'Поле', 'Звуки', 'Язык',
+      'Вращение', 'Ячейки', 'Выбор картинок', 'Картинка в ячейке', 'Стрелки', 'Поле', 'Звуки', 'Файлы звуков', 'Язык',
     ])
   })
 
@@ -152,5 +152,57 @@ describe('SettingsPage', () => {
     const {container} = render(SettingsPage, {draft: draft()})
     await fireEvent.input(input(container, 'moveSpeed'), {target: {value: '5x'}})
     expect(input(container, 'moveSpeed').value).toBe('5')
+  })
+
+  describe('sound files (ADR 022)', () => {
+    const name = (c: HTMLElement, key: string) => one(c, `SoundFile${key}/Name`).textContent!.trim()
+    const button = (c: HTMLElement, el: string) => one(c, el) as HTMLButtonElement
+
+    it('one row per sound: name, Choose and Reset; Default with Reset off', () => {
+      const {container} = mount()
+      const rows = [...one(container, 'SetSoundFiles').querySelectorAll<HTMLElement>('[role="group"]')]
+      expect(rows.map((r) => r.dataset.el)).toEqual(['SoundFileMUSIC', 'SoundFileARROW', 'SoundFileWINNER', 'SoundFileSTOP'])
+      expect(rows.map((r) => r.querySelector('.label')!.textContent)).toEqual(['Фоновая музыка', 'Щелчок стрелки', 'Победитель', 'Кнопка «Стоп»'])
+      expect(name(container, 'MUSIC')).toBe('Стандартный')
+      expect(button(container, 'SoundFileMUSIC/Choose').textContent).toBe('Выбрать')
+      expect(button(container, 'SoundFileMUSIC/Reset').textContent).toBe('Сбросить')
+      expect(button(container, 'SoundFileMUSIC/Reset').disabled).toBe(true)
+      expect(one(container, 'SoundFileSTOP/Hint').textContent).toContain('MP3, WAV или OGG')
+    })
+
+    it('Choose puts the picked path in the draft; a cancel changes nothing', async () => {
+      const picks = ['/home/u/Music/my tick.ogg', '']
+      const d = draft()
+      const changes: Draft[] = []
+      const {container} = render(SettingsPage, {
+        draft: d, errors: {}, onchange: (x: Draft) => changes.push(x),
+        onpicksound: () => Promise.resolve(picks.shift()!),
+      })
+      await fireEvent.click(one(container, 'SoundFileARROW/Choose'))
+      await Promise.resolve()
+      expect(changes).toHaveLength(1)
+      expect(soundFile(changes[0].config, 'ARROW_SOUND_IMG')).toBe('/home/u/Music/my tick.ogg')
+      expect(soundFile(changes[0].config, 'BACKGROUND_MUSIC_IMG')).toBe('')
+      await fireEvent.click(one(container, 'SoundFileARROW/Choose'))
+      await Promise.resolve()
+      expect(changes).toHaveLength(1)
+    })
+
+    it('shows the file name with the path as title; Reset clears it', async () => {
+      const d = withSoundFile(draft(), 'ROLL_WINNER_IMG', 'C:\\Sounds\\win.wav')
+      const {container, changes} = mount(d)
+      expect(name(container, 'WINNER')).toBe('win.wav')
+      expect(one(container, 'SoundFileWINNER/Name').title).toBe('C:\\Sounds\\win.wav')
+      expect(button(container, 'SoundFileWINNER/Reset').disabled).toBe(false)
+      await fireEvent.click(one(container, 'SoundFileWINNER/Reset'))
+      expect(soundFile(changes.at(-1)!.config, 'ROLL_WINNER_IMG')).toBe('')
+    })
+
+    it('Choose without a picker does nothing', async () => {
+      const {container, changes} = mount()
+      await fireEvent.click(one(container, 'SoundFileMUSIC/Choose'))
+      await Promise.resolve()
+      expect(changes).toHaveLength(0)
+    })
   })
 })

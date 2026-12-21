@@ -25,19 +25,21 @@ const AssetsPrefix = "/assets/"
 //
 //	/          PageFile from page
 //	/assets/*  files under assets/ in page
-//	/img/{id}  images, passed to the media handler
-//	/events    the state stream, passed to events
+//	/img/{id}    images, passed to the media handler
+//	/sound/{id}  the user's sound files, passed to sounds (ADR 022)
+//	/events      the state stream, passed to events
 //
 // Other paths are 404, other methods 405.
 // A Host header that is not an IP literal or localhost is 403.
 // page may be nil: then / is 503 and /assets/* 404.
-// events may be nil: then /events is 404.
-func Handler(images http.Handler, page fs.FS, events http.Handler) http.Handler {
-	return &handler{images: images, page: page, events: events}
+// sounds and events may be nil: then their paths are 404.
+func Handler(images, sounds http.Handler, page fs.FS, events http.Handler) http.Handler {
+	return &handler{images: images, sounds: sounds, page: page, events: events}
 }
 
 type handler struct {
 	images http.Handler
+	sounds http.Handler
 	page   fs.FS
 	events http.Handler
 }
@@ -61,6 +63,8 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.serveFile(w, r, strings.TrimPrefix(p, "/"))
 	case strings.HasPrefix(p, media.Prefix) && digits(strings.TrimPrefix(p, media.Prefix)):
 		h.images.ServeHTTP(w, r)
+	case strings.HasPrefix(p, media.SoundPrefix) && soundID(strings.TrimPrefix(p, media.SoundPrefix)) && h.sounds != nil:
+		h.sounds.ServeHTTP(w, r)
 	case p == EventsPath && h.events != nil:
 		h.events.ServeHTTP(w, r)
 	default:
@@ -121,6 +125,19 @@ func digits(s string) bool {
 	}
 	for _, c := range s {
 		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// soundID reports whether s looks like a sound ID: A-Z and _ only.
+func soundID(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, c := range s {
+		if (c < 'A' || c > 'Z') && c != '_' {
 			return false
 		}
 	}

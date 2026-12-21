@@ -6,6 +6,10 @@ export function Get() {
   return window['go']['bindings']['Settings']['Get']();
 }
 
+export function PickSound() {
+  return window['go']['bindings']['Settings']['PickSound']();
+}
+
 export function Save(arg1) {
   return window['go']['bindings']['Settings']['Save'](arg1);
 }

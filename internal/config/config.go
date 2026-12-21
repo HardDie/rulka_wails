@@ -52,7 +52,15 @@ const (
 	SoundRollMusic  = "ROLL_MUSIC_IMG"
 	SoundRollWinner = "ROLL_WINNER_IMG"
 	SoundBackground = "BACKGROUND_MUSIC_IMG"
+	SoundStopClick  = "SOUND_BUTTON_STOP_CLICK_IMG"
 )
+
+// FileSounds are the sounds that may play a file of the user's (ADR 022).
+// The roll sound has no clip in the module, so it is not offered.
+var FileSounds = []string{SoundBackground, SoundArrow, SoundRollWinner, SoundStopClick}
+
+// SoundExtensions are the sound file types the picker offers.
+var SoundExtensions = []string{".mp3", ".wav", ".ogg"}
 
 // Arrow indexes into Config.ArrowsPresence.
 const (

@@ -19,9 +19,10 @@
 * **2a. The webview blocks autoplay:** No music yet.
   * The next pointer down starts it.
 * **3a. A spin runs:** The music keeps playing.
-  * Rulka's roll sound has no clip; own clips are removed (ADR 017).
+  * Rulka's roll sound has no clip; own clips: UC-27 (ADR 022).
 * **3b. The user saves a new music volume:** The playing loop takes it at once.
   * Volume 0 silences it; a higher volume later makes it audible.
+* **3c. The user saves a new music file:** The loop restarts with it (UC-27).
   * The OBS page follows the same config.
   * Details: UC-25.
 

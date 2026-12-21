@@ -21,6 +21,9 @@ export type Config = config.Config
 // URL path of loaded images (media.Prefix). app_test.go checks it.
 export const IMAGE_PREFIX = '/img/'
 
+// URL path of the user's sound files (media.SoundPrefix). app_test.go checks it.
+export const SOUND_PREFIX = '/sound/'
+
 // URL of the image of entry `id` (media.URL).
 export function imageUrl(id: number): string {
   return IMAGE_PREFIX + id

@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {bufferAudio, defaultAudio, unitVolume, type AudioCtx, DEFAULT_CLIPS, Sound, SoundId, spinSounds, webAudio, type AudioBackend, type Voice} from './sound'
+import {clipsFor, soundUrl, bufferAudio, defaultAudio, unitVolume, type AudioCtx, DEFAULT_CLIPS, Sound, SoundId, spinSounds, webAudio, type AudioBackend, type Voice} from './sound'
 import {Animator} from './animator'
 import {initialTouched, touched, type Plan} from './spin'
 import {planMax, refState, spinState} from '../../test/states'
@@ -222,6 +222,83 @@ describe('Sound volumes (P7.1)', () => {
 
   it('clamps volumes to 0..1', () => {
     expect([unitVolume(-1), unitVolume(0), unitVolume(0.3), unitVolume(1), unitVolume(2), unitVolume(NaN)]).toEqual([0, 0, 0.3, 1, 1, 0])
+  })
+})
+
+// volumes(1) with a file on each ID of `files`.
+function files(f: Partial<Record<SoundId, string>>) {
+  const c = volumes(1)
+  for (const s of c.customSounds) s.filePath = f[s.elementID as SoundId] ?? ''
+  return c
+}
+
+describe('Sound files (ADR 022)', () => {
+  it('soundUrl: the ID under /sound/, the key as an escaped query', () => {
+    expect(soundUrl('ARROW_SOUND_IMG', 'C:\\a b.mp3')).toBe('/sound/ARROW_SOUND_IMG?v=C%3A%5Ca%20b.mp3')
+  })
+
+  it('clipsFor: a file plays through Go, the rest keep the defaults; roll stays silent', () => {
+    const c = files({[SoundId.Arrow]: '/t.mp3', [SoundId.Roll]: '/r.mp3'})
+    c.customSounds.push({elementID: 'OTHER_IMG', filePath: '/x.mp3', showElement: false, volume: 1})
+    const got = clipsFor(c)
+    expect(got[SoundId.Arrow]).toBe(soundUrl(SoundId.Arrow, '/t.mp3'))
+    expect(got[SoundId.Music]).toBe(DEFAULT_CLIPS[SoundId.Music])
+    expect(got[SoundId.Roll]).toBeNull()
+    expect(Object.keys(got)).toEqual(Object.keys(DEFAULT_CLIPS))
+    expect(clipsFor({...c, customSounds: undefined} as any)).toEqual(DEFAULT_CLIPS)
+  })
+
+  it('a later event plays the new file; a reset plays the default again', () => {
+    const r = recorder()
+    const s = new Sound(r.backend, CLIPS)
+    s.setConfig(files({[SoundId.Winner]: '/w.ogg'}))
+    s.winner()
+    expect(r.calls.at(-1)!.src).toBe(soundUrl(SoundId.Winner, '/w.ogg'))
+    s.setConfig(files({}))
+    s.winner()
+    expect(r.calls.at(-1)!.src).toBe(CLIPS[SoundId.Winner])
+  })
+
+  it('a new music file replaces the running loop at its volume', () => {
+    const r = recorder()
+    const s = new Sound(r.backend, CLIPS)
+    s.setConfig(volumes(0.5))
+    s.startMusic()
+    const old = r.calls[0].voice
+    const c = files({[SoundId.Music]: '/m.mp3'})
+    c.customSounds.find((x) => x.elementID === SoundId.Music)!.volume = 0.3
+    s.setConfig(c)
+    expect(old.state).toBe('stopped')
+    const now = r.calls.at(-1)!
+    expect(now).toMatchObject({src: soundUrl(SoundId.Music, '/m.mp3'), volume: 0.3, loop: true})
+    expect(now.voice.state).toBe('playing')
+    // The same file again: the loop goes on.
+    s.setConfig(c)
+    expect(r.calls).toHaveLength(2)
+  })
+
+  it('a new music file during a roll starts paused and resumes after the winner', () => {
+    const r = recorder()
+    const s = new Sound(r.backend, CLIPS)
+    s.setConfig(volumes(1))
+    s.startMusic()
+    s.rollStart()
+    s.setConfig(files({[SoundId.Music]: '/m.mp3'}))
+    const music = r.calls.at(-1)!
+    expect(music.src).toBe(soundUrl(SoundId.Music, '/m.mp3'))
+    expect(music.voice.state).toBe('paused')
+    s.winner()
+    r.of(SoundId.Winner)[0].voice.end()
+    expect(music.voice.state).toBe('playing')
+  })
+
+  it('no music yet: a new file only changes what startMusic plays', () => {
+    const r = recorder()
+    const s = new Sound(r.backend, CLIPS)
+    s.setConfig(files({[SoundId.Music]: '/m.mp3'}))
+    expect(r.calls).toHaveLength(0)
+    s.startMusic()
+    expect(r.calls[0].src).toBe(soundUrl(SoundId.Music, '/m.mp3'))
   })
 })
 

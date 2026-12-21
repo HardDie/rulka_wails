@@ -3,6 +3,7 @@ import {
   ALL_FIELDS, asksOnLeave, canSave, CELL_COUNT, cellsCount, draftOf, FIELDS, fieldSize, formOf, isDirty, LIMITS,
   parseDigits, PORT, recount, roundHalfEven, same, shown, SOUNDS, validate, volume, volumeField, withArrow,
   withCellsCount, withConfig, withLanguage, withOverlay, withRotation, type Draft, type Form,
+  fileName, soundFile, SOUND_EXTENSIONS, withSoundFile,
 } from './form'
 import {config} from '../../test/states'
 
@@ -180,6 +181,40 @@ describe('fields', () => {
     for (const f of ALL_FIELDS) expect(LIMITS[f.limit], f.id).toBeDefined()
     expect(validate(draftOf(form()))).toEqual({})
     expect(validate(null)).toEqual({})
+  })
+})
+
+describe('sound files (ADR 022)', () => {
+  it('soundFile reads the entry; missing is the default', () => {
+    const c = config()
+    expect(soundFile(c, 'ARROW_SOUND_IMG')).toBe('')
+    expect(soundFile({...c, customSounds: undefined} as any, 'ARROW_SOUND_IMG')).toBe('')
+  })
+
+  it('withSoundFile sets and resets a file, keeps the volume, adds a missing entry', () => {
+    const d = draftOf({config: config(), language: 'ru', overlay: {enabled: false, port: 4747}})
+    const set = withSoundFile(volumeField('ARROW_SOUND_IMG').set(d, 40), 'ARROW_SOUND_IMG', '/s/t.mp3')
+    expect(soundFile(set.config, 'ARROW_SOUND_IMG')).toBe('/s/t.mp3')
+    expect(volume(set.config, 'ARROW_SOUND_IMG')).toBe(0.4)
+    expect(soundFile(d.config, 'ARROW_SOUND_IMG')).toBe('')
+    expect(soundFile(withSoundFile(set, 'ARROW_SOUND_IMG', '').config, 'ARROW_SOUND_IMG')).toBe('')
+    const stop = withSoundFile(d, 'SOUND_BUTTON_STOP_CLICK_IMG', '/s/stop.wav')
+    expect(stop.config.customSounds.find((s) => s.elementID === 'SOUND_BUTTON_STOP_CLICK_IMG'))
+      .toEqual({elementID: 'SOUND_BUTTON_STOP_CLICK_IMG', filePath: '/s/stop.wav', showElement: false, volume: 1})
+    const none = {...d, config: {...d.config, customSounds: undefined}} as any
+    expect(soundFile(withSoundFile(none, 'ARROW_SOUND_IMG', '/a.mp3').config, 'ARROW_SOUND_IMG')).toBe('/a.mp3')
+  })
+
+  it('a file change makes the draft dirty', () => {
+    const f = {config: config(), language: 'ru' as const, overlay: {enabled: false, port: 4747}}
+    expect(isDirty(f, withSoundFile(draftOf(f), 'BACKGROUND_MUSIC_IMG', '/m.mp3'))).toBe(true)
+  })
+
+  it('fileName takes the last part of a Windows or POSIX path', () => {
+    expect(fileName('/home/u/a b.mp3')).toBe('a b.mp3')
+    expect(fileName('C:\\Music\\x.wav')).toBe('x.wav')
+    expect(fileName('plain.ogg')).toBe('plain.ogg')
+    expect(SOUND_EXTENSIONS).toEqual(['.mp3', '.wav', '.ogg'])
   })
 })
 

@@ -21,6 +21,9 @@ type overlayRuntime struct {
 	statuses []overlay.Status
 	clip     string
 	clipErr  error
+	// file is what OpenFileDialog returns; opts are its calls.
+	file string
+	opts []runtime.OpenDialogOptions
 }
 
 func (r *overlayRuntime) EventsEmit(name string, data ...any) {
@@ -36,8 +39,11 @@ func (r *overlayRuntime) OpenDirectoryDialog(runtime.OpenDialogOptions) (string,
 	return "", nil
 }
 
-func (r *overlayRuntime) OpenFileDialog(runtime.OpenDialogOptions) (string, error) {
-	return "", nil
+func (r *overlayRuntime) OpenFileDialog(o runtime.OpenDialogOptions) (string, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.opts = append(r.opts, o)
+	return r.file, nil
 }
 
 func (r *overlayRuntime) ClipboardSetText(s string) error {

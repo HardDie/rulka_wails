@@ -6,7 +6,7 @@ Only what the work window, the OBS page, the panel's Rulka look and the sounds u
 
 ## Sounds
 
-The port plays only the default clips: own sound files are removed (ADR 017 §12). Volumes come from `config.customSounds[].volume` (see [Spin animation](Spin-Animation)).
+These are the default clips. A sound with a `config.customSounds[].filePath` plays that file instead, served by Go at `/sound/{id}` (ADR 022, [Settings panel](Settings-Panel)). Volumes come from `config.customSounds[].volume` (see [Spin animation](Spin-Animation)).
 
 | Sound ID | Clip | Played when |
 |----------|------|-------------|

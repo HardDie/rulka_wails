@@ -142,7 +142,7 @@ import {UPDATE_DEFAULT, type UpdateAction, type UpdateStatus} from './lib/update
       {:else if p === 'settings'}
         <div class="form">
           <div class="scroll" data-el="FormScroll">
-            <SettingsPage {draft} {errors} onchange={(d) => (draft = d)} />
+            <SettingsPage {draft} {errors} onchange={(d) => (draft = d)} onpicksound={settings.pickSound} />
           </div>
           {@render saveBar()}
         </div>

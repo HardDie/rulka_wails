@@ -207,6 +207,31 @@ export function volumeField(id: string): NumField {
   }
 }
 
+// Sound files (ADR 022): config.SoundExtensions; app_test.go checks them.
+export const SOUND_EXTENSIONS = ['.mp3', '.wav', '.ogg'] as const
+
+// The user's file of a sound entry; '' plays the default clip.
+export function soundFile(c: Config, id: string): string {
+  return c.customSounds?.find((s) => s.elementID === id)?.filePath ?? ''
+}
+
+// A copy of d with the sound's file set; '' resets it to the default.
+// A missing entry is added at full volume.
+export function withSoundFile(d: Draft, id: string, path: string): Draft {
+  const out = copy(d)
+  const sounds = out.config.customSounds ?? []
+  const s = sounds.find((x) => x.elementID === id)
+  if (s) s.filePath = path
+  else sounds.push({elementID: id, filePath: path, showElement: false, volume: 1})
+  out.config.customSounds = sounds
+  return out
+}
+
+// The last part of a Windows or POSIX path.
+export function fileName(path: string): string {
+  return path.split(/[\\/]/).pop() ?? ''
+}
+
 // Arrow size: arrowConfig.cellCoverage (0.01–1) shown in percent of the
 // cell height, as Rulka's ArrowSize field (RouletteArrowController).
 export const ARROW_SIZE: NumField = {

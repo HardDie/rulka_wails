@@ -108,7 +108,7 @@ Default sounds: `ARROW_SOUND_IMG`, `ROLL_MUSIC_IMG`, `ROLL_WINNER_IMG`, `BACKGRO
    * Volumes show percent (0–100) of `customSounds[].volume`.
    * Arrow size (P7.3) shows percent (1–100) of `arrowConfig.cellCoverage`: percent of the cell height. Default 50.
    * `config.json`, `global.json` and `overlay.json` are written together by one `Settings.Save`.
-   * Not on the page: arrow pivot and attach point, colors, own files, Alternate mode. Their keys stay; `Clamp()` forces their values (item 5).
+   * Not on the page: arrow pivot and attach point, colors, own sprite files, Alternate mode. Their keys stay; `Clamp()` forces their values (item 5).
 5. Removed features (ADR 017 §12, since P6.7). The keys stay in `config.json`, but `Clamp()` forces their values on load, apply and save:
 
    | Field | Forced value |
@@ -116,6 +116,6 @@ Default sounds: `ARROW_SOUND_IMG`, `ROLL_MUSIC_IMG`, `ROLL_WINNER_IMG`, `BACKGRO
    | `cellMode` 1 (Alternate) | 0 Default; 2 (Closed) is kept |
    | `arrowConfig` | `pivot` 0.85, `cellAttachPoint` 0.6, `isOn` false; `cellCoverage` is kept, clamped to 0.01–1 (P7.3) |
    | `customSprites` | `DefaultSprites()`: the five default entries above, no files, default colors |
-   | `customSounds[].filePath` | `""`; volumes (clamped 0–1), `showElement` and extra IDs are kept; missing default IDs are appended |
+   | `customSounds[].filePath` | Kept on the `FileSounds` IDs with a `.mp3`, `.wav` or `.ogg` name (ADR 022), else `""`; volumes (clamped 0–1), `showElement` and extra IDs are kept; missing default IDs are appended |
 
    So an old file with custom colors or files loads with the default look; they are dropped (the arrow size stays) on the next Save. The frontend draws the fixed colors from `frontend/src/lib/theme.ts` and never reads `customSprites`; the arrows' default tint is white, so they are drawn untinted.

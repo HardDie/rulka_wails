@@ -19,6 +19,7 @@
 // go out as `overlay:status`. CopyURL puts the URL in `window.__wailsClipboard`.
 // `window.__wailsPickerCancel = true` makes the next picks cancelled.
 // `window.__wailsSaveError = 'text'` makes Settings.Save fail with it.
+// Settings.PickSound returns `window.__wailsSoundPick` ('' is a cancel).
 // bindings.Update (ADR 021) follows its Go states, see UpdateMock;
 // every change goes out as `update:status`. A download runs on timers,
 // 4 steps of `stepMs`; Restart sets `window.__wailsRestarted = true`.
@@ -225,6 +226,7 @@ export function installWailsMock({state, folder = [], overlayBusy = [], update =
   }
   const settingsCalls: Record<string, (...a: any[]) => unknown> = {
     Get: form,
+    PickSound: () => w.__wailsSoundPick ?? '',
     Save: (f: any) => {
       if (!['ru', 'en'].includes(f.language)) throw new Error(`unknown language "${f.language}"`)
       const p = f.overlay.port

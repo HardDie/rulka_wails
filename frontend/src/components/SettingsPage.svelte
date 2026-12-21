@@ -9,6 +9,7 @@
   import UiNumber from './UiNumber.svelte'
   import UiRadio from './UiRadio.svelte'
   import UiCheck from './UiCheck.svelte'
+  import UiButton from './UiButton.svelte'
   import {
     CELL_MODES,
     FIELDS,
@@ -16,7 +17,10 @@
     ROTATIONS,
     SIZES,
     SOUNDS,
+    fileName,
+    soundFile,
     volumeField,
+    withSoundFile,
     withArrow,
     withConfig,
     withLanguage,
@@ -31,9 +35,17 @@
     draft: Draft | null
     errors?: Errors
     onchange?: (d: Draft) => void
+    // Opens the sound file picker; resolves to the path, '' on cancel.
+    onpicksound?: () => Promise<string>
   }
 
-  let {draft, errors = {}, onchange}: Props = $props()
+  let {draft, errors = {}, onchange, onpicksound}: Props = $props()
+
+  // Choose: the picked path goes into the draft; Save stores it (ADR 022).
+  async function pick(id: string) {
+    const path = await onpicksound?.()
+    if (path && draft) change(withSoundFile(draft, id, path))
+  }
 
   const change = (d: Draft) => onchange?.(d)
   const set = (f: NumField, v: number) => draft && change(f.set(draft, v))
@@ -141,6 +153,24 @@
       {/each}
     </UiCard>
 
+    <UiCard el="SetSoundFiles" heading="PORT_SET_GROUP_SOUND_FILES">
+      {#each SOUNDS as s, i (s.id)}
+        {@const path = soundFile(c, s.id)}
+        <UiField el="SoundFile{s.key}" label="PORT_SET_VOLUME_{s.key}" hint={i === SOUNDS.length - 1 ? 'PORT_SET_SOUND_FILES_HINT' : undefined}>
+          <div class="file">
+            {#if path}
+              <span class="name" data-el="SoundFile{s.key}/Name" title={path}>{fileName(path)}</span>
+            {:else}
+              <span class="name default" data-el="SoundFile{s.key}/Name" data-i18n="PORT_SET_SOUND_DEFAULT">{$t('PORT_SET_SOUND_DEFAULT')}</span>
+            {/if}
+            <UiButton el="SoundFile{s.key}/Choose" label="PORT_SET_SOUND_CHOOSE" onclick={() => pick(s.id)} />
+            <UiButton el="SoundFile{s.key}/Reset" label="PORT_SET_SOUND_RESET" disabled={!path}
+              onclick={() => change(withSoundFile(draft!, s.id, ''))} />
+          </div>
+        </UiField>
+      {/each}
+    </UiCard>
+
     <UiCard el="SetLanguage" heading="PORT_SET_GROUP_LANGUAGE">
       <UiField el="LanguageField" label="PORT_SET_LANGUAGE" hint="PORT_SET_LANGUAGE_HINT">
         <UiRadio el="Language" row options={languages} value={draft.language}
@@ -170,6 +200,24 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+  }
+
+  .file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .name.default {
+    color: var(--ui-muted);
   }
 
   .error {

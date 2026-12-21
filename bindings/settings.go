@@ -3,7 +3,10 @@ package bindings
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
+
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"rulka_wails/internal/config"
 	"rulka_wails/internal/global"
@@ -36,6 +39,7 @@ type SettingsPaths struct {
 // (ADR 017 §7.2). Get gives what Go holds; Save applies and writes a
 // whole Form in one call, so no edit can undo another (ADR 012's race).
 type Settings struct {
+	rt    Runtime
 	svc   *roulette.Service
 	lang  *global.Store
 	srv   *overlay.Server
@@ -46,10 +50,44 @@ type Settings struct {
 	ov overlay.Settings
 }
 
+// SoundTitle is the title of the sound file picker.
+const SoundTitle = "Select Sound"
+
 // NewSettings binds the service, the language store and the overlay
 // server. ov is the loaded overlay.json; its host is kept as it is.
-func NewSettings(svc *roulette.Service, lang *global.Store, srv *overlay.Server, ov overlay.Settings, p SettingsPaths) *Settings {
-	return &Settings{svc: svc, lang: lang, srv: srv, paths: p, ov: ov.Valid()}
+// rt opens the sound file picker.
+func NewSettings(svc *roulette.Service, lang *global.Store, srv *overlay.Server, ov overlay.Settings, p SettingsPaths, rt Runtime) *Settings {
+	return &Settings{rt: rt, svc: svc, lang: lang, srv: srv, paths: p, ov: ov.Valid()}
+}
+
+// PickSound opens the sound file picker (ADR 022) and returns the chosen
+// path, or "" on cancel. It changes nothing: the page puts the path in
+// the draft, and Save stores it.
+func (s *Settings) PickSound() (string, error) {
+	return s.rt.OpenFileDialog(runtime.OpenDialogOptions{
+		Title:   SoundTitle,
+		Filters: []runtime.FileFilter{soundFilter()},
+	})
+}
+
+// soundFilter is the sound picker filter: config.SoundExtensions.
+func soundFilter() runtime.FileFilter {
+	pats := make([]string, len(config.SoundExtensions))
+	for i, e := range config.SoundExtensions {
+		pats[i] = "*" + e
+	}
+	return runtime.FileFilter{
+		DisplayName: "Sounds (" + strings.Join(pats, ", ") + ")",
+		Pattern:     strings.Join(pats, ";"),
+	}
+}
+
+// SoundLookup is the window's and the OBS server's media.SoundLookup:
+// the file the applied config names for a sound.
+func SoundLookup(svc *roulette.Service) func(id string) (string, bool) {
+	return func(id string) (string, bool) {
+		return svc.State().Config.SoundFile(id)
+	}
 }
 
 // Get is the form Go holds now.

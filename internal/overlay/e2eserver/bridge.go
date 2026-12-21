@@ -168,6 +168,7 @@ func newSession(dir string, page fs.FS, port, n int) (*session, error) {
 		Host:     ov.Host,
 		Port:     ov.Port,
 		Images:   images,
+		Sounds:   media.SoundHandler(bindings.SoundLookup(svc)),
 		Page:     page,
 		Source:   svc,
 		OnStatus: bindings.OverlayStatus(h),
@@ -189,7 +190,7 @@ func newSession(dir string, page fs.FS, port, n int) (*session, error) {
 			"Settings": bindings.NewSettings(svc, lang, srv, ov, bindings.SettingsPaths{
 				Config:  filepath.Join(conf, "config.json"),
 				Overlay: filepath.Join(conf, overlay.FileName),
-			}),
+			}, h),
 			"Overlay": bindings.NewOverlay(srv, h),
 		},
 	}

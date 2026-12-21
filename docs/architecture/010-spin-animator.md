@@ -86,5 +86,5 @@ Use option 1.
 
 ### Neutral
 
-1. User clip files (`customSounds[].filePath`) are not loaded yet.
+1. User clip files (`customSounds[].filePath`) play through Go (ADR 022).
 2. The Stop button sound is `Sound.stopClick()`; the button comes later.

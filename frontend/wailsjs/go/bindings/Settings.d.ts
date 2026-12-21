@@ -4,4 +4,6 @@ import {bindings} from '../models';
 
 export function Get():Promise<bindings.Form>;
 
+export function PickSound():Promise<string>;
+
 export function Save(arg1:bindings.Form):Promise<bindings.Form>;

@@ -97,6 +97,7 @@ Use options 1, 5, 6, 8, 10 and 12.
    4. `/events`: the SSE stream.
    5. Anything else: 404; other methods: 405.
    6. No `overlay.html` in the build: `/` is 503.
+   7. `/sound/{id}`: the user's sound files, as the window (ADR 022).
 3. Embedding.
    1. `main.go` already embeds `frontend/dist`.
    2. It passes `fs.Sub(assets, "frontend/dist")` to the server.
@@ -147,6 +148,7 @@ Use options 1, 5, 6, 8, 10 and 12.
       1. Names stay; the page needs no file paths.
       2. The keys are left out, not sent empty.
       3. Code: `overlay.Sanitize`, type `PageState`.
+      4. `config.customSounds[].filePath` is a hash, `FileKey` (ADR 022).
 9. State stream.
    1. `Content-Type: text/event-stream`, `Cache-Control: no-store`.
    2. First line `retry: 1000`.

@@ -42,6 +42,9 @@ type Options struct {
 	Port int
 	// Images is the media handler, the same instance as the window's.
 	Images http.Handler
+	// Sounds is the sound file handler, the same instance as the window's.
+	// May be nil.
+	Sounds http.Handler
 	// Page is the frontend build: PageFile and assets/. May be nil.
 	Page fs.FS
 	// Source is the roulette service for /events; nil: no stream.
@@ -82,7 +85,7 @@ func New(o Options) *Server {
 		events = NewStream(o.Source, StreamOptions{Now: o.Now, Tick: o.Tick, Logf: logf})
 	}
 	srv := &Server{
-		handler:  Handler(o.Images, o.Page, events),
+		handler:  Handler(o.Images, o.Sounds, o.Page, events),
 		onStatus: o.OnStatus,
 		logf:     logf,
 		host:     s.Host,

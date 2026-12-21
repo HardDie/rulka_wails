@@ -122,6 +122,46 @@ func TestConstructorValues(t *testing.T) {
 	}
 }
 
+func TestFileSoundOK(t *testing.T) {
+	cases := []struct {
+		id, path string
+		want     bool
+	}{
+		{SoundBackground, "/music/a.mp3", true},
+		{SoundArrow, `C:\sounds\tick.WAV`, true},
+		{SoundRollWinner, "win.ogg", true},
+		{SoundStopClick, "stop.Ogg", true},
+		{SoundRollMusic, "roll.mp3", false},
+		{"UNKNOWN", "a.mp3", false},
+		{SoundArrow, "tick.flac", false},
+		{SoundArrow, "mp3", false},
+		{SoundArrow, "", false},
+	}
+	for _, tc := range cases {
+		if got := FileSoundOK(tc.id, tc.path); got != tc.want {
+			t.Errorf("FileSoundOK(%s, %q) = %v", tc.id, tc.path, got)
+		}
+	}
+}
+
+func TestSoundFile(t *testing.T) {
+	c := Default()
+	if _, ok := c.SoundFile(SoundArrow); ok {
+		t.Error("default arrow has a file")
+	}
+	c.CustomSounds[0].FilePath = "/s/tick.mp3"
+	if p, ok := c.SoundFile(SoundArrow); !ok || p != "/s/tick.mp3" {
+		t.Errorf("arrow file = %q %v", p, ok)
+	}
+	c.CustomSounds[0].FilePath = "/s/tick.txt"
+	if _, ok := c.SoundFile(SoundArrow); ok {
+		t.Error("a .txt file is served")
+	}
+	if _, ok := c.SoundFile("NOPE"); ok {
+		t.Error("unknown sound has a file")
+	}
+}
+
 func TestLookupMissing(t *testing.T) {
 	c := Constructor()
 	if _, ok := c.Sound("NOPE"); ok {
@@ -242,19 +282,24 @@ func TestClampCustomElements(t *testing.T) {
 	c.CustomSounds = []Sound{
 		{ElementID: "SOUND_BUTTON_STOP_CLICK_IMG", FilePath: "stop.wav", ShowElement: true, Volume: 3},
 		{ElementID: SoundArrow, FilePath: "C:/tick.mp3", Volume: -1},
-		{ElementID: SoundRollWinner, FilePath: "win.ogg", Volume: 0.25},
+		{ElementID: SoundRollWinner, FilePath: "win.flac", Volume: 0.25},
+		{ElementID: SoundRollMusic, FilePath: "roll.mp3", Volume: 1},
 	}
 	c.CustomSprites = []Sprite{{ElementID: SpriteCellOdd, FilePath: "a.png",
 		InnerColor: Color{R: 2, G: -1, B: 0.5, A: 9}}, {ElementID: "UNKNOWN_IMG"}}
 	c = c.Clamp()
-	// Sounds: files cleared, volumes clamped and kept, defaults appended.
+	// Sounds: volumes clamped and kept, defaults appended. Files are kept
+	// on the offered sounds with a known type only (ADR 022).
 	if len(c.CustomSounds) != 5 {
 		t.Fatalf("sounds = %+v", c.CustomSounds)
 	}
-	for i, want := range []float64{1, 0, 0.25} {
+	for i, want := range []struct {
+		volume float64
+		file   string
+	}{{1, "stop.wav"}, {0, "C:/tick.mp3"}, {0.25, ""}, {1, ""}} {
 		s := c.CustomSounds[i]
-		if s.FilePath != "" || s.Volume != want {
-			t.Errorf("sound %d = %+v, want volume %v and no file", i, s, want)
+		if s.FilePath != want.file || s.Volume != want.volume {
+			t.Errorf("sound %d = %+v, want volume %v and file %q", i, s, want.volume, want.file)
 		}
 	}
 	if !c.CustomSounds[0].ShowElement {
@@ -299,10 +344,9 @@ func TestDecodeForcesRemovedFeatures(t *testing.T) {
 	if !reflect.DeepEqual(c.CustomSprites, DefaultSprites()) {
 		t.Errorf("sprites = %+v", c.CustomSprites)
 	}
-	for _, s := range c.CustomSounds {
-		if s.FilePath != "" {
-			t.Errorf("sound %s keeps file %q", s.ElementID, s.FilePath)
-		}
+	// Sound files are kept again (ADR 022).
+	if s, _ := c.Sound(SoundArrow); s.FilePath != "D:/sounds/tick.wav" {
+		t.Errorf("arrow file = %q", s.FilePath)
 	}
 	if s, _ := c.Sound(SoundArrow); s.Volume != 0.4 {
 		t.Errorf("arrow volume = %v, want 0.4", s.Volume)

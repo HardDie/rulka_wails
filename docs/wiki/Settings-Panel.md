@@ -53,6 +53,7 @@ The Settings page of the panel (P6.5; Rulka's look since P8.3, ADR 020) and the 
 | `SetArrows` | Left arrow, Right arrow (checkboxes), Arrow size (percent, 1–100) |
 | `SetField` | Padding left/right, Padding top/bottom |
 | `SetSounds` | Background music, Arrow tick, Winner, Stop button (percent) |
+| `SetSoundFiles` | The same four sounds: file name or "Default", Choose, Reset (ADR 022) |
 | `SetLanguage` | Русский, English (radio; names not translated) |
 
 Strings: `PORT_SET_*` in `port.json` (ADR 017 §10). The "Order" and "Size" hints are the chosen option's hint.
@@ -65,6 +66,15 @@ Strings: `PORT_SET_*` in `port.json` (ADR 017 §10). The "Order" and "Size" hint
 * Volumes show percent; the config holds value / 100. A missing sound entry is added (`SOUND_BUTTON_STOP_CLICK_IMG` is not in the defaults).
 * Arrow size (`arrowSize`, P7.3) shows percent of the cell height; the config holds `arrowConfig.cellCoverage` = value / 100. Range 1–100, default 50. Go clamps it to 0.01–1 (`ArrowCoverageMin`, `ArrowCoverageMax`); pivot and attach point stay forced.
 * `LIMITS` in `form.ts` mirrors `internal/config/clamp.go` and the overlay port range; `TestFrontendLimits` in `app_test.go` checks them, and `WORK_WIDTH` / `WORK_HEIGHT` in `overlay.ts` against `roulette.WorkWidth` / `WorkHeight`.
+
+## Sound files
+
+* Row `SoundFile{KEY}` (`MUSIC`, `ARROW`, `WINNER`, `STOP`): `/Name`, `/Choose`, `/Reset`.
+* Choose calls `Settings.PickSound()` (the `onpicksound` prop); the path goes into the draft with `withSoundFile`. A cancel changes nothing.
+* Reset sets `filePath` to `""`; it is disabled while the sound is the default.
+* The row shows `fileName(path)` with the full path as `title`.
+* After Save, Go serves the file at `/sound/{id}`; `clipsFor` in `lib/sound.ts` builds `/sound/{id}?v={path}`. The OBS stream sends a hash instead of the path (`overlay.FileKey`).
+* Go keeps only `.mp3`, `.wav`, `.ogg` on the four offered IDs (`config.FileSoundOK`).
 
 ## Cell count
 

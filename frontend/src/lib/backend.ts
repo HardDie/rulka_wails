@@ -72,6 +72,11 @@ export const settings = {
     Promise.resolve()
       .then(() => Settings.Get())
       .then(asForm, () => null),
+  // The sound file picker (ADR 022): the chosen path; '' on cancel or failure.
+  pickSound: (): Promise<string> =>
+    Promise.resolve()
+      .then(() => Settings.PickSound())
+      .then((p) => (typeof p === 'string' ? p : ''), () => ''),
   // Applies and writes `f`; resolves to the form Go now holds.
   // Rejects with Go's error text (bad value, write failure).
   save: (f: Form): Promise<Form> =>

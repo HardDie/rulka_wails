@@ -16,8 +16,14 @@ describe('imageMiss (wails dev)', () => {
     expect(next).not.toHaveBeenCalled()
   })
 
+  it('answers sound file URLs with 404 too (ADR 022)', () => {
+    const {res, next} = run('GET', '/sound/ARROW_SOUND_IMG?v=x')
+    expect(res.statusCode).toBe(404)
+    expect(next).not.toHaveBeenCalled()
+  })
+
   it('passes every other request on', () => {
-    for (const [m, u] of [['GET', '/'], ['GET', '/src/main.ts'], ['POST', '/img/1']]) {
+    for (const [m, u] of [['GET', '/'], ['GET', '/src/main.ts'], ['POST', '/img/1'], ['POST', '/sound/X']]) {
       const {res, next} = run(m, u)
       expect(next).toHaveBeenCalled()
       expect(res.statusCode).toBe(200)
