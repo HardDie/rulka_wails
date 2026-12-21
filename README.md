@@ -48,7 +48,7 @@ The panel on the right has four pages: Home, Images, Settings and OBS (icons at 
 
 1. **Images**: "Load folder" or "Load image" (`.png`, `.jpg`). "Remove" or "Clear" take images off the list; files on disk are not touched.
 2. **Home**: "Roll" spins, "Stop" slows it down to a winner. "Delete winner" removes the image on the centre line from the list. "Shuffle" puts new images in the cells.
-3. **Settings**: change values, then click "Save changes". A red field shows its allowed range. The UI language (Russian or English) is here too. "Sound files" lets you pick your own MP3, WAV or OGG for each sound; "Reset" brings back the default.
+3. **Settings**: changes show at once; click "Save changes" to keep them. Leaving the page without saving brings the saved values back. A red field shows its allowed range. The UI language (Russian or English) is here too. "Sound files" lets you pick your own MP3, WAV or OGG for each sound; "Reset" brings back the default.
 
 ## OBS
 

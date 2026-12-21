@@ -140,6 +140,25 @@ describe('settings', () => {
     ;(window as any).go = {bindings: {Settings: {Save: () => Promise.resolve(null)}}}
     await expect(settings.save(f)).rejects.toThrow(/bad form/)
   })
+
+  it('preview: sends the config; a Go error is dropped', async () => {
+    const Preview = vi.fn(() => Promise.resolve())
+    ;(window as any).go = {bindings: {Settings: {Preview}}}
+    const c = form().config
+    await expect(settings.preview(c)).resolves.toBeUndefined()
+    expect(Preview).toHaveBeenCalledWith(c)
+    ;(window as any).go = {bindings: {Settings: {Preview: () => Promise.reject(new Error('x'))}}}
+    await expect(settings.preview(c)).resolves.toBeUndefined()
+    delete (window as any).go
+    await expect(settings.preview(c)).resolves.toBeUndefined()
+  })
+
+  it('discard: the saved form, or null when Go fails', async () => {
+    ;(window as any).go = {bindings: {Settings: {Discard: () => Promise.resolve(form())}}}
+    expect(await settings.discard()).toEqual(form())
+    ;(window as any).go = {bindings: {Settings: {Discard: () => Promise.reject(new Error('x'))}}}
+    expect(await settings.discard()).toBeNull()
+  })
 })
 
 describe('obs', () => {

@@ -12,14 +12,14 @@
 2. The draft recounts the cells for the new field, as Go does.
    1. "Cell height" and "Cell count" show the new values.
    2. At the defaults, 90° gives 7 cells of 187.
-3. "Unsaved changes" shows; the work window does not move yet.
+3. "Unsaved changes" shows; the work window turns at once (ADR 024).
 4. The user clicks "Save changes" (UC-11).
-5. Go applies the angle, recounts and rebuilds the strip.
+5. Go keeps the angle; the strip was rebuilt in step 3.
 6. Images stay upright; the arrow moves with the strip.
 
 ## Alternative scenarios and errors
 
-* **2a. Height, gap or field padding is invalid:** The height is kept; Go recounts on Save.
+* **2a. Height, gap or field padding is invalid:** The height is kept; nothing previews until fixed.
 * **5a. A spin runs:** Go cancels it and rebuilds.
 
 ## Postconditions

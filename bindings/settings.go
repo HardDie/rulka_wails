@@ -36,8 +36,10 @@ type SettingsPaths struct {
 }
 
 // Settings is the Wails binding of the Settings and OBS pages' Save
-// (ADR 017 §7.2). Get gives what Go holds; Save applies and writes a
+// (ADR 017 §7.2). Get gives the saved form; Save applies and writes a
 // whole Form in one call, so no edit can undo another (ADR 012's race).
+// Preview applies a draft config without writing it; Discard goes back
+// to the saved one (ADR 024).
 type Settings struct {
 	rt    Runtime
 	svc   *roulette.Service
@@ -45,9 +47,11 @@ type Settings struct {
 	srv   *overlay.Server
 	paths SettingsPaths
 
-	// mu orders Save calls; ov is overlay.json as last applied.
-	mu sync.Mutex
-	ov overlay.Settings
+	// mu orders the calls; ov is overlay.json as last applied;
+	// saved is the config last loaded or saved, as config.json holds it.
+	mu    sync.Mutex
+	ov    overlay.Settings
+	saved config.Config
 }
 
 // SoundTitle is the title of the sound file picker.
@@ -57,7 +61,7 @@ const SoundTitle = "Select Sound"
 // server. ov is the loaded overlay.json; its host is kept as it is.
 // rt opens the sound file picker.
 func NewSettings(svc *roulette.Service, lang *global.Store, srv *overlay.Server, ov overlay.Settings, p SettingsPaths, rt Runtime) *Settings {
-	return &Settings{rt: rt, svc: svc, lang: lang, srv: srv, paths: p, ov: ov.Valid()}
+	return &Settings{rt: rt, svc: svc, lang: lang, srv: srv, paths: p, ov: ov.Valid(), saved: svc.State().Config}
 }
 
 // PickSound opens the sound file picker (ADR 022) and returns the chosen
@@ -90,11 +94,29 @@ func SoundLookup(svc *roulette.Service) func(id string) (string, bool) {
 	}
 }
 
-// Get is the form Go holds now.
+// Get is the saved form: a preview is not part of it.
 func (s *Settings) Get() Form {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.formLocked(s.svc.State().Config)
+	return s.formLocked(s.saved.Clone())
+}
+
+// Preview applies c to the work window and the OBS page while the user
+// edits (ADR 024). It is clamped like Save's config; nothing is written,
+// and Get still gives the saved form.
+func (s *Settings) Preview(c config.Config) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.svc.ApplyConfig(c)
+}
+
+// Discard drops a preview: the saved config applies again. It returns
+// the saved form.
+func (s *Settings) Discard() Form {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.svc.ApplyConfig(s.saved.Clone())
+	return s.formLocked(s.saved.Clone())
 }
 
 func (s *Settings) formLocked(c config.Config) Form {
@@ -128,6 +150,7 @@ func (s *Settings) Save(f Form) (Form, error) {
 	defer s.mu.Unlock()
 
 	c := s.svc.ApplyConfig(f.Config)
+	s.saved = c
 	langErr := s.lang.SetLanguage(lang)
 	s.applyOverlayLocked(f.Overlay)
 

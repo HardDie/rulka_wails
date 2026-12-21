@@ -11,7 +11,7 @@ async function openSettings(page: Page) {
   await expect(el(page, 'SetLanguage')).toBeVisible()
 }
 
-// The language is a Settings field: it switches after Save (ADR 017 §7.10).
+// The language is a Settings field: it shows at once and Save keeps it (ADR 024).
 async function switchTo(page: Page, l: 'en' | 'ru') {
   await openSettings(page)
   await el(page, `Language/${l}`).locator('input').check()

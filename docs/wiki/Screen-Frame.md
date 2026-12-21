@@ -22,7 +22,7 @@ The module screen in Svelte: Rulka's work window and the port's panel with icon 
 | `frontend/src/lib/home.ts` | Home and Images rules: image count, which buttons are enabled |
 | `frontend/src/components/UiCard.svelte`, `UiButton.svelte`, `UiField.svelte` | Panel parts: card with title, text button, field with label and hint; for every new page; Rulka's look via `look.css` |
 | `frontend/src/components/SettingsPage.svelte` | Settings: the eight cards of the form (P6.5; [Settings panel](Settings-Panel)) |
-| `frontend/src/components/SaveBar.svelte`, `LeaveDialog.svelte` | The Save bar of Settings and OBS, below the scrolling form; the Save / Discard / Stay dialog over the panel |
+| `frontend/src/components/SaveBar.svelte` | The Save bar of Settings and OBS, below the scrolling form |
 | `frontend/src/components/UiNumber.svelte`, `UiRadio.svelte`, `UiCheck.svelte` | Form controls (P6.5); Rulka frames since P8.3 |
 | `frontend/src/components/ObsPage.svelte` | OBS: settings, status and preview cards (P6.6; [Overlay](Overlay#obs-page-in-the-app)) |
 
@@ -36,7 +36,7 @@ The module screen in Svelte: Rulka's work window and the port's panel with icon 
 * Rulka's icons are drawn at their sprite size, 64 × 64 (transparent margin included), with `image-rendering: pixelated`; the button clips the half pixel that does not fit. The open button has `aria-current="page"` and a full-opacity icon; the others are at 0.7 opacity until hovered. Since P8.3 each button is Rulka's bookmark tab (`commonBorderBookmark`, `.rk-tab`, 4 px apart). The open tab is above the frame (`z-index: 3`) and its dark centre hides the frame line under it, so tab and page join as in Rulka; the others are under it (`z-index: 1`). The accent underline is gone.
 * `PanelPage` fills the rest (y 85–1059, 478 wide) and scrolls (`overflow-y: auto`). `Screen` renders the `panel` snippet for the open page inside a `{#key}`, so only that page is mounted; switching drops the others' local state.
 * Page state lives in `Screen` (`page`, bindable); the rules are in `lib/nav.ts` (`go` ignores unknown pages).
-* Since P6.5 `App.svelte` owns `page` and passes `onNavigate`: a nav click asks it first, so leaving Settings or OBS with unsaved edits opens the leave dialog ([Settings panel](Settings-Panel#leaving-a-page)). The `dialog` snippet renders over the panel.
+* Since P6.5 `App.svelte` owns `page` and passes `onNavigate`: a nav click asks it first, so leaving Settings or OBS drops unsaved edits ([Settings panel](Settings-Panel#leaving-a-page)). The leave dialog and its `dialog` snippet were removed by ADR 024.
 
 ## Home page
 

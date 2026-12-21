@@ -4,7 +4,6 @@
   import ImagesPage from './components/ImagesPage.svelte'
   import SettingsPage from './components/SettingsPage.svelte'
   import SaveBar from './components/SaveBar.svelte'
-  import LeaveDialog from './components/LeaveDialog.svelte'
   import ObsPage from './components/ObsPage.svelte'
   import Tooltip from './components/Tooltip.svelte'
   import {content, obs, roulette, settings, update, watchState, type State} from './lib/backend'
@@ -12,9 +11,10 @@
   import {Animator, type Frame} from './lib/animator'
   import {defaultAudio, Sound, spinSounds} from './lib/sound'
   import {OBS_DEFAULT, type ObsStatus} from './lib/obs'
-import {UPDATE_DEFAULT, type UpdateAction, type UpdateStatus} from './lib/update'
+  import {UPDATE_DEFAULT, type UpdateAction, type UpdateStatus} from './lib/update'
   import {START_PAGE, type PageId} from './lib/nav'
-  import {asksOnLeave, canSave, draftOf, formOf, isDirty, validate, type Draft, type Form} from './lib/form'
+  import {canSave, draftOf, formOf, isDirty, resetsOnLeave, validate, type Draft, type Form} from './lib/form'
+  import {live} from './lib/live'
 
   // Raw: each state replaces the last; lib functions clone the config.
   let st = $state.raw<State | null>(null)
@@ -22,7 +22,7 @@ import {UPDATE_DEFAULT, type UpdateAction, type UpdateStatus} from './lib/update
   // Created with the window; Stop uses it for the click sound.
   let sound: Sound | null = null
 
-  // Settings form (ADR 017 §7.4): base is the last form from Go, draft is
+  // Settings form (ADR 017 §7.4): base is the saved form from Go, draft is
   // what Settings and OBS edit. State events never touch the draft.
   let base = $state.raw<Form | null>(null)
   let draft = $state.raw<Draft | null>(null)
@@ -30,19 +30,28 @@ import {UPDATE_DEFAULT, type UpdateAction, type UpdateStatus} from './lib/update
   let saveError = $state('')
   let dirty = $derived(isDirty(base, draft))
   let errors = $derived(validate(draft))
+  // Preview, Discard and Save reach Go in order (ADR 024).
+  const goSettings = live(settings)
 
   function loaded(f: Form) {
     base = f
     draft = draftOf(f)
-    setLanguage(f.language)
   }
+
+  // Live preview (ADR 024): a valid draft applies at once, unsaved;
+  // the UI language follows the draft too.
+  $effect(() => {
+    if (!draft) return
+    setLanguage(draft.language)
+    if (Object.keys(errors).length === 0) goSettings.preview(formOf(draft).config)
+  })
 
   // Save changes: one call; on success base and draft become Go's form.
   async function save(): Promise<boolean> {
     if (!draft || !canSave(base, draft, saving)) return false
     saving = true
     try {
-      loaded(await settings.save(formOf(draft)))
+      loaded(await goSettings.save(formOf(draft)))
       saveError = ''
       return true
     } catch (e) {
@@ -53,26 +62,17 @@ import {UPDATE_DEFAULT, type UpdateAction, type UpdateStatus} from './lib/update
     }
   }
 
-  // Navigation: leaving Settings or OBS with a dirty draft asks first.
+  // Navigation: leaving Settings or OBS without Save drops the edits;
+  // Go applies the saved config again (ADR 024).
   let page = $state<PageId>(START_PAGE)
-  let leaving = $state<PageId | null>(null)
   function navigate(next: PageId) {
     if (next === page) return
-    if (asksOnLeave(page, next, dirty)) leaving = next
-    else page = next
-  }
-  function go() {
-    if (leaving) page = leaving
-    leaving = null
+    if (resetsOnLeave(page, next, dirty) && base) {
+      draft = draftOf(base)
+      void goSettings.discard()
+    }
     saveError = ''
-  }
-  async function leaveSave() {
-    if (!dirty) return go()
-    if (await save()) go()
-  }
-  function leaveDiscard() {
-    if (base) draft = draftOf(base)
-    go()
+    page = next
   }
 
   // OBS overlay (OBS page): Go keeps the server status.
@@ -155,17 +155,12 @@ import {UPDATE_DEFAULT, type UpdateAction, type UpdateStatus} from './lib/update
         </div>
       {/if}
     {/snippet}
-    {#snippet dialog()}
-      {#if leaving}
-        <LeaveDialog {saving} error={saveError} onSave={leaveSave} onDiscard={leaveDiscard} onStay={() => (leaving = null)} />
-      {/if}
-    {/snippet}
   </Screen>
   <Tooltip />
 </main>
 
 {#snippet saveBar()}
-  <SaveBar {dirty} valid={Object.keys(errors).length === 0} {saving} error={leaving ? '' : saveError} onSave={save} />
+  <SaveBar {dirty} valid={Object.keys(errors).length === 0} {saving} error={saveError} onSave={save} />
 {/snippet}
 
 <style>

@@ -25,12 +25,10 @@
 * **2a. The user clicks the open page:** Nothing changes.
 * **4a. The Images list was scrolled:** It starts at the top next time.
 * **4b. The OBS preview was running:** The iframe and its stream stop.
-* **2b. Unsaved edits, leaving Settings or OBS for Home or Images:** A dialog asks.
-  * "Save": save (UC-11), then go; on an error it stays and shows it.
-  * "Discard": the draft returns to the saved form, then go.
-  * "Stay" or Escape: nothing changes.
+* **2b. Unsaved edits, leaving Settings or OBS:** No dialog; they are dropped.
+  * The windows return to the saved values, then the page opens.
   * Details: UC-24.
-* **2c. Unsaved edits, between Settings and OBS:** No dialog; they share the draft.
+* **2c. Unsaved edits, between Settings and OBS:** Dropped too (UC-24).
 * **2d. The user hovers a nav icon:** Its page name shows as a tooltip.
   * Screen readers read the same name.
 

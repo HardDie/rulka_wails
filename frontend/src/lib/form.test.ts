@@ -1,9 +1,9 @@
 import {describe, expect, it} from 'vitest'
 import {
-  ALL_FIELDS, asksOnLeave, canSave, CELL_COUNT, cellsCount, draftOf, FIELDS, fieldSize, formOf, isDirty, LIMITS,
+  ALL_FIELDS, canSave, CELL_COUNT, cellsCount, draftOf, FIELDS, fieldSize, formOf, isDirty, LIMITS,
   parseDigits, PORT, recount, roundHalfEven, same, shown, SOUNDS, validate, volume, volumeField, withArrow,
   withCellsCount, withConfig, withLanguage, withOverlay, withRotation, type Draft, type Form,
-  fileName, soundFile, SOUND_EXTENSIONS, withSoundFile,
+  fileName, soundFile, SOUND_EXTENSIONS, withSoundFile, resetsOnLeave,
 } from './form'
 import {config} from '../../test/states'
 
@@ -265,12 +265,13 @@ describe('draft state', () => {
 })
 
 describe('leaving a page', () => {
-  it('asks only when dirty and leaving Settings or OBS for Home or Images', () => {
-    expect(asksOnLeave('settings', 'home', true)).toBe(true)
-    expect(asksOnLeave('obs', 'images', true)).toBe(true)
-    expect(asksOnLeave('settings', 'obs', true)).toBe(false)
-    expect(asksOnLeave('obs', 'settings', true)).toBe(false)
-    expect(asksOnLeave('settings', 'home', false)).toBe(false)
-    expect(asksOnLeave('home', 'images', true)).toBe(false)
+  it('resets when dirty and leaving Settings or OBS for any other page', () => {
+    expect(resetsOnLeave('settings', 'home', true)).toBe(true)
+    expect(resetsOnLeave('obs', 'images', true)).toBe(true)
+    expect(resetsOnLeave('settings', 'obs', true)).toBe(true)
+    expect(resetsOnLeave('obs', 'settings', true)).toBe(true)
+    expect(resetsOnLeave('settings', 'settings', true)).toBe(false)
+    expect(resetsOnLeave('settings', 'home', false)).toBe(false)
+    expect(resetsOnLeave('home', 'images', true)).toBe(false)
   })
 })

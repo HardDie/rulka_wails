@@ -39,7 +39,7 @@
 * **3d. The new port is busy while running:** The old port keeps serving.
   * The error text says why; after Save the field shows the old port.
 * **3e. The streamer unticks "Enabled" and saves:** The server stops; OBS keeps the last picture.
-* **3f. The streamer leaves for Home before saving:** UC-01 asks to save or discard.
+* **3f. The streamer leaves the page before saving:** The edits are dropped (UC-24).
 * **5a. Another source size:** The page fits the window into it, centred.
   * Or add `?scale=0.5` to the URL for a fixed half size.
   * Exact fit at scale n: `1386·n × 1040·n`.

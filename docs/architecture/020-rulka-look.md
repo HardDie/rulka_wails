@@ -65,7 +65,7 @@ Use option 1.
 
    | Class | Sprite | Tint | Use |
    |-------|--------|------|-----|
-   | `.rk-window` | `commonBorder` | `#387ccd` | Panel frame, leave dialog |
+   | `.rk-window` | `commonBorder` | `#387ccd` | Panel frame |
    | `.rk-tab` | `commonBorderBookmark` | as drawn | Nav tabs |
    | `.rk-group` | `commonBorder` | `#62661a` | Cards |
    | `.rk-row` | `commonBorder` | `#133b17` | Image list rows |

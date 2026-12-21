@@ -7,7 +7,6 @@ import UiCard from './UiCard.svelte'
 import UiCheck from './UiCheck.svelte'
 import UiNumber from './UiNumber.svelte'
 import UiRadio from './UiRadio.svelte'
-import LeaveDialog from './LeaveDialog.svelte'
 
 const el = (c: HTMLElement, name: string) => c.querySelector(`[data-el="${name}"]`) as HTMLElement
 
@@ -67,10 +66,5 @@ describe('Rulka look of the panel parts', () => {
     expect(options.every((o) => o.classList.contains('rk-choice'))).toBe(true)
     expect(options.map((o) => (o.querySelector('input') as HTMLInputElement).checked)).toEqual([false, true])
     expect(options.every((o) => o.querySelector('input + .box'))).toBe(true)
-  })
-
-  it('LeaveDialog: a blue Rulka window', () => {
-    const {getByRole} = render(LeaveDialog)
-    expect(getByRole('alertdialog').classList.contains('rk-window')).toBe(true)
   })
 })

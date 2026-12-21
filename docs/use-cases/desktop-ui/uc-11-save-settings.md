@@ -16,7 +16,7 @@
 5. Go writes `config.json`, `global.json` and `overlay.json`.
 6. Go returns the form it now holds.
 7. The draft becomes that form; "Unsaved changes" hides.
-8. The work window, the OBS page and the UI language follow.
+8. The work window, the OBS page and the UI language keep the saved form.
 
 ## Alternative scenarios and errors
 
@@ -30,6 +30,7 @@
   * The draft stays; "Save changes" retries.
   * Go has already applied the form; the windows show it.
 * **8a. The app is closed with unsaved edits:** They are lost; nothing asks.
+  * No file was written; the next start loads the saved form.
 
 ## Postconditions
 

@@ -400,3 +400,69 @@ func TestSettingsSaveSoundFile(t *testing.T) {
 		t.Error("a reset sound is still served")
 	}
 }
+
+// Preview applies a config to the service without a file; Get keeps the
+// saved form (ADR 024).
+func TestSettingsPreview(t *testing.T) {
+	e := newSettingsEnv(t, overlay.Default())
+	saved := e.s.Get()
+	c := saved.Config.Clone()
+	c.MoveSpeed = 4321
+	c.CellGap = 99999 // clamped like Save
+	e.s.Preview(c)
+	st := e.svc.State()
+	if st.Config.MoveSpeed != 4321 {
+		t.Errorf("not applied: speed %v", st.Config.MoveSpeed)
+	}
+	if st.Config.CellGap != c.Clamp().CellGap {
+		t.Errorf("not clamped: gap %v", st.Config.CellGap)
+	}
+	if !reflect.DeepEqual(e.s.Get(), saved) {
+		t.Error("Get gives the preview")
+	}
+	e.noFiles(t)
+}
+
+// Discard applies the saved config again and returns the saved form.
+func TestSettingsDiscard(t *testing.T) {
+	e := newSettingsEnv(t, overlay.Default())
+	saved := e.s.Get()
+	c := saved.Config.Clone()
+	c.StartRotation = 90
+	c.MoveSpeed = 4321
+	e.s.Preview(c)
+	got := e.s.Discard()
+	if !reflect.DeepEqual(got, saved) {
+		t.Errorf("Discard returned %+v", got)
+	}
+	if !reflect.DeepEqual(e.svc.State().Config, saved.Config) {
+		t.Errorf("service keeps the preview: %+v", e.svc.State().Config)
+	}
+	e.noFiles(t)
+}
+
+// After Save the saved config is the new one: Discard keeps it.
+func TestSettingsDiscardAfterSave(t *testing.T) {
+	e := newSettingsEnv(t, overlay.Default())
+	f := e.s.Get()
+	f.Config.MoveSpeed = 1234
+	if _, err := e.s.Save(f); err != nil {
+		t.Fatal(err)
+	}
+	c := f.Config.Clone()
+	c.MoveSpeed = 4321
+	e.s.Preview(c)
+	if got := e.s.Discard(); got.Config.MoveSpeed != 1234 || e.svc.State().Config.MoveSpeed != 1234 {
+		t.Errorf("discard: form %v, service %v", got.Config.MoveSpeed, e.svc.State().Config.MoveSpeed)
+	}
+}
+
+// The form Get returns is a copy: editing it changes nothing held.
+func TestSettingsGetCopy(t *testing.T) {
+	e := newSettingsEnv(t, overlay.Default())
+	f := e.s.Get()
+	f.Config.ArrowsPresence[0] = !f.Config.ArrowsPresence[0]
+	if reflect.DeepEqual(e.s.Get(), f) {
+		t.Error("Get shares the saved config")
+	}
+}

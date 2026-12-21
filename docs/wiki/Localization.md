@@ -26,7 +26,7 @@ Russian and English UI text, the language choice and Rulka's ALT tooltips (P3.7)
 
 ## Language choice
 
-The port has no main menu. Until P6.5 the two buttons sat in tab 5 and switched at once. Since P6.5 the language is the "Language" card of the Settings page: two radios, "Русский" and "English". A pick edits the draft; "Save changes" applies it and Go writes `global.json` (ADR 017 §7.10). The `ENOn` / `RUOn` icons stay until P6.7.
+The port has no main menu. Until P6.5 the two buttons sat in tab 5 and switched at once. Since P6.5 the language is the "Language" card of the Settings page: two radios, "Русский" and "English". A pick edits the draft and the UI switches at once; "Save changes" keeps it and Go writes `global.json` (ADR 024). Leaving the page without Save brings the saved language back. The `ENOn` / `RUOn` icons stay until P6.7.
 
 ## Tooltips
 

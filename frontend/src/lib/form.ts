@@ -386,8 +386,8 @@ export function parseDigits(raw: string): {text: string; value: number} {
 // Pages that edit the draft (ADR 017 §7.6).
 export const DRAFT_PAGES = ['settings', 'obs'] as const
 
-// Leaving `from` for `to` asks Save / Discard / Stay.
-export function asksOnLeave(from: string, to: string, dirty: boolean): boolean {
-  const edits = (p: string) => (DRAFT_PAGES as readonly string[]).includes(p)
-  return dirty && edits(from) && !edits(to)
+// Leaving `from` for any other page drops unsaved edits (ADR 024):
+// the draft and the work window go back to the saved form.
+export function resetsOnLeave(from: string, to: string, dirty: boolean): boolean {
+  return dirty && from !== to && (DRAFT_PAGES as readonly string[]).includes(from)
 }

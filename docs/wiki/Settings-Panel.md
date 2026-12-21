@@ -8,10 +8,10 @@ The Settings page of the panel (P6.5; Rulka's look since P8.3, ADR 020) and the 
 |------|------|
 | `frontend/src/components/SettingsPage.svelte` | The eight cards of the form; it edits the draft only |
 | `frontend/src/components/SaveBar.svelte` | Bar at the bottom of Settings and OBS, below the scrolling form: note, error, "Save changes" |
-| `frontend/src/components/LeaveDialog.svelte` | Save / Discard / Stay when leaving with unsaved edits |
 | `frontend/src/components/UiNumber.svelte` | Number field: digits only, red when invalid, "Allowed: min–max" |
 | `frontend/src/components/UiRadio.svelte`, `UiCheck.svelte` | Text radios and checkboxes |
-| `frontend/src/lib/form.ts` | `Form`, `Draft`, `LIMITS`, field specs, cell-count math, `validate`, `isDirty`, `asksOnLeave` |
+| `frontend/src/lib/form.ts` | `Form`, `Draft`, `LIMITS`, field specs, cell-count math, `validate`, `isDirty`, `resetsOnLeave` |
+| `frontend/src/lib/live.ts` | Orders Preview, Discard and Save; coalesces waiting previews |
 | `frontend/src/lib/backend.ts` | `settings.get()` / `settings.save(form)` (`bindings.Settings`) |
 | `bindings/settings.go` | `Settings.Get`, `Settings.Save`: validate, apply, write three files |
 | `internal/roulette` | `Service.ApplyConfig`: one config under one lock (see [Roulette service](Roulette-Service)) |
@@ -19,12 +19,13 @@ The Settings page of the panel (P6.5; Rulka's look since P8.3, ADR 020) and the 
 ## Save model
 
 * The form: `{config, language, overlay: {enabled, port}}` (`bindings.Form`, TS `Form`).
-* `App.svelte` keeps `base` (the last form from `Get` or `Save`) and `draft` (what Settings and OBS edit). State events never touch the draft.
+* `App.svelte` keeps `base` (the saved form from `Get` or `Save`) and `draft` (what Settings and OBS edit). State events never touch the draft.
 * `dirty`: the draft differs from base (deep compare, NaN equals NaN), or a typed cell count is pending.
 * `errors`: every number field out of its range or empty.
-* "Save changes" is enabled when dirty, valid and not saving. It sends `formOf(draft)`; on success base and draft become Go's answer and the UI language follows `form.language`.
+* "Save changes" is enabled when dirty, valid and not saving. It sends `formOf(draft)`; on success base and draft become Go's answer.
 * A failed save shows its text in the bar (`SaveError`); the draft stays and Save retries.
-* No call per keystroke, so ADR 012's race (two edits undoing each other) is gone.
+* Live preview (ADR 024): on every draft change with no red field, `App.svelte` sends `formOf(draft).config` to `Settings.Preview`. Go applies it like Save's config but writes nothing, so the work window and the OBS page show it. The UI language follows `draft.language`. OBS `enabled` and `port` do not preview.
+* Each preview carries the whole config, so ADR 012's race (two edits undoing each other) does not come back. `lib/live.ts` runs Preview, Discard and Save one at a time; a waiting preview is replaced by the newest one, and Discard or Save drop it.
 
 `Settings.Save` in Go:
 
@@ -33,14 +34,14 @@ The Settings page of the panel (P6.5; Rulka's look since P8.3, ADR 020) and the 
 3. `global.Store.SetLanguage`: sets it and writes `global.json`.
 4. Overlay: `Server.SetPort`, then `Start` or `Stop`. A busy port is not an error; it shows in the OBS status. The saved port is the one the server has.
 5. Write `config.json` and `overlay.json` (temp file, then rename). Every write error is joined into the returned error.
-6. Return the form Go now holds. One mutex orders Save calls.
+6. Return the form Go now holds. One mutex orders Save, Preview and Discard.
+7. The applied config becomes `saved`: what `Get` returns and `Discard` applies again.
 
 ## Leaving a page
 
-* Settings and OBS share the draft: moving between them asks nothing.
-* To Home or Images with a dirty draft: `LeaveDialog` over the panel. Save saves then goes (on an error it stays and shows it); Discard sets draft = base then goes; Stay (or Escape) stays.
-* `Screen.svelte` calls `onNavigate(next)`; `App.svelte` decides with `asksOnLeave(page, next, dirty)`.
-* Closing the app does not ask; the draft is lost.
+* Leaving Settings or OBS for any other page with a dirty draft drops it, with no dialog (ADR 024). That includes Settings to OBS and back.
+* `Screen.svelte` calls `onNavigate(next)`; when `resetsOnLeave(page, next, dirty)`, `App.svelte` sets draft = base, calls `Settings.Discard` (Go applies `saved` again) and clears the Save error.
+* Closing the app does not ask; the draft is lost. No file was written, so the next start loads the saved form.
 
 ## Groups
 
@@ -106,6 +107,6 @@ Removed in P7.2 (ADR 018, which supersedes ADR 014). The port has no timer card,
 
 ## Tests
 
-* Go: `bindings/settings_test.go` (apply and write in one call, rejects, clamps, busy port, write errors, concurrent saves under `-race`); `app_test.go` `TestAppSettingsOldFiles`, `TestFrontendLimits`.
-* Vitest: `lib/form.test.ts`, `SettingsPage.test.ts`, `SaveBar.test.ts`, `LeaveDialog.test.ts`, `App.test.ts`.
-* Playwright: `e2e/settings.spec.ts` (edit, save, reload; invalid values; arrow size redraws the arrow; radios; language; Save / Discard / Stay). `SETTINGS_SHOTS=<folder>` also writes `settings-p65-top.png` and `settings-p65-bottom.png` at 1920×1080. `e2e/savebar.spec.ts` (P7.1, also in WebKit): the Save bar box at the panel bottom and the last card reachable at 16:9, 16:10, 4:3 and 21:9, on Settings and OBS.
+* Go: `bindings/settings_test.go` (apply and write in one call, rejects, clamps, busy port, write errors, concurrent saves under `-race`, Preview without files, Discard); `app_test.go` `TestAppSettingsOldFiles`, `TestFrontendLimits`.
+* Vitest: `lib/form.test.ts`, `SettingsPage.test.ts`, `SaveBar.test.ts`, `lib/live.test.ts`, `App.test.ts`.
+* Playwright: `e2e/settings.spec.ts` (edit, save, reload; invalid values; arrow size redraws the arrow; radios; language; live preview and reset on leave). `SETTINGS_SHOTS=<folder>` also writes `settings-p65-top.png` and `settings-p65-bottom.png` at 1920×1080. `e2e/savebar.spec.ts` (P7.1, also in WebKit): the Save bar box at the panel bottom and the last card reachable at 16:9, 16:10, 4:3 and 21:9, on Settings and OBS.

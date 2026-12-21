@@ -15,7 +15,7 @@
    1. It offers MP3, WAV and OGG files.
 4. The user picks a file.
 5. The row shows the file name; "Reset" turns on.
-6. "Unsaved changes" shows; the old sound still plays.
+6. "Unsaved changes" shows; the new file plays at once (ADR 024).
 7. The user clicks "Save changes" (UC-11).
 8. Go stores the path in `customSounds[].filePath` of `config.json`.
 9. That sound plays the file from its next event.
@@ -24,7 +24,7 @@
 
 ## Alternative scenarios and errors
 
-* **2a. Reset:** The row shows "Default"; after Save the default clip plays.
+* **2a. Reset:** The row shows "Default"; the default clip plays at once.
 * **4a. Picker cancelled:** Nothing changes.
 * **9a. File moved or deleted:** That sound is silent.
   * The row still shows the name; Reset restores the default.

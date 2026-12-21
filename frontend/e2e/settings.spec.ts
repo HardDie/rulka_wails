@@ -46,8 +46,8 @@ test.describe('settings page', () => {
     await openSettings(page)
     await field(page, 'moveSpeed').fill('1500')
     await expect(el(page, 'SaveNote')).toHaveText('Есть несохранённые изменения')
-    // A draft: nothing reaches Go before Save.
-    expect((await mockState(page)).config.moveSpeed).toBe(2000)
+    // A live preview (ADR 024): Go applies it, nothing is saved.
+    await expect.poll(async () => (await mockState(page)).config.moveSpeed).toBe(1500)
     expect(await saves(page)).toEqual([])
     await expect(save(page)).toBeEnabled()
     await save(page).click()
@@ -147,13 +147,14 @@ test.describe('settings page', () => {
     await field(page, 'arrowSize').fill('0')
     await expect(el(page, 'arrowSize/Error')).toHaveText('Допустимо: 1–100')
 
-    await field(page, 'arrowSize').fill('100')
-    // A draft: the arrow keeps its size until Save.
+    // Invalid values are not previewed: the arrow keeps its size.
     expect((await arrow()).height).toBeCloseTo(98, 1)
+    await field(page, 'arrowSize').fill('100')
+    // A live preview: the arrow grows before Save (ADR 024).
+    await expect.poll(async () => (await arrow()).height).toBeCloseTo(196, 1)
     await save(page).click()
     await expect(save(page)).toBeDisabled()
     expect((await saves(page)).map((f) => f.config.arrowConfig.cellCoverage)).toEqual([1])
-    await expect.poll(async () => (await arrow()).height).toBeCloseTo(196, 1)
     const after = await arrow()
     expect(after.width).toBeCloseTo((133 * 196) / 99, 1)
     // Centred on the same line: the box grows up and down by half each.
@@ -192,8 +193,8 @@ test.describe('settings page', () => {
     await expect(el(page, 'SizeField/Hint')).toHaveText('Заполняет ячейку, пропорции меняются.')
     await field(page, 'Smooth').check()
     await field(page, 'ArrowLeftOn').check()
-    // Nothing applied yet: the work window is unchanged.
-    await expect(el(page, 'ArrowLeft')).toHaveCount(0)
+    // Shown at once (ADR 024): the left arrow is in the work window.
+    await expect(el(page, 'ArrowLeft')).toHaveCount(1)
     await save(page).click()
     await expect(save(page)).toBeDisabled()
     const st = await mockState(page)
@@ -208,11 +209,12 @@ test.describe('settings page', () => {
     await expect(radio(page, 'Size', 2)).toBeChecked()
   })
 
-  test('language: applies on Save, persists after reload', async ({page}) => {
+  test('language: shows at once, Save keeps it after reload', async ({page}) => {
     await openSettings(page)
     await radio(page, 'Language', 'en').check()
-    await expect(el(page, 'NavHome')).toHaveAccessibleName('Главная')
+    await expect(el(page, 'NavHome')).toHaveAccessibleName('Home')
     await save(page).click()
+    await expect(save(page)).toBeDisabled()
     await expect(el(page, 'NavHome')).toHaveAccessibleName('Home')
     expect(await el(page, 'PanelNav').locator('button').evaluateAll((b) => b.map((x) => x.title))).toEqual(['Home', 'Images', 'Settings', 'OBS'])
     await expect(el(page, 'SetSpin').locator('h2')).toHaveText('Spin')
@@ -259,65 +261,67 @@ test.describe('leaving with unsaved edits', () => {
   const edit = async (page: Page) => {
     await field(page, 'cellGap').fill('30')
     await expect(save(page)).toBeEnabled()
+    // Shown at once (ADR 024).
+    await expect.poll(async () => (await mockState(page)).config.cellGap).toBe(30)
+  }
+  const reset = async (page: Page) => {
+    await expect.poll(async () => (await mockState(page)).config.cellGap).toBe(10)
+    expect(await saves(page)).toEqual([])
+    await expect(el(page, 'LeaveDialog')).toHaveCount(0)
   }
 
-  test('no dialog when clean, or between Settings and OBS', async ({page}) => {
-    await openSettings(page)
-    await el(page, 'NavHome').click()
-    await expect(el(page, 'HomePage')).toBeVisible()
-    await el(page, 'NavSettings').click()
-    await edit(page)
-    await el(page, 'NavObs').click()
-    await expect(el(page, 'ObsPage')).toBeVisible()
-    await expect(el(page, 'LeaveDialog')).toHaveCount(0)
-    // One draft: the OBS page's bar has the same edit.
-    await expect(el(page, 'SaveNote')).toHaveText('Есть несохранённые изменения')
-    await el(page, 'NavSettings').click()
-    await expect(field(page, 'cellGap')).toHaveValue('30')
-  })
-
-  test('Stay keeps the page and the draft', async ({page}) => {
-    await openSettings(page)
-    await edit(page)
-    await el(page, 'NavHome').click()
-    await expect(el(page, 'LeaveDialog')).toBeVisible()
-    await expect(el(page, 'LeaveDialog').locator('button')).toHaveText(['Сохранить', 'Отменить', 'Остаться'])
-    await el(page, 'LeaveStay').click()
-    await expect(el(page, 'LeaveDialog')).toHaveCount(0)
-    await expect(el(page, 'NavSettings')).toHaveAttribute('aria-current', 'page')
-    await expect(field(page, 'cellGap')).toHaveValue('30')
-    await el(page, 'NavImages').click()
-    await page.keyboard.press('Escape')
-    await expect(el(page, 'LeaveDialog')).toHaveCount(0)
-    await expect(field(page, 'cellGap')).toHaveValue('30')
-  })
-
-  test('Discard drops the draft and goes', async ({page}) => {
+  test('leaving for Home or Images drops the edits; no dialog', async ({page}) => {
     await openSettings(page)
     await edit(page)
     await el(page, 'NavImages').click()
-    await el(page, 'LeaveDiscard').click()
     await expect(el(page, 'ImagesPage')).toBeVisible()
-    expect(await saves(page)).toEqual([])
+    await reset(page)
     await el(page, 'NavSettings').click()
     await expect(field(page, 'cellGap')).toHaveValue('10')
     await expect(save(page)).toBeDisabled()
+    await edit(page)
+    await el(page, 'NavHome').click()
+    await expect(el(page, 'HomePage')).toBeVisible()
+    await reset(page)
   })
 
-  test('Save saves, then goes; a failed save stays with the error', async ({page}) => {
+  test('Settings to OBS and back drops them too', async ({page}) => {
+    await openSettings(page)
+    await edit(page)
+    await el(page, 'NavObs').click()
+    await expect(el(page, 'ObsPage')).toBeVisible()
+    await reset(page)
+    await expect(el(page, 'SaveNote')).toHaveCount(0)
+    await el(page, 'NavSettings').click()
+    await expect(field(page, 'cellGap')).toHaveValue('10')
+  })
+
+  test('saved edits stay after leaving; a reload loads them', async ({page}) => {
+    await openSettings(page)
+    await edit(page)
+    await save(page).click()
+    await expect(save(page)).toBeDisabled()
+    await field(page, 'moveSpeed').fill('1500')
+    await expect.poll(async () => (await mockState(page)).config.moveSpeed).toBe(1500)
+    await el(page, 'NavHome').click()
+    await expect.poll(async () => (await mockState(page)).config.moveSpeed).toBe(2000)
+    expect((await mockState(page)).config.cellGap).toBe(30)
+    await page.reload()
+    await el(page, 'NavSettings').click()
+    await expect(field(page, 'cellGap')).toHaveValue('30')
+    await expect(field(page, 'moveSpeed')).toHaveValue('2000')
+  })
+
+  test('a failed save keeps the edits on the page', async ({page}) => {
     await openSettings(page)
     await edit(page)
     await page.evaluate(() => ((window as any).__wailsSaveError = 'save config: disk full'))
-    await el(page, 'NavHome').click()
-    await el(page, 'LeaveSave').click()
-    await expect(el(page, 'LeaveError')).toContainText('disk full')
-    await expect(el(page, 'NavSettings')).toHaveAttribute('aria-current', 'page')
-    await page.evaluate(() => ((window as any).__wailsSaveError = ''))
-    await el(page, 'LeaveSave').click()
-    await expect(el(page, 'HomePage')).toBeVisible()
-    expect((await mockState(page)).config.cellGap).toBe(30)
-    await el(page, 'NavSettings').click()
+    await save(page).click()
+    await expect(el(page, 'SaveError')).toContainText('disk full')
     await expect(field(page, 'cellGap')).toHaveValue('30')
+    await page.evaluate(() => ((window as any).__wailsSaveError = ''))
+    await save(page).click()
     await expect(save(page)).toBeDisabled()
+    expect((await mockState(page)).config.cellGap).toBe(30)
   })
 })

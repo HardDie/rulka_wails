@@ -10,16 +10,16 @@
 
 1. In "Language", the user picks "English".
    1. The names "Русский" and "English" are not translated.
-2. The text stays in the old language; "Unsaved changes" shows.
+2. Every label and hint switches at once; "Unsaved changes" shows.
 3. The user clicks "Save changes" (UC-11).
 4. Go saves the language to `global.json`.
-5. Every label and hint switches to English.
+5. The text stays in English.
 6. The next start is in English.
 
 ## Alternative scenarios and errors
 
-* **1a. "Русский":** The text switches to Russian after Save.
-* **3a. The user leaves for Home and picks Discard:** The language stays.
+* **1a. "Русский":** The text switches to Russian at once.
+* **3a. The user leaves the page without Save:** The old language returns (UC-24).
 * **4a. The write fails:** The error shows in the Save bar; the draft stays.
 * **6a. Broken `global.json`:** The app starts in the OS language (6b).
 

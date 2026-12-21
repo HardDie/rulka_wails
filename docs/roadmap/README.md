@@ -14,6 +14,7 @@
 | P7 | Review fixes | [phase-7-review-fixes.md](phase-7-review-fixes.md) | Done |
 | P8 | Name, look and updates | [phase-8-rulka-update.md](phase-8-rulka-update.md) | Done |
 | P9 | Sound files | [phase-9-sound-files.md](phase-9-sound-files.md) | Done |
+| P10 | Live settings preview | [phase-10-live-preview.md](phase-10-live-preview.md) | Done |
 
 ## 2. Order
 
@@ -26,6 +27,7 @@
 7. P7 needs P6; it runs before P5.
 8. P8 needs P5 (release builds).
 9. P9 needs P6 (the Settings page).
+10. P10 needs P6 and P9.
 
 ## 3. Sub-step format
 

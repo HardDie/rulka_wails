@@ -5,8 +5,9 @@
 // from '/home/streamer/Pictures/roulette' (`lastFolder`).
 // The content bindings change the state and push it as a
 // `roulette:state` event, like the Go service. `window.__wailsCalls` lists
-// every binding call. bindings.Settings (ADR 017 §7): Get gives the form;
-// Save rejects an unknown language or a bad port, else applies the config
+// every binding call. bindings.Settings (ADR 017 §7): Get gives the saved form;
+// Preview applies a config without storing it, Discard applies the saved
+// one again (ADR 024); Save rejects an unknown language or a bad port, else applies the config
 // (recounting the cells on a rotation or field change, as Go does), the
 // language and the overlay, and stores all three in localStorage; the next
 // page load (reload) starts from them, like the app reading its files.
@@ -202,13 +203,15 @@ export function installWailsMock({state, folder = [], overlayBusy = [], update =
 
   // bindings.Settings: the form of config, language and overlay.
   const LANGUAGE = 'wails-mock:language'
+  // The config last loaded or saved; a preview does not change it.
+  let savedConfig = structuredClone(st?.config)
   const form = () => ({
-    config: structuredClone(st.config),
+    config: structuredClone(savedConfig),
     language: localStorage.getItem(LANGUAGE) ?? 'ru',
     overlay: {enabled: ov.enabled, port: ov.port},
   })
   // roulette.FieldSize and recount, as Go applies a rotation or field change.
-  const applyConfig = (c: any) => {
+  const applyConfig = (c: any, store: boolean) => {
     const old = st.config
     const side = Math.round(c.startRotation / 90) % 2 !== 0
     const f = c.fieldSize
@@ -221,18 +224,26 @@ export function installWailsMock({state, folder = [], overlayBusy = [], update =
     st.config = c
     st.field = field
     Object.assign(st.layout, {cellHeight: c.cellHeight, rawCellHeight: c.cellHeight, gap: c.cellGap, field: field.h, count})
-    localStorage.setItem(SAVED, JSON.stringify(c))
+    if (store) {
+      savedConfig = structuredClone(c)
+      localStorage.setItem(SAVED, JSON.stringify(c))
+    }
     emit()
   }
   const settingsCalls: Record<string, (...a: any[]) => unknown> = {
     Get: form,
     PickSound: () => w.__wailsSoundPick ?? '',
+    Preview: (c: any) => applyConfig(structuredClone(c), false),
+    Discard: () => {
+      applyConfig(structuredClone(savedConfig), false)
+      return form()
+    },
     Save: (f: any) => {
       if (!['ru', 'en'].includes(f.language)) throw new Error(`unknown language "${f.language}"`)
       const p = f.overlay.port
       if (!Number.isInteger(p) || p < 1024 || p > 65535) throw new Error(`port ${p} outside 1024-65535`)
       if (w.__wailsSaveError) throw new Error(w.__wailsSaveError)
-      applyConfig(structuredClone(f.config))
+      applyConfig(structuredClone(f.config), true)
       localStorage.setItem(LANGUAGE, f.language)
       applyOverlay(f.overlay)
       return form()

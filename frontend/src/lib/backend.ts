@@ -9,6 +9,7 @@ import {newer, type State} from './model'
 import {OBS_DEFAULT, asStatus, type ObsStatus} from './obs'
 import {UPDATE_DEFAULT, asUpdate, type UpdateStatus} from './update'
 import type {Form} from './form'
+import type {Config} from './model'
 
 export type {State} from './model'
 export {IMAGE_PREFIX, imageUrl} from './model'
@@ -77,6 +78,16 @@ export const settings = {
     Promise.resolve()
       .then(() => Settings.PickSound())
       .then((p) => (typeof p === 'string' ? p : ''), () => ''),
+  // Applies a draft config without writing it (ADR 024); errors are dropped.
+  preview: (c: Config): Promise<void> =>
+    Promise.resolve()
+      .then(() => Settings.Preview(c as unknown as Parameters<typeof Settings.Preview>[0]))
+      .then(() => undefined, () => undefined),
+  // Applies the saved config again; the saved form, null when the call fails.
+  discard: (): Promise<Form | null> =>
+    Promise.resolve()
+      .then(() => Settings.Discard())
+      .then(asForm, () => null),
   // Applies and writes `f`; resolves to the form Go now holds.
   // Rejects with Go's error text (bad value, write failure).
   save: (f: Form): Promise<Form> =>

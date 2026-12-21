@@ -10,7 +10,7 @@ Playwright runs in `frontend/` (`mise run test-e2e`, `frontend/playwright.config
 
 ## Rulka look (P8.3)
 
-`look.spec.ts` checks the panel's Rulka look (ADR 020) at 1920 × 1080 in Chromium and WebKit: the blue frame and the bookmark tabs (the open tab above the frame), the sprite behind each control (`border-image-source`), every key control inside the panel or the scrolling form with no two overlapping, real inputs under the drawn check boxes and radios, keyboard focus on the box, and the red ring of an invalid field. It attaches screenshots of Home, Images, Settings (top, Arrows, bottom), OBS and the leave dialog; `LOOK_SHOTS=<dir>` also saves them. Nothing is compared to pixel baselines, so it runs the same on Linux, macOS and Windows.
+`look.spec.ts` checks the panel's Rulka look (ADR 020) at 1920 × 1080 in Chromium and WebKit: the blue frame and the bookmark tabs (the open tab above the frame), the sprite behind each control (`border-image-source`), every key control inside the panel or the scrolling form with no two overlapping, real inputs under the drawn check boxes and radios, keyboard focus on the box, and the red ring of an invalid field. It attaches screenshots of Home, Images, Settings (top, Arrows, bottom) and OBS; `LOOK_SHOTS=<dir>` also saves them. Nothing is compared to pixel baselines, so it runs the same on Linux, macOS and Windows.
 
 ## Full flow (P5.1)
 

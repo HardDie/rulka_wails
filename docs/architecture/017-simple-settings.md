@@ -236,10 +236,10 @@ Use options 1, 4, 6, 10 and 12.
          5. WebKit placed it mid-form at scale < 1, below the panel at > 1.
          6. Test: `savebar.spec.ts`, Chromium and WebKit, five viewports.
    6. Leaving with a dirty draft.
-      1. Settings and OBS share one draft; moving between them asks nothing.
-      2. To Home or Images: a dialog "Save", "Discard", "Stay".
-      3. Save: save, then go; on error stay and show it.
-      4. Discard: draft = base, then go.
+      1. Settings and OBS share one draft.
+      2. Superseded by [ADR 024](024-live-settings-preview.md): any page switch drops it.
+      3. No dialog asks (removed by ADR 024).
+      4. The draft becomes base; Go applies the saved config again.
       5. Closing the app does not ask; the draft is lost.
    7. Bindings removed in P6.5.
       1. `Roulette`: `UpdateConfig`, `Rotate`, `SetCellCount`, `SaveConfig`.
@@ -256,7 +256,7 @@ Use options 1, 4, 6, 10 and 12.
       3. The binding writes the files; the service does no config IO.
    10. Language and overlay now follow Save.
        1. Before: a click saved at once (ADR 013, 016).
-       2. The UI language switches after Save.
+       2. The UI language shows at once; Save keeps it (ADR 024).
    11. The ADR 012 race is gone.
        1. No call per keystroke; one call carries the whole form.
        2. Go applies it under one lock.
@@ -269,7 +269,7 @@ Use options 1, 4, 6, 10 and 12.
        6. The OBS page has the Save bar from P6.5.
        7. Until P6.6 the old `ObsWindow`'s toggle and port edit the draft.
        8. An invalid typed cell count stays in `draft.cellCount` and blocks Save.
-       9. The leave dialog covers the panel; Save has the focus; Escape is Stay.
+       9. The leave dialog was removed by ADR 024.
        10. `Screen` takes `onNavigate`; `App.svelte` owns the open page.
        11. No volume preview: the page has no play buttons; `Preview` went.
 8. Number fields.
@@ -345,7 +345,7 @@ Use options 1, 4, 6, 10 and 12.
     | Arrow size | Arrow height in percent of the cell height. | Высота стрелки в процентах от высоты ячейки. |
     | Field padding | Space between the window edge and the cells, px. Changes the cell height. | Расстояние от края окна до ячеек, пикселей. Меняет высоту ячейки. |
     | Sounds | Volume in percent; the OBS page uses it too. | Громкость в процентах; страница OBS тоже её использует. |
-    | Language | Applies after saving. | Применяется после сохранения. |
+    | Language | Shows at once; save to keep it. | Видно сразу; сохраните, чтобы оставить. |
 
     7. Options, EN / RU, with hints.
 
@@ -562,7 +562,7 @@ Use options 1, 4, 6, 10 and 12.
 ### Negative and risks
 
 1. The panel no longer looked like Rulka; P8.3 restored the look (ADR 020).
-2. Settings no longer preview while typing; Save shows the result.
+2. Superseded by ADR 024: edits preview live; Save keeps them.
 3. Rulka themes lose colors, files and arrow position on the next Save.
 4. Closing the app with a dirty draft drops it silently.
 5. Text in reference px gets small in small windows.

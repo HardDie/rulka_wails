@@ -11,7 +11,7 @@
 1. In "Sounds", the user types a volume in percent.
    1. Fields: Background music, Arrow tick, Winner, Stop button.
    2. Range 0–100; default 100.
-2. "Unsaved changes" shows; the sounds keep the old volume.
+2. "Unsaved changes" shows; the new volume plays at once (ADR 024).
 3. The user clicks "Save changes" (UC-11).
 4. Go stores value / 100 in `customSounds` of `config.json`.
 5. The new volume applies to later clips.

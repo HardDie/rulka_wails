@@ -181,25 +181,29 @@ test.describe('OBS page', () => {
     await expect(el(page, 'ObsCopied')).toBeHidden({timeout: 3000})
   })
 
-  test('leaving with unsaved edits asks; Settings shares the draft', async ({page}) => {
+  test('leaving with unsaved edits drops them; Save keeps them', async ({page}) => {
     await openObs(page)
     await port(page).fill('5000')
     await el(page, 'NavSettings').click()
     await expect(el(page, 'LeaveDialog')).toHaveCount(0)
-    await expect(el(page, 'SaveNote')).toBeVisible()
+    await expect(el(page, 'SaveNote')).toHaveCount(0)
     await el(page, 'NavObs').click()
-    await expect(port(page)).toHaveValue('5000')
+    await expect(port(page)).toHaveValue('4747')
+    await port(page).fill('5000')
     await el(page, 'NavHome').click()
-    await expect(el(page, 'LeaveDialog')).toBeVisible()
-    await el(page, 'LeaveStay').click()
-    await expect(el(page, 'ObsPage')).toBeVisible()
+    await expect(el(page, 'HomePage')).toBeVisible()
+    expect(await overlaySaves(page)).toEqual([])
+    await el(page, 'NavObs').click()
+    await port(page).fill('5000')
+    await el(page, 'SaveChanges').click()
+    await expect(el(page, 'SaveChanges')).toBeDisabled()
     await el(page, 'NavImages').click()
-    await el(page, 'LeaveSave').click()
     await expect(el(page, 'ImagesPage')).toBeVisible()
     expect(await overlaySaves(page)).toEqual([{enabled: false, port: 5000}])
     await el(page, 'NavObs').click()
     await expect(el(page, 'ObsUrl')).toHaveText('http://127.0.0.1:5000/')
   })
+
 })
 
 test.describe('OBS page on a busy port', () => {

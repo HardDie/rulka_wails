@@ -172,7 +172,7 @@ test.describe('Rulka look at 1920x1080', () => {
     await shot(page, info, 'settings-bottom')
   })
 
-  test('OBS: cards and controls inside the panel; dialog in a Rulka frame', async ({page}, info) => {
+  test('OBS: cards and controls inside the panel', async ({page}, info) => {
     await page.goto('/')
     await el(page, 'NavObs').click()
     const scroll = await box(page, '[data-el="FormScroll"]')
@@ -185,15 +185,5 @@ test.describe('Rulka look at 1920x1080', () => {
     await checkControls(page, await box(page, '[data-el="SaveBar"]'), ['[data-el="SaveChanges"]'])
     expect(await sprite(page, '[data-el="ObsPreviewOff"]')).toContain('contorlWindow')
     await shot(page, info, 'obs')
-
-    // Leave dialog over the panel, framed like Rulka's windows.
-    await el(page, 'port').locator('input').fill('4748')
-    await el(page, 'NavHome').click()
-    await expect(page.getByRole('alertdialog')).toBeVisible()
-    const dialog = await box(page, '[role="alertdialog"]')
-    expect(inside(dialog, await box(page, '[data-el="Panel"]'))).toBe(true)
-    await checkControls(page, dialog, ['[data-el="LeaveSave"]', '[data-el="LeaveDiscard"]', '[data-el="LeaveStay"]'])
-    expect(await sprite(page, '[role="alertdialog"]')).toMatch(/^url\("data:image\/png/)
-    await shot(page, info, 'leave')
   })
 })
