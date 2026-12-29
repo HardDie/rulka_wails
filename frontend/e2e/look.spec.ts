@@ -180,8 +180,10 @@ test.describe('Rulka look at 1920x1080', () => {
       '[data-el="ObsEnabled"] .box',
       '[data-el="port"] input',
       '[data-el="ObsCopy"]',
-      '[data-el="ObsPreview"]',
+      '[data-el="ObsShape"] .option',
     ])
+    await el(page, 'ObsPreview').scrollIntoViewIfNeeded()
+    await checkControls(page, scroll, ['[data-el="ObsShape"] .option', '[data-el="ObsPreview"]'])
     await checkControls(page, await box(page, '[data-el="SaveBar"]'), ['[data-el="SaveChanges"]'])
     expect(await sprite(page, '[data-el="ObsPreviewOff"]')).toContain('contorlWindow')
     await shot(page, info, 'obs')

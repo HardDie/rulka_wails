@@ -1,22 +1,25 @@
 <!--
   The in-app preview of the OBS page (P4.6, ADR 017 §11.3).
   An iframe of the page URL with `?sound=0` at the card's width and the
-  work window's aspect; the page fits its window into it as into an OBS
-  source. No URL: a placeholder text. Rules: lib/obs.ts (PREVIEW_ASPECT, previewUrl).
+  aspect of the chosen source size (ADR 025); the page fills it as an OBS
+  source. A tall source is capped in height. No URL: a placeholder text.
+  Rules: lib/obs.ts (previewSize, previewUrl).
 -->
 <script lang="ts">
-  import {PREVIEW_ASPECT} from '../lib/obs'
+  import {PRESETS, type SourceSize} from '../lib/obs'
   import {t} from '../lib/i18n'
 
   interface Props {
     // previewUrl(); null: the placeholder.
     url?: string | null
+    // OBS source size; only its aspect matters.
+    size?: SourceSize
   }
 
-  let {url = null}: Props = $props()
+  let {url = null, size = PRESETS['16:9']}: Props = $props()
 </script>
 
-<div class="preview" data-el="ObsPreview" style:aspect-ratio={PREVIEW_ASPECT}>
+<div class="preview" data-el="ObsPreview" style:--aspect={size.width / size.height}>
   {#if url}
     <!-- View only: the page takes no clicks, keys or wheel. -->
     <iframe data-el="ObsPreviewFrame" src={url} title={$t('PORT_OBS_PREVIEW')} tabindex="-1" scrolling="no"></iframe>
@@ -28,7 +31,9 @@
 <style>
   .preview {
     position: relative;
-    width: 100%;
+    aspect-ratio: var(--aspect);
+    width: min(100%, calc(var(--aspect) * 600px));
+    margin: 0 auto;
     box-sizing: border-box;
     overflow: hidden;
     background: var(--ui-bg);

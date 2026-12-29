@@ -3,12 +3,15 @@ import {
   fitScale,
   followStream,
   MAX_SCALE,
+  MAX_WORK_WIDTH,
   pageScale,
+  pageWidth,
   parseScale,
   placeWindow,
   Skew,
   SKEW_WINDOW,
   soundOn,
+  widen,
   WORK_HEIGHT,
   WORK_WIDTH,
   type EventSourceLike,
@@ -43,6 +46,40 @@ describe('scale', () => {
     expect(warn).toHaveBeenCalledOnce()
     expect(warn.mock.calls[0][0]).toContain('99')
     expect(pageScale('?scale=0', 1386, 1040)).toBe(1)
+  })
+
+  it('widens the window to the source aspect, within limits', () => {
+    expect(pageWidth('', 1386, 1040)).toBe(WORK_WIDTH)
+    expect(pageWidth('', 1920, 1080)).toBeCloseTo((1040 * 16) / 9, 10)
+    expect(pageWidth('?scale=abc', 1920, 1080)).toBeCloseTo((1040 * 16) / 9, 10)
+    // Narrower sources, an empty viewport and ?scale= keep Rulka's window.
+    expect(pageWidth('', 1080, 1920)).toBe(WORK_WIDTH)
+    expect(pageWidth('', 0, 0)).toBe(WORK_WIDTH)
+    expect(pageWidth('?scale=0.5', 1920, 1080)).toBe(WORK_WIDTH)
+    expect(pageWidth('', 5000, 1000)).toBe(MAX_WORK_WIDTH)
+  })
+
+  it('a widened window fills the source without bars', () => {
+    for (const [w, h] of [[1920, 1080], [1440, 1080], [2560, 1080]]) {
+      const scale = pageScale('', w, h)
+      const width = pageWidth('', w, h)
+      expect(scale).toBeCloseTo(h / WORK_HEIGHT, 10)
+      expect(width * scale).toBeCloseTo(w, 8)
+      expect(placeWindow(w, h, scale, width).x).toBeCloseTo(0, 8)
+    }
+  })
+
+  it('widens only the cell area along the screen width', () => {
+    const st = makeState({images: 3})
+    expect(widen(st, WORK_WIDTH)).toBe(st)
+    const pad = st.config.fieldSize
+    const wide = widen(st, 1848)
+    expect(wide.field).toEqual({w: 1848 - pad.left - pad.right, h: st.field.h})
+    expect(wide.config).toBe(st.config)
+    expect(wide.layout).toBe(st.layout)
+    const side = makeState({images: 3})
+    side.config.startRotation = 270
+    expect(widen(side, 1848).field).toEqual({w: st.field.w, h: 1848 - pad.top - pad.bottom})
   })
 
   it('centres the scaled window', () => {

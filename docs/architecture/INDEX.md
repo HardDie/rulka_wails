@@ -26,3 +26,4 @@
 | [022](022-custom-sound-files.md) | Custom sound files | Accepted |
 | [023](023-mise-tools-and-tasks.md) | mise for tools and tasks instead of make | Accepted |
 | [024](024-live-settings-preview.md) | Live settings preview, reset on leave | Accepted |
+| [025](025-obs-source-size.md) | OBS source size: the page fills the source | Accepted |

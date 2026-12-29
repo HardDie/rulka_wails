@@ -103,6 +103,14 @@ So when a plan starts, Go runs these events up to the plan's highest offset. Eac
 * A content change (load, remove, clear, regenerate, mode change, delete winner) rewinds the events to the current moment, then resets the filler, so no undo of the pool is needed.
 * During a spin, after a content change, the snap is planned again from the same decelerate end. Once the snap runs, the winner cell is fixed.
 
+### Side cells
+
+At 90° and 270° the OBS page can be wider than the app window (ADR 025), so the strip goes on for `SideMargin` (600 px) past each end of the field:
+
+* After the strip: `spawnAhead` runs the same events further before each state is sent. A cell has its final image before it enters the field, and the order of draws does not change.
+* Before a fresh strip: `fillBefore` puts random entries into cells with negative indexes, from its own RNG. Later, disposed cells stay for that distance (`trim`).
+* Delete winner keeps the side cells; `refillRemoved` redraws those ahead that show the deleted image. Other content changes refill them.
+
 ## Config changes
 
 | Change | Effect |

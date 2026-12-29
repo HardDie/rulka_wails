@@ -7,6 +7,7 @@
 //
 //	GET  /state  the full roulette.State as JSON
 //	POST /spin   Roulette.Roll; answers the new state
+//	POST /rotate?deg=N  startRotation N; answers the new state
 //
 // With -bridge, a third listener serves app sessions for the app
 // window under vite dev (bridge.go).
@@ -134,6 +135,17 @@ func controlAPI(svc *roulette.Service) http.Handler {
 	mux.HandleFunc("GET /state", func(w http.ResponseWriter, _ *http.Request) { reply(w) })
 	mux.HandleFunc("POST /spin", func(w http.ResponseWriter, _ *http.Request) {
 		svc.Spin()
+		reply(w)
+	})
+	mux.HandleFunc("POST /rotate", func(w http.ResponseWriter, r *http.Request) {
+		deg, err := strconv.ParseFloat(r.URL.Query().Get("deg"), 64)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		c := svc.State().Config
+		c.StartRotation = deg
+		svc.ApplyConfig(c)
 		reply(w)
 	})
 	return mux

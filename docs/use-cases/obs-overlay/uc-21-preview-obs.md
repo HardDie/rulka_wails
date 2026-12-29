@@ -13,7 +13,7 @@
 3. The streamer turns the OBS page on (UC-20, step 3).
 4. The frame becomes the OBS page itself.
    1. The same URL as OBS, plus `?sound=0`.
-   2. The work window fills the card's width, as in a 1386 × 1040 source.
+   2. It has the shape chosen in the "Size" card, 16:9 at first (UC-20).
 5. A roll in the app spins in the preview too.
    1. It stops on the same cell as the window and OBS.
    2. The preview plays no sound; the window already does.

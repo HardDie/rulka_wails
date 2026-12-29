@@ -104,11 +104,68 @@ test.describe('overlay page on the Go server', () => {
     await info.attach('overlay ?scale=0.5', {body: shot, contentType: 'image/png'})
   })
 
-  test('another source aspect: fitted and centred', async ({page}) => {
-    await page.setViewportSize({width: 1920, height: 1080})
+  test('a narrower source: fitted and centred, with bars', async ({page}) => {
+    await page.setViewportSize({width: 1080, height: 1920})
     await ready(page, '/?scale=abc')
-    const s = Math.min(1920 / 1386, 1080 / 1040)
-    await expectBoxes(page, (1920 - 1386 * s) / 2, 0, s)
+    const s = 1080 / 1386
+    await expectBoxes(page, 0, (1920 - 1040 * s) / 2, s)
+  })
+
+  test('16:9 and 4:3 sources: the frame fills them, the cells keep size and centre', async ({page}, info) => {
+    for (const [w, h] of [[1920, 1080], [1440, 1080]]) {
+      await page.setViewportSize({width: w, height: h})
+      await ready(page)
+      const s = h / 1040
+      for (const name of ['WorkWindow', 'View', 'Border']) {
+        const b = await box(page, name)
+        ;[b.x, b.y, b.width - w, b.height - h].forEach((v) => expect(Math.abs(v), `${w}x${h} ${name}`).toBeLessThanOrEqual(1))
+      }
+      const cell = await box(page, 'ImageCell')
+      expect(Math.abs(cell.width - 1000 * s)).toBeLessThanOrEqual(1)
+      expect(Math.abs(cell.x + cell.width / 2 - w / 2)).toBeLessThanOrEqual(1)
+      const shot = await page.screenshot({path: info.outputPath(`overlay-${w}x${h}.png`)})
+      await info.attach(`overlay ${w}x${h}`, {body: shot, contentType: 'image/png'})
+    }
+  })
+
+  test('sideways at 16:9: cells reach both ends, the centre is the 4:3 one, a spin stops on the Go winner', async ({page, browser}, info) => {
+    // Cells left to right: index, entry and box.
+    const row = (p: Page) => p.locator('[data-el="ImageCell"]').evaluateAll((els) => els.map((e) => {
+      const r = e.getBoundingClientRect()
+      return {cell: Number((e as HTMLElement).dataset.cell), item: Number((e as HTMLElement).dataset.item), l: r.left, r: r.right}
+    }).sort((a, b) => a.l - b.l))
+    const centre = async (p: Page, w: number) => {
+      const c = (await row(p)).find((x) => x.l <= w / 2 && w / 2 < x.r)
+      return c && {cell: c.cell, item: c.item}
+    }
+    // Default gap 10 and field inset 10, at this scale.
+    const reaches = async () => {
+      const cells = await row(page)
+      expect(cells[0].l).toBeLessThanOrEqual(25)
+      expect(cells.at(-1)!.r).toBeGreaterThanOrEqual(1920 - 25)
+      for (const c of cells) expect(c.item, `cell ${c.cell}`).toBeGreaterThan(0)
+    }
+    expect((await page.request.post(`${control}/rotate?deg=90`)).ok()).toBe(true)
+    const narrow = await browser.newPage({viewport: {width: 1386, height: 1040}})
+    try {
+      await page.setViewportSize({width: 1920, height: 1080})
+      await ready(page, '/?sound=0')
+      await ready(narrow, `http://127.0.0.1:${OVERLAY_PORT}/?sound=0`)
+      await reaches()
+      expect(await centre(page, 1920)).toEqual(await centre(narrow, 1386))
+      const shot = await page.screenshot({path: info.outputPath('overlay-sideways-1920x1080.png')})
+      await info.attach('overlay sideways 1920x1080', {body: shot, contentType: 'image/png'})
+
+      const ms = (await spin(page)).spin!.plan.duration * 1000
+      await expect.poll(async () => (await goState(page)).spinning, {timeout: ms + 5000}).toBe(false)
+      const done = await goState(page)
+      await expect.poll(() => centre(page, 1920), {timeout: 3000}).toEqual(done.winner)
+      await expect.poll(() => centre(narrow, 1386), {timeout: 3000}).toEqual(done.winner)
+      await reaches()
+    } finally {
+      await narrow.close()
+      await page.request.post(`${control}/rotate?deg=0`)
+    }
   })
 
   test('a spin from the API: the page stops on the Go winner, a late page too', async ({page, browser}) => {
@@ -179,15 +236,21 @@ test.describe('in-app preview of the Go server page', () => {
     expect(pane.x).toBeGreaterThan(1420)
     // Card: a 14 px Rulka ring and 4 px padding on each side (ADR 020).
     expect(Math.abs(card.width - 2 * 18 - pane.width)).toBeLessThanOrEqual(1)
-    // The page's boxes at the preview scale: the same ratios as the OBS page
-    // at 1386 x 1040 (the tests above), the whole window inside the pane.
-    const s = pane.width / 1386
-    await expectBoxes(frame, pane.x, pane.y, s)
-    expect(Math.abs(pane.height - 1040 * s)).toBeLessThanOrEqual(1)
+    // 16:9 by default (ADR 025): the page fills the pane as it fills OBS.
+    const filled = async (aspect: number) => {
+      const p = await box(page, 'ObsPreview')
+      const work = await box(frame, 'WorkWindow')
+      expect(Math.abs(p.height - p.width / aspect)).toBeLessThanOrEqual(1)
+      ;[work.x - p.x, work.y - p.y, work.width - p.width, work.height - p.height]
+        .forEach((v) => expect(Math.abs(v)).toBeLessThanOrEqual(1))
+    }
+    await filled(16 / 9)
     // The preview is view only and plays nothing.
     for (const name of ['CellHit', 'Panel']) await expect(frame.locator(`[data-el="${name}"]`)).toHaveCount(0)
     const shot = await page.screenshot({path: info.outputPath('preview.png')})
     await info.attach('in-app preview', {body: shot, contentType: 'image/png'})
+    await page.locator('[data-el="ObsShape/4:3"] input').check()
+    await expect(async () => filled(4 / 3)).toPass({timeout: 3000})
   })
 
   test('a spin: preview and OBS page stop on the Go winner', async ({page, browser}) => {

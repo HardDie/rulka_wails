@@ -53,9 +53,11 @@ type Options struct {
 
 // Service is the roulette: image list, strip, spin and winner.
 type Service struct {
-	mu          sync.Mutex
-	clock       Clock
-	filler      *random.Filler
+	mu     sync.Mutex
+	clock  Clock
+	filler *random.Filler
+	// side picks the side cells before the strip (fillBefore).
+	side        random.RNG
 	saveContent func(content.State) error
 
 	cfg    config.Config
@@ -111,8 +113,10 @@ func New(o Options) *Service {
 		rng = random.NewRNG(time.Now().UnixNano())
 	}
 	s.filler = random.New(rng)
+	s.side = random.NewRNG(s.clock.Now().UnixNano())
 	s.cfg = recount(o.Config.Clamp())
 	s.fill()
+	s.spawnAhead()
 	return s
 }
 
@@ -149,6 +153,7 @@ func (s *Service) Subscribe(sub Subscriber) (cancel func()) {
 // commit bumps the version, unlocks s.mu and sends the new state.
 // Events leave in the order of their changes.
 func (s *Service) commit() {
+	s.spawnAhead()
 	s.version++
 	st := s.snapshotLocked()
 	s.notifyMu.Lock()
@@ -389,10 +394,17 @@ func (s *Service) change(apply func(), refill bool) {
 		t = s.elapsed()
 	}
 	h := s.curHigh(t)
-	s.rewind(h)
+	ahead := 0
+	if !refill {
+		// The other cells keep their images, the side cells too.
+		ahead = s.sideCells()
+	}
+	s.rewind(h, ahead)
 	apply()
 	if refill {
 		s.fillPresent(h)
+	} else {
+		s.refillRemoved(h)
 	}
 	s.replan(t)
 }

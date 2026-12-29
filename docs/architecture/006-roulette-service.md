@@ -63,6 +63,7 @@ Use option 1.
    2. `strip.cells` holds every cell the running plan reaches.
    3. Cells past the strip are drawn below the mask, so views need no range logic.
    4. Arrow ticks start from `strip.touched`.
+   5. Sideways, side cells follow both ends; `first` may be negative (ADR 025).
 4. Image fit is not in the state.
    1. CSS `object-fit` gives the same rect.
 5. Events:

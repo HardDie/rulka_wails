@@ -15,6 +15,7 @@
 | P8 | Name, look and updates | [phase-8-rulka-update.md](phase-8-rulka-update.md) | Done |
 | P9 | Sound files | [phase-9-sound-files.md](phase-9-sound-files.md) | Done |
 | P10 | Live settings preview | [phase-10-live-preview.md](phase-10-live-preview.md) | Done |
+| P11 | OBS source size | [phase-11-obs-source-size.md](phase-11-obs-source-size.md) | Done |
 
 ## 2. Order
 
@@ -28,6 +29,7 @@
 8. P8 needs P5 (release builds).
 9. P9 needs P6 (the Settings page).
 10. P10 needs P6 and P9.
+11. P11 needs P4 and P6.
 
 ## 3. Sub-step format
 

@@ -54,8 +54,8 @@ The panel on the right has four pages: Home, Images, Settings and OBS (icons at 
 
 1. Open the OBS page, tick "Enabled", click "Save changes". The status turns "Running".
 2. Click "Copy URL" (default `http://127.0.0.1:4747/`).
-3. In OBS add a Browser Source with that URL, width 1386, height 1040.
-4. Another size works too; or add `?scale=0.5` to the URL for a fixed half size.
+3. In OBS add a Browser Source with that URL and the width and height from the "Size" card: 1920 × 1080 for 16:9, 1440 × 1080 for 4:3, or your own.
+4. The page fills the source, so a 16:9 and a 4:3 scene can use the same URL. Tall images look bigger with the roulette turned to 90° or 270° in Settings.
 5. If OBS also captures desktop audio, sounds play twice: add `?sound=0` to the URL, or mute one of the two.
 
 The app window and OBS stay in sync. The server listens on this PC only (`127.0.0.1`).
@@ -87,7 +87,7 @@ wails build                 # Linux: wails build -tags webkit2_41 -o rulka
 1. Скачайте архив для своей ОС со [страницы релизов](https://github.com/HardDie/rulka_wails/releases/latest).
 2. Сборки не подписаны: Windows — «Подробнее» → «Выполнить в любом случае»; macOS — правый клик → «Открыть».
 3. «Картинки»: загрузите папку или файл. «Главная»: «Крутить».
-4. OBS: на странице OBS включите, нажмите «Сохранить изменения», скопируйте адрес и добавьте Browser Source 1386 × 1040.
+4. OBS: на странице OBS включите, нажмите «Сохранить изменения», скопируйте адрес и добавьте Browser Source с размером из карточки «Размер»: 1920 × 1080 для 16:9 или 1440 × 1080 для 4:3.
 5. Звук дважды? Добавьте к адресу `?sound=0`.
 
 ## Credits and license

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {OBS_DEFAULT, PREVIEW_ASPECT, asStatus, previewUrl, statusKey} from './obs'
+import {OBS_DEFAULT, PRESETS, asStatus, previewSize, previewUrl, sizeError, statusKey} from './obs'
 import {TABLES} from './i18n'
 
 describe('status', () => {
@@ -22,8 +22,21 @@ describe('status', () => {
 describe('preview', () => {
   const running = {...OBS_DEFAULT, state: 'running' as const}
 
-  it('has the work window aspect', () => {
-    expect(PREVIEW_ASPECT).toBe('1386 / 1040')
+  it('has presets of their named shape', () => {
+    expect(PRESETS['16:9'].width / PRESETS['16:9'].height).toBe(16 / 9)
+    expect(PRESETS['4:3'].width / PRESETS['4:3'].height).toBe(4 / 3)
+  })
+
+  it('takes a valid source size, else keeps the last one', () => {
+    const cur = PRESETS['4:3']
+    expect(previewSize({width: 800, height: 600}, cur)).toEqual({width: 800, height: 600})
+    for (const bad of [0, 8193, NaN, 1.5]) {
+      expect(sizeError(bad), String(bad)).toEqual([1, 8192])
+      expect(previewSize({width: bad, height: 600}, cur)).toBe(cur)
+      expect(previewSize({width: 800, height: bad}, cur)).toBe(cur)
+    }
+    expect(sizeError(1)).toBeUndefined()
+    expect(sizeError(8192)).toBeUndefined()
   })
 
   it('is the page URL with sound off while running', () => {

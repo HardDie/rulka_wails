@@ -212,20 +212,21 @@ Use options 1, 5, 6, 8, 10 and 12.
        1. It takes the background tint from `state.config`.
        2. `Screen` passes them on; its `cells` snippet is gone.
 15. Page content.
-    1. Only `WorkWindow`, 1386 × 1040 reference px.
+    1. Only `WorkWindow`, 1040 reference px high, 1386 or wider (ADR 025).
     2. `RouletteStrip` without `onCellClick`: clicks do nothing.
     3. Closed-mode covers follow `cells[].open` from the app.
     4. No `Tooltip`, no i18n text.
     5. Page background outside the window: `--color-bg`, opaque.
 16. Size and `?scale=`.
     1. Scale is screen px per reference px.
-    2. Default: `min(W / 1386, H / 1040)`, W × H the page viewport.
+    2. Default: `min(W / width, H / 1040)`, W × H the page viewport.
     3. `?scale=<n>`: n parsed as a JS number.
     4. Valid: finite and `0 < n ≤ 10`.
     5. Invalid or missing: the default fit; a console warning if invalid.
     6. The window is centred both ways in the viewport.
     7. Overflow is clipped; no scrollbars.
-    8. Exact fit: source size `1386·n × 1040·n`.
+    8. Exact fit with `?scale=n`: source size `1386·n × 1040·n`.
+   9. Without `?scale=` the window widens to the source ([ADR 025](025-obs-source-size.md)).
 17. Sounds.
     1. Same `Sound` clips and `customSounds` volumes as the window.
     2. Background music, roll, ticks and winner, as in the app.

@@ -1,6 +1,7 @@
 <!--
   The OBS Browser Source page (ADR 015 §13–17): the work window only,
-  fitted into the viewport or scaled by `?scale=`, centred, view only.
+  widened to the viewport's aspect (ADR 025) or scaled by `?scale=`,
+  centred, view only.
   State comes from `GET /events`; the animator runs on the skew-corrected
   server clock. Sounds as in the app window; `?sound=0` mutes.
 -->
@@ -8,7 +9,7 @@
   import WorkWindow from './components/WorkWindow.svelte'
   import {Animator, type Events, type Frame} from './lib/animator'
   import {defaultAudio, Sound, spinSounds, type AudioBackend} from './lib/sound'
-  import {followStream, pageScale, placeWindow, Skew, soundOn, type StreamOptions} from './lib/overlay'
+  import {followStream, pageScale, pageWidth, placeWindow, Skew, soundOn, widen, type StreamOptions} from './lib/overlay'
   import type {State} from './lib/model'
 
   interface Props {
@@ -27,7 +28,9 @@
   let innerWidth = $state(0)
   let innerHeight = $state(0)
   let scale = $derived(pageScale(search, innerWidth, innerHeight))
-  let at = $derived(placeWindow(innerWidth, innerHeight, scale))
+  let width = $derived(pageWidth(search, innerWidth, innerHeight))
+  let at = $derived(placeWindow(innerWidth, innerHeight, scale, width))
+  let shown = $derived(st && widen(st, width))
 
   $effect(() => {
     const warn = (m: string) => console.warn(m)
@@ -68,7 +71,7 @@
     style:top="{at.y}px"
     style:transform="scale({scale})"
   >
-    <WorkWindow state={st} {frame} />
+    <WorkWindow state={shown} {frame} {width} />
   </div>
 </div>
 

@@ -382,7 +382,7 @@ Use options 1, 4, 6, 10 and 12.
        2. Copy stays live: Go clipboard via `CopyURL` (ADR 016 option 7).
        3. "Copied" for 1.5 s; the error text in `--ui-danger`.
     3. Card "Preview": iframe of the page with `sound=0` (ADR 016 option 11).
-       1. Full card width, the work window's 1386 : 1040 aspect.
+       1. Full card width, the chosen source's aspect (ADR 025).
        2. Only while running and the OBS page is open.
        3. Else a placeholder text.
     4. Host stays file-only (ADR 015 §7).
@@ -399,12 +399,12 @@ Use options 1, 4, 6, 10 and 12.
     8. Dot and state name share a row with the URL.
        1. The error text goes below that row.
     9. Two short hints under Copy (UC-20).
-       1. Source size 1386 × 1040, or `?scale=0.5`.
+       1. The source size moved to card "Size" (ADR 025).
        2. Sounds twice: `?sound=0`.
     10. Dot colors are tokens.
         1. Stopped `--ui-muted`, running `--ui-accent`, error `--ui-danger`.
     11. Placeholder: Rulka's `contorlWindow` frame (ADR 020), muted text.
-    12. At 16:9 the three cards fit above the Save bar, RU and EN.
+    12. At 16:9 all cards but the preview fit above the Save bar.
     13. The iframe exists only while the page is open.
         1. `previewUrl(status)` lost its `open` flag.
     14. Port range: only `LIMITS.port` in `lib/form.ts`.

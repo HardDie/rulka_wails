@@ -59,22 +59,23 @@ test.beforeEach(async ({page}) => {
 test.describe('OBS page', () => {
   test.use({viewport: {width: 1920, height: 1080}})
 
-  test('the OBS nav button opens it: three cards, plain text, no old window', async ({page}) => {
+  test('the OBS nav button opens it: four cards, plain text, no old window', async ({page}) => {
     await openObs(page)
     await expect(el(page, 'NavObs')).toHaveAttribute('aria-current', 'page')
     await expect(el(page, 'HomePage')).toHaveCount(0)
-    await expect(el(page, 'ObsPage').locator('h2')).toHaveText(['Страница OBS', 'Состояние', 'Превью'])
+    await expect(el(page, 'ObsPage').locator('h2')).toHaveText(['Страница OBS', 'Состояние', 'Размер', 'Превью'])
     for (const gone of ['ObsWindow', 'Windows', 'ObsToggle', 'CopyUrl']) await expect(el(page, gone)).toHaveCount(0)
     await expect(el(page, 'ObsPage').locator('img')).toHaveCount(0)
     await expect(enabled(page)).not.toBeChecked()
     await expect(el(page, 'ObsStatus')).toHaveAttribute('data-state', 'stopped')
     await expect(el(page, 'ObsStatus')).toHaveText('Выключено')
     await expect(el(page, 'ObsUrl')).toHaveText('http://127.0.0.1:4747/')
-    await expect(el(page, 'ObsSizeHint')).toContainText('1386 × 1040')
+    await expect(el(page, 'sourceWidth')).toHaveText('1920')
+    await expect(el(page, 'sourceHeight')).toHaveText('1080')
     await expect(el(page, 'ObsSoundHint')).toContainText('?sound=0')
     // Inside the panel page; the work window is not covered.
     const pg = await box(page, 'PanelPage')
-    for (const n of ['ObsSettings', 'ObsStatusCard', 'ObsPreviewCard']) {
+    for (const n of ['ObsSettings', 'ObsStatusCard', 'ObsSizeCard', 'ObsPreviewCard']) {
       const b = await box(page, n)
       expect(b.x, n).toBeGreaterThanOrEqual(pg.x)
       expect(b.x + b.width, n).toBeLessThanOrEqual(pg.x + pg.width + 1)
@@ -98,12 +99,12 @@ test.describe('OBS page', () => {
     await expect(el(page, 'ObsPreviewOff')).toHaveCount(0)
     expect(await overlaySaves(page)).toEqual([{enabled: true, port: 4747}])
 
-    // The pane: full card width, the work window's aspect.
+    // The pane: full card width, 16:9 by default (ADR 025).
     const card = await box(page, 'ObsPreviewCard')
     const pane = await box(page, 'ObsPreview')
     // Card: a 14 px Rulka ring and 4 px padding on each side (ADR 020).
     expect(Math.abs(card.width - 2 * 18 - pane.width)).toBeLessThanOrEqual(1)
-    expect(Math.abs(pane.height - (pane.width * 1040) / 1386)).toBeLessThanOrEqual(1)
+    expect(Math.abs(pane.height - (pane.width * 9) / 16)).toBeLessThanOrEqual(1)
     const f = await box(page, 'ObsPreviewFrame')
     expect([f.x, f.y, f.width, f.height]).toEqual([pane.x, pane.y, pane.width, pane.height])
 
@@ -123,7 +124,7 @@ test.describe('OBS page', () => {
     await expect(el(page, 'ObsPreviewOff')).toBeVisible()
   })
 
-  test('at 16:9 the three cards fit above the Save bar without scrolling', async ({page}) => {
+  test('the settings, status and size cards fit above the Save bar; the preview scrolls into view', async ({page}) => {
     await openObs(page)
     await toggle(page)
     for (const l of ['ru', 'en']) {
@@ -134,12 +135,36 @@ test.describe('OBS page', () => {
         await el(page, 'NavObs').click()
       }
       const bar = await box(page, 'SaveBar')
-      const pane = await box(page, 'ObsPreview')
-      expect(pane.y + pane.height, l).toBeLessThanOrEqual(bar.y)
+      const size = await box(page, 'ObsSizeCard')
+      expect(size.y + size.height, l).toBeLessThanOrEqual(bar.y)
       expect(await el(page, 'PanelPage').evaluate((p) => p.scrollTop), l).toBe(0)
       // Each OBS hint is one line: the URL parameter is not split.
       for (const h of ['ObsSizeHint', 'ObsSoundHint']) expect((await box(page, h)).height, `${l} ${h}`).toBeLessThan(30)
     }
+  })
+
+  test('Size: 4:3, 9:16 and a bad custom size; no Save needed', async ({page}) => {
+    await openObs(page)
+    await el(page, 'ObsShape/4:3').locator('input').check()
+    await expect(el(page, 'sourceWidth')).toHaveText('1440')
+    const four = await box(page, 'ObsPreview')
+    expect(Math.abs(four.height - (four.width * 3) / 4)).toBeLessThanOrEqual(1)
+    await el(page, 'ObsShape/custom').locator('input').check()
+    await el(page, 'sourceWidth').locator('input').fill('1080')
+    await el(page, 'sourceHeight').locator('input').fill('1920')
+    // A tall source is capped at 600 px and centred in the card.
+    const tall = await box(page, 'ObsPreview')
+    const card = await box(page, 'ObsPreviewCard')
+    expect(Math.abs(tall.height - 600)).toBeLessThanOrEqual(1)
+    expect(Math.abs(tall.width - (600 * 9) / 16)).toBeLessThanOrEqual(1)
+    expect(Math.abs(tall.x + tall.width / 2 - card.x - card.width / 2)).toBeLessThanOrEqual(1)
+    // Both fields share one row.
+    expect((await box(page, 'sourceWidth')).y).toBe((await box(page, 'sourceHeight')).y)
+    await el(page, 'sourceHeight').locator('input').fill('0')
+    await expect(el(page, 'ObsSize/Error')).toHaveText('Допустимо: 1–8192')
+    expect((await box(page, 'ObsPreview')).height).toBe(tall.height)
+    await expect(save(page)).toBeDisabled()
+    await expect(el(page, 'SaveNote')).toHaveCount(0)
   })
 
   test('port out of range: red with the allowed range, Save blocked', async ({page}) => {

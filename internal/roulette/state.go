@@ -15,6 +15,12 @@ const (
 	WorkHeight = 1040
 )
 
+// SideMargin is how far past each end of a sideways strip the cells go
+// on, in reference px. The OBS page widens its window by up to this much
+// a side (ADR 025); the app window masks these cells.
+// It matches SIDE_MARGIN in frontend/src/lib/overlay.ts; a test checks it.
+const SideMargin = 600
+
 // Entry is a loaded image with a stable ID.
 // IDs start at 1 and are never reused, so 0 means "no image".
 type Entry struct {
@@ -36,6 +42,8 @@ type Cell struct {
 // y = layout.Top() − i·layout.Step() + offset.
 // Cells holds every cell the frontend may need: those present now and,
 // while spinning, every cell the plan will spawn.
+// Sideways it also holds the cells of SideMargin at both ends, so First
+// can be negative: those cells come before the first one Fill spawned.
 type Strip struct {
 	// Gen grows on every Fill (rebuild); cell indexes restart at 0.
 	Gen int `json:"gen"`

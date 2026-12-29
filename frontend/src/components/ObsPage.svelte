@@ -4,6 +4,8 @@
   below the page sends them with the rest of the form (Settings.Save).
   Cards "Status" and "Preview" show the applied server, not the draft:
   status, URL, Copy (Go clipboard) and the page in an iframe.
+  Card "Size" (ADR 025) shows the numbers to type into the OBS source and
+  shapes the preview; it is not part of the form.
   Rules: lib/obs.ts, lib/form.ts.
 -->
 <script lang="ts">
@@ -11,10 +13,11 @@
   import UiField from './UiField.svelte'
   import UiNumber from './UiNumber.svelte'
   import UiCheck from './UiCheck.svelte'
+  import UiRadio from './UiRadio.svelte'
   import UiButton from './UiButton.svelte'
   import ObsPreview from './ObsPreview.svelte'
   import {PORT, withOverlay, type Draft, type Errors} from '../lib/form'
-  import {OBS_DEFAULT, previewUrl, statusKey, type ObsStatus} from '../lib/obs'
+  import {OBS_DEFAULT, PRESETS, previewSize, previewUrl, SIZE_RANGE, sizeError, statusKey, type ObsStatus, type Shape, type SourceSize} from '../lib/obs'
   import {t} from '../lib/i18n'
 
   interface Props {
@@ -43,6 +46,31 @@
   }
 
   $effect(() => () => clearTimeout(timer))
+
+  const SHAPES: {value: Shape; text?: string; label?: string}[] = [
+    {value: '16:9', text: '16:9'},
+    {value: '4:3', text: '4:3'},
+    {value: 'custom', label: 'PORT_OBS_SIZE_CUSTOM'},
+  ]
+  const SIDES = [
+    {key: 'width', el: 'sourceWidth', label: 'PORT_OBS_WIDTH'},
+    {key: 'height', el: 'sourceHeight', label: 'PORT_OBS_HEIGHT'},
+  ] as const
+  let shape = $state<Shape>('16:9')
+  // The size shown; "Custom" starts from the last preset.
+  let size = $state.raw<SourceSize>(PRESETS['16:9'])
+  // The last valid size.
+  let preview = $state.raw<SourceSize>(PRESETS['16:9'])
+
+  function setSize(s: SourceSize) {
+    size = s
+    preview = previewSize(s, preview)
+  }
+
+  function setShape(v: Shape) {
+    shape = v
+    setSize(v === 'custom' ? preview : PRESETS[v])
+  }
 </script>
 
 <div class="obs" data-el="ObsPage">
@@ -81,12 +109,34 @@
         <span class="copied" data-el="ObsCopied" data-i18n="PORT_OBS_COPIED">{$t('PORT_OBS_COPIED')}</span>
       {/if}
     </div>
-    <div class="hint" data-el="ObsSizeHint" data-i18n="PORT_OBS_SIZE_HINT">{$t('PORT_OBS_SIZE_HINT')}</div>
     <div class="hint" data-el="ObsSoundHint" data-i18n="PORT_OBS_SOUND_HINT">{$t('PORT_OBS_SOUND_HINT')}</div>
   </UiCard>
 
+  <UiCard el="ObsSizeCard" heading="PORT_OBS_GROUP_SIZE">
+    <UiRadio el="ObsShape" row options={SHAPES} value={shape} onchange={setShape} />
+    <div class="hint" data-el="ObsSizeHint" data-i18n="PORT_OBS_SIZE_HINT">{$t('PORT_OBS_SIZE_HINT')}</div>
+    <div class="sides">
+      {#each SIDES as s (s.key)}
+        <div class="side" role="group" aria-labelledby="{s.el}-label">
+          <span id="{s.el}-label" data-i18n={s.label}>{$t(s.label)}</span>
+          {#if shape === 'custom'}
+            <UiNumber el={s.el} value={size[s.key]} error={sizeError(size[s.key])} message={false}
+              oninput={(v) => setSize({...size, [s.key]: v})} />
+          {:else}
+            <span class="value" data-el={s.el}>{size[s.key]}</span>
+          {/if}
+        </div>
+      {/each}
+    </div>
+    {#if sizeError(size.width) || sizeError(size.height)}
+      <div class="error" data-el="ObsSize/Error" data-i18n="PORT_SET_ALLOWED">
+        {$t('PORT_SET_ALLOWED')} {SIZE_RANGE[0]}–{SIZE_RANGE[1]}
+      </div>
+    {/if}
+  </UiCard>
+
   <UiCard el="ObsPreviewCard" heading="PORT_OBS_GROUP_PREVIEW">
-    <ObsPreview url={previewUrl(status)} />
+    <ObsPreview url={previewUrl(status)} size={preview} />
   </UiCard>
 </div>
 
@@ -105,6 +155,29 @@
     display: flex;
     align-items: center;
     gap: 12px;
+  }
+
+  .sides {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+  }
+
+  .side {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Four digits: both fields fit one row. */
+  .side :global(input) {
+    width: 92px;
+  }
+
+  .value {
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
   }
 
   .status {

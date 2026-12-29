@@ -1,20 +1,44 @@
 // Pure helpers of the OBS page (ADR 015 §12, §13, §16, §17):
-// page scale, clock skew and the /events stream client.
+// page size and scale, clock skew and the /events stream client.
 // No Wails import: the page runs in a plain browser.
 import type {Clock} from './animator'
 import {newer, type State} from './model'
+import {sideways} from './strip'
 
 // The work window in reference px (tokens.css --work-width / --work-height).
 export const WORK_WIDTH = 1386
 export const WORK_HEIGHT = 1040
+// The page widens the work window by up to this much a side (ADR 025).
+// Go keeps sideways cells that far: SideMargin in internal/roulette.
+export const SIDE_MARGIN = 600
+export const MAX_WORK_WIDTH = WORK_WIDTH + 2 * SIDE_MARGIN
 // Largest valid `?scale=`.
 export const MAX_SCALE = 10
 
-// Fit (contain) scale of the work window in a W x H viewport.
+// Fit (contain) scale of a `width` wide work window in a W x H viewport.
 // An empty viewport keeps scale 1.
-export function fitScale(w: number, h: number): number {
+export function fitScale(w: number, h: number, width = WORK_WIDTH): number {
   if (!(w > 0) || !(h > 0)) return 1
-  return Math.min(w / WORK_WIDTH, h / WORK_HEIGHT)
+  return Math.min(w / width, h / WORK_HEIGHT)
+}
+
+// Work window width in reference px that gives it the viewport's aspect.
+// Never narrower than Rulka's window, nor wider than MAX_WORK_WIDTH: a
+// narrower or wider source gets bars. A valid `?scale=` keeps Rulka's window.
+export function pageWidth(search: string, w: number, h: number): number {
+  if (!(w > 0) || !(h > 0) || parseScale(new URLSearchParams(search).get('scale')) !== null) return WORK_WIDTH
+  return Math.min(Math.max((WORK_HEIGHT * w) / h, WORK_WIDTH), MAX_WORK_WIDTH)
+}
+
+// The state for a `width` wide work window: only the cell area grows, on
+// both sides of its centre, so cells, arrows and motion stay as in the app.
+export function widen(st: State, width: number): State {
+  if (width === WORK_WIDTH) return st
+  const {startRotation, fieldSize: pad} = st.config
+  const field = sideways(startRotation)
+    ? {...st.field, h: Math.max(width - pad.top - pad.bottom, 0)}
+    : {...st.field, w: Math.max(width - pad.left - pad.right, 0)}
+  return {...st, field}
 }
 
 // `?scale=` as a JS number; null when missing or not in (0, MAX_SCALE].
@@ -31,13 +55,13 @@ export function pageScale(search: string, w: number, h: number, warn: (msg: stri
   const n = parseScale(raw)
   if (n !== null) return n
   if (raw !== null) warn(`overlay: invalid ?scale=${raw}; fitting the window`)
-  return fitScale(w, h)
+  return fitScale(w, h, pageWidth(search, w, h))
 }
 
 // Top-left corner of the scaled work window, centred in the viewport.
 // It may be negative: the overflow is clipped.
-export function placeWindow(w: number, h: number, scale: number): {x: number; y: number} {
-  return {x: (w - WORK_WIDTH * scale) / 2, y: (h - WORK_HEIGHT * scale) / 2}
+export function placeWindow(w: number, h: number, scale: number, width = WORK_WIDTH): {x: number; y: number} {
+  return {x: (w - width * scale) / 2, y: (h - WORK_HEIGHT * scale) / 2}
 }
 
 // `?sound=0` mutes the page (the in-app preview uses it).

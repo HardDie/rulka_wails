@@ -1,7 +1,10 @@
 package roulette
 
 import (
+	"math"
+
 	"rulka_wails/internal/config"
+	"rulka_wails/internal/fit"
 	"rulka_wails/internal/spin"
 )
 
@@ -52,6 +55,70 @@ func (s *Service) fill() {
 	for range s.layout.Count + 1 {
 		s.spawn()
 	}
+	if n := s.sideCells(); n > 0 {
+		s.base, s.cells = -n, append(make([]Cell, n), s.cells...)
+		s.fillBefore(0)
+	}
+}
+
+// sideCells is how many extra cells a sideways strip keeps past each end
+// to cover SideMargin (ADR 025); 0 when the strip is vertical.
+func (s *Service) sideCells() int {
+	if !fit.Sideways(s.cfg.StartRotation) {
+		return 0
+	}
+	l := s.layout
+	return int(math.Ceil((SideMargin+l.CellHeight)/l.Step())) + 1
+}
+
+// spawnAhead spawns the side cells past the last one the strip reaches.
+// Events keep their offset order, so each cell already has the content
+// it will show when it moves into the field.
+func (s *Service) spawnAhead() {
+	n := s.sideCells()
+	if n == 0 {
+		return
+	}
+	high := s.high
+	if s.plan != nil {
+		high = max(high, planMax(*s.plan))
+	}
+	_, last := s.layout.Range(high)
+	s.ensure(last + n)
+}
+
+// fillBefore gives new content to the side cells before cell first.
+// They only decorate the wide OBS page, so they draw from their own RNG
+// and leave the filler, and with it the app window's cells, alone.
+func (s *Service) fillBefore(first int) {
+	from := max(s.base, first-s.sideCells())
+	for i := from; i < first; i++ {
+		s.cell(i).Item = 0
+	}
+	for i := from; i < first; i++ {
+		s.cell(i).Item = s.sideItem()
+	}
+}
+
+// sideItem is a random list entry, one no cell shows if there is any.
+func (s *Service) sideItem() int {
+	if len(s.items) == 0 {
+		return 0
+	}
+	shown := make(map[int]bool, len(s.cells))
+	for _, c := range s.cells {
+		shown[c.Item] = true
+	}
+	free := make([]int, 0, len(s.items))
+	for _, e := range s.items {
+		if !shown[e.ID] {
+			free = append(free, e.ID)
+		}
+	}
+	if len(free) == 0 {
+		return s.items[s.side.Intn(len(s.items))].ID
+	}
+	return free[s.side.Intn(len(free))]
 }
 
 // spawn is SpawnCell for the next cell: its content.
@@ -118,9 +185,11 @@ func (s *Service) has(i int) bool {
 // rewind drops events past offset high: cells not yet spawned there
 // are forgotten, cells disposed past it are present again. The caller
 // resets the filler next, so the pool needs no undo.
-func (s *Service) rewind(high float64) {
+// ahead is how many cells past the last present one stay.
+func (s *Service) rewind(high float64, ahead int) {
 	s.advance(high)
 	first, last := s.layout.Range(high)
+	last += ahead
 	if last < s.spawned {
 		s.cells = s.cells[:last-s.base+1]
 		s.spawned = last
@@ -134,11 +203,28 @@ func (s *Service) fillPresent(high float64) {
 	for i := max(first, s.base); i <= last; i++ {
 		s.cell(i).Item = s.next()
 	}
+	s.fillBefore(first)
 }
 
-// trim forgets cells disposed at offset high.
+// refillRemoved gives new content to side cells past the present ones
+// that show an entry no longer in the list: Rulka would not spawn it.
+func (s *Service) refillRemoved(high float64) {
+	in := make(map[int]bool, len(s.items))
+	for _, e := range s.items {
+		in[e.ID] = true
+	}
+	_, last := s.layout.Range(high)
+	for i := last + 1; i <= s.spawned; i++ {
+		if c := s.cell(i); c.Item != 0 && !in[c.Item] {
+			c.Item = s.next()
+		}
+	}
+}
+
+// trim forgets cells disposed at offset high, past the side cells.
 func (s *Service) trim(high float64) {
 	first, _ := s.layout.Range(high)
+	first -= s.sideCells()
 	if first > s.base {
 		n := min(first, s.spawned+1) - s.base
 		s.cells = append([]Cell(nil), s.cells[n:]...)

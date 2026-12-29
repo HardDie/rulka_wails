@@ -68,7 +68,9 @@ describe('Overlay', () => {
     const place = one(container, 'OverlayWindow')
     const s = Math.min(1024 / 1386, 768 / 1040)
     expect(parseFloat(place.style.transform.slice(6))).toBeCloseTo(s, 5)
-    expect(parseFloat(place.style.left)).toBeCloseTo((1024 - 1386 * s) / 2, 3)
+    // The window widens to the viewport's aspect: no bar at the left (ADR 025).
+    expect(parseFloat(place.style.left)).toBeCloseTo(0, 3)
+    expect(parseFloat(one(container, 'WorkWindow').style.width)).toBeCloseTo(1024 / s, 1)
 
     sources[0].emit('state', refState())
     await tick()

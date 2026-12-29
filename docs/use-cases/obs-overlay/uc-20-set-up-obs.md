@@ -20,8 +20,8 @@
    2. "Copied" shows for a moment.
 5. In OBS the streamer adds a Browser Source.
    1. URL: paste it.
-   2. Width 1386, height 1040: the work window at 1:1.
-   3. The page shows this size as a hint.
+   2. Width and height: the numbers of the "Size" card.
+   3. The card offers 16:9, 4:3 and Custom; the preview takes the shape.
 6. OBS shows the roulette, as in UC-19.
 7. On the next app start the server starts by itself.
 
@@ -40,10 +40,14 @@
   * The error text says why; after Save the field shows the old port.
 * **3e. The streamer unticks "Enabled" and saves:** The server stops; OBS keeps the last picture.
 * **3f. The streamer leaves the page before saving:** The edits are dropped (UC-24).
-* **5a. Another source size:** The page fits the window into it, centred.
+* **5a. Another source size:** The page widens its window to fill it.
+  * Narrower than 4:3: the window is fitted, with bars.
   * Or add `?scale=0.5` to the URL for a fixed half size.
   * Exact fit at scale n: `1386·n × 1040·n`.
 * **5b. OBS on another PC:** Set `host` in `overlay.json` by hand (ADR 015 §7).
+* **5c. Two scenes, 16:9 and 4:3:** One source in each, with the same URL.
+* **5d. A custom side is empty or outside 1–8192:** The field turns red.
+  * The preview keeps the last valid shape; Save is not affected.
 * **6a. OBS also captures desktop audio:** Sounds play twice.
   * Mute the Browser Source, or add `?sound=0` to the URL (a hint on the page).
   * Or exclude the app from desktop audio capture.

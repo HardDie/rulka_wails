@@ -1,6 +1,7 @@
 <!--
   The work window: background (RouletterBackground), tinted frame (View/Border)
   and the roulette strip. 1386 x 1040 reference px; the parent places it.
+  The OBS page passes a larger `width` with a widened state (ADR 025).
   Props only, no Wails: the app window (Screen) and the OBS page mount it (ADR 015 §14).
   `onCellClick` is optional; without it the cells take no clicks.
 -->
@@ -19,15 +20,17 @@
     frame?: Frame | null
     // Click on a Closed-mode cell, by cell index.
     onCellClick?: (cell: number) => void
+    // Width in reference px; default: Rulka's --work-width.
+    width?: number
   }
 
-  let {state: st = null, frame = null, onCellClick}: Props = $props()
+  let {state: st = null, frame = null, onCellClick, width}: Props = $props()
 
   // SPRITE_BACKGROUND_IMG colors: fixed (ADR 017 §12).
   const background = DEFAULT_THEME.background
 </script>
 
-<div class="work" data-el="WorkWindow">
+<div class="work" data-el="WorkWindow" style:width={width ? `${width}px` : null}>
   <div class="fill" data-el="View">
     <div class="work-inner" data-el="RouletterBackground" style:background={background.inner}></div>
     <Sliced sprite={COMMON_BORDER} tint={background.outer} el="Border" />
