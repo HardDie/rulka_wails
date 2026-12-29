@@ -9,7 +9,7 @@ How the app replaces itself with a newer GitHub release (P8.4). Decision record:
 | `internal/update/version.go` | `ParseVersion` (`X.Y.Z` or `vX.Y.Z`), `Compare`, `IsRelease` |
 | `internal/update/asset.go` | `PackageFor(goos, goarch)`: package name, archive type, payload, install kind; `PickAsset` |
 | `internal/update/sums.go` | `ParseSums` (sha256sum format), `SumFor`, `Verify` |
-| `internal/update/github.go` | `Client`: `Latest`, `Fetch` (small files), `Download` (progress, cancel, stall, size limit) |
+| `internal/update/github.go` | `Client`: `Latest` (API), `LatestWeb` (site, when the API fails), `Fetch` (small files), `Download` (progress, cancel, stall, size limit) |
 | `internal/update/extract.go` | `Extract`: safe `.zip` and `.tar.gz` unpacking with limits |
 | `internal/update/install.go` | `Locate` (exe or `.app`), `Stage`, `Replace`, `Cleanup` |
 | `internal/update/updater.go` | `Updater`: `Check`, `Download`, `Apply`, `Cleanup` |
@@ -25,6 +25,7 @@ How the app replaces itself with a newer GitHub release (P8.4). Decision record:
 ## Flow
 
 1. `Check()` — `GET https://api.github.com/repos/HardDie/rulka_wails/releases/latest` with `User-Agent: Rulka-updater`. A `dev` build (any version that is not `X.Y.Z`) asks nothing and stays in `dev`. If the tag is newer, the release must have the package for this platform and `SHA256SUMS`, or the check fails.
+   If the API request fails for any reason (rate limit, timeout, bad JSON), `HEAD https://github.com/HardDie/rulka_wails/releases/latest` is asked instead. It redirects to `releases/tag/<tag>`, and the file links are built as `releases/download/<tag>/<name>`. These links are not checked in advance: a missing file fails in `Download()` with HTTP 404. If the site fails too, the error holds both reasons.
 2. `Download()` — returns at once. In the background: is the app's folder writable; fetch `SHA256SUMS`; stream the package into the OS temp folder while hashing it; compare; unpack into `.rulka-update-<random>/` next to the app; check that `rulka-<ver>-<label>/<payload>` is there. The temp archive is always removed.
 3. `Restart()` — `Replace` swaps the staged app in, then the window quits. `OnShutdown` stops the OBS server and then starts the new app with the same arguments, so the port is free.
 4. The next start (release builds only) removes `<app>.old` and any `.rulka-update-*` folder, retrying for 10 s because a Windows exe may still be closing.
@@ -92,7 +93,7 @@ Home shows `v<version>` (or `dev`) in its bottom-right corner with an Update but
 
 * The app's folder must be writable. `/usr/bin`, `C:\Program Files` or a macOS app run from a translocated (quarantined, not moved) location give `cannot write to the app's folder`; move the app or update by hand.
 * macOS: Go's HTTP client does not set `com.apple.quarantine`, so the new bundle is not quarantined, and the ad-hoc signature from `build.sh` survives the unpack (checked with `codesign --verify --deep --strict` on a real bundle). Gatekeeper does not ask again.
-* GitHub allows 60 unauthenticated API requests per hour per IP; the panel checks only when asked.
+* GitHub allows 60 unauthenticated API requests per hour per IP; the panel checks only when asked. Over the limit the API answers 403 and the check goes through the site, which that limit does not cover.
 
 ## Tests
 

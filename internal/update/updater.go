@@ -59,7 +59,8 @@ type Updater struct {
 	staged string
 }
 
-// Check asks GitHub for the latest release.
+// Check asks GitHub for the latest release: the API first, and if that
+// fails for any reason, the site, with file links built from the tag.
 // A dev build asks nothing and reports Dev.
 // An available update without a package for this platform is an error.
 func (u *Updater) Check(ctx context.Context) (Info, error) {
@@ -71,8 +72,15 @@ func (u *Updater) Check(ctx context.Context) (Info, error) {
 	}
 	u.asset = Asset{}
 	rel, err := u.client().Latest(ctx)
-	if err != nil {
-		return info, err
+	web := err != nil
+	if web {
+		if ctx.Err() != nil {
+			return info, err
+		}
+		var werr error
+		if rel, werr = u.client().LatestWeb(ctx); werr != nil {
+			return info, fmt.Errorf("%w; %w", err, werr)
+		}
 	}
 	latest, err := ParseVersion(rel.Tag)
 	if err != nil {
@@ -86,6 +94,9 @@ func (u *Updater) Check(ctx context.Context) (Info, error) {
 	pkg, err := PackageFor(u.GOOS, u.GOARCH)
 	if err != nil {
 		return info, err
+	}
+	if web {
+		rel.Assets = []Asset{rel.WebAsset(pkg.Name(latest)), rel.WebAsset(SumsName)}
 	}
 	asset, err := PickAsset(rel.Assets, pkg.Name(latest))
 	if err != nil {

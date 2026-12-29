@@ -50,6 +50,11 @@ Use options 1 and 4.
    3. 15 s timeout for the query and for `SHA256SUMS`.
    4. The tag must be `vX.Y.Z`; newer means a higher X, Y, Z.
    5. A version that is not `X.Y.Z` (`dev`) never asks.
+   6. If the API fails for any reason, the site is asked.
+   7. `HEAD github.com/HardDie/rulka_wails/releases/latest` redirects to the tag.
+   8. Then the package and `SHA256SUMS` links are built from the tag.
+   9. The checksum is still verified.
+   10. If both fail, the error shows both reasons.
 3. Package pick.
    1. linux/amd64: `rulka-<ver>-linux-amd64.tar.gz`, payload `rulka`.
    2. windows/amd64: `rulka-<ver>-windows-amd64.zip`, payload `Rulka.exe`.
@@ -117,6 +122,9 @@ Use options 1 and 4.
 3. The full path, from a real older release to a newer one, needs two releases.
    1. The first release with the updater is the first that can be checked.
 4. GitHub's unauthenticated API allows 60 requests per hour per IP.
+   1. Over the limit it answers 403; the site is asked instead.
+5. Built links depend on GitHub's URL scheme and our package names.
+   1. A missing file is found at download, not at check.
 
 ### Neutral
 

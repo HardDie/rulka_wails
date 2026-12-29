@@ -36,6 +36,8 @@
   * "Check for updates" asks again.
 * **5b. Check fails (offline, no package):** "Update failed:" and Go's text.
   * "Retry" checks again.
+* **5c. GitHub's API fails (rate limit):** Go asks the GitHub site instead.
+  * The scenario goes on from step 5; the user sees no error.
 * **7a. The user clicks "Cancel":** The download stops.
   * The panel shows the available version and "Download" again.
 * **7b. Size unknown:** The bar is dim and full; only MB done is shown.

@@ -15,6 +15,8 @@ import (
 const (
 	// DefaultAPI is GitHub's REST API.
 	DefaultAPI = "https://api.github.com"
+	// DefaultWeb is GitHub's site; it has no API rate limit.
+	DefaultWeb = "https://github.com"
 	// DefaultRepo is where releases are published.
 	DefaultRepo = "HardDie/rulka_wails"
 	// UserAgent is sent on every request; it names no user.
@@ -49,6 +51,8 @@ var ErrTooLarge = errors.New("update: file too large")
 type Client struct {
 	// API is the API base URL; tests point it at httptest.
 	API string
+	// Web is the site base URL, asked when the API fails.
+	Web string
 	// Repo is "owner/name".
 	Repo string
 	// HTTP is the client; nil uses one with header timeouts.
@@ -81,7 +85,11 @@ func or[T comparable](v, def T) T {
 }
 
 func (c *Client) get(ctx context.Context, url, accept string) (*http.Response, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	return c.do(ctx, http.MethodGet, url, accept)
+}
+
+func (c *Client) do(ctx context.Context, method, url, accept string) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, method, url, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +103,7 @@ func (c *Client) get(ctx context.Context, url, accept string) (*http.Response, e
 	}
 	if res.StatusCode != http.StatusOK {
 		res.Body.Close()
-		return nil, fmt.Errorf("update: GET %s: HTTP %d", url, res.StatusCode)
+		return nil, fmt.Errorf("update: %s %s: HTTP %d", method, url, res.StatusCode)
 	}
 	return res, nil
 }
@@ -134,6 +142,37 @@ func (c *Client) Latest(ctx context.Context) (Release, error) {
 		return Release{}, fmt.Errorf("update: release JSON: %w", err)
 	}
 	return rel, nil
+}
+
+const (
+	tagPath      = "/releases/tag/"
+	downloadPath = "/releases/download/"
+)
+
+// LatestWeb finds the latest release without the API: the site's
+// releases/latest redirects to releases/tag/<tag>.
+// The page lists no files, so Assets is empty; see WebAsset.
+func (c *Client) LatestWeb(ctx context.Context) (Release, error) {
+	url := strings.TrimRight(or(c.Web, DefaultWeb), "/") + "/" + or(c.Repo, DefaultRepo) + "/releases/latest"
+	ctx, cancel := context.WithTimeout(ctx, or(c.Timeout, DefaultTimeout))
+	defer cancel()
+	res, err := c.do(ctx, http.MethodHead, url, "")
+	if err != nil {
+		return Release{}, err
+	}
+	res.Body.Close()
+	page := res.Request.URL // after the redirects
+	_, tag, ok := strings.Cut(page.Path, tagPath)
+	if !ok || tag == "" {
+		return Release{}, fmt.Errorf("update: %s leads to no release: %s", url, page)
+	}
+	return Release{Tag: tag, URL: page.String()}, nil
+}
+
+// WebAsset is the file called name of a LatestWeb release, by GitHub's
+// URL scheme. Nothing is asked: a missing file fails its download.
+func (r Release) WebAsset(name string) Asset {
+	return Asset{Name: name, URL: strings.Replace(r.URL, tagPath, downloadPath, 1) + "/" + name}
 }
 
 // Download streams url into w, at most limit bytes.

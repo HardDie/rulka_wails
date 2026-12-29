@@ -355,7 +355,7 @@ func TestUpdateRealUpdater(t *testing.T) {
 	r.u = NewUpdate(UpdateOptions{
 		Version: "0.2.0",
 		Updater: &update.Updater{Current: "0.2.0", GOOS: "linux", GOARCH: "amd64", Exe: exe,
-			Client: &update.Client{API: srv.URL}, TempDir: t.TempDir()},
+			Client: &update.Client{API: srv.URL, Web: srv.URL}, TempDir: t.TempDir()},
 		Runtime: r.rt,
 		Quit:    func(launch string) { r.quit = append(r.quit, launch) },
 	})

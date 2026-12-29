@@ -23,6 +23,8 @@ type fakeGitHub struct {
 	calls atomic.Int32
 	// status, if set, answers every request.
 	status int
+	// apiStatus, if set, answers only the API.
+	apiStatus int
 }
 
 func newFakeGitHub(t *testing.T, tag string) *fakeGitHub {
@@ -36,7 +38,19 @@ func newFakeGitHub(t *testing.T, tag string) *fakeGitHub {
 		if r.Header.Get("User-Agent") != UserAgent {
 			t.Errorf("User-Agent %q", r.Header.Get("User-Agent"))
 		}
+		const site = "/HardDie/rulka_wails/releases/"
+		if r.URL.Path == site+"latest" {
+			http.Redirect(w, r, site+"tag/"+f.tag, http.StatusFound)
+			return
+		}
+		if r.URL.Path == site+"tag/"+f.tag {
+			return
+		}
 		if r.URL.Path == "/repos/HardDie/rulka_wails/releases/latest" {
+			if f.apiStatus != 0 {
+				w.WriteHeader(f.apiStatus)
+				return
+			}
 			rel := Release{Tag: f.tag, URL: "https://github.com/HardDie/rulka_wails/releases/tag/" + f.tag}
 			for name, b := range f.files {
 				rel.Assets = append(rel.Assets, Asset{Name: name, URL: f.srv.URL + "/dl/" + name, Size: int64(len(b))})
@@ -44,7 +58,9 @@ func newFakeGitHub(t *testing.T, tag string) *fakeGitHub {
 			json.NewEncoder(w).Encode(rel)
 			return
 		}
-		b, ok := f.files[strings.TrimPrefix(r.URL.Path, "/dl/")]
+		name := strings.TrimPrefix(r.URL.Path, "/dl/")
+		name = strings.TrimPrefix(name, site+"download/"+f.tag+"/")
+		b, ok := f.files[name]
 		if !ok {
 			http.NotFound(w, r)
 			return
@@ -89,7 +105,7 @@ func newRig(t *testing.T, goos string) *rig {
 		GOOS:    goos,
 		GOARCH:  "amd64",
 		Exe:     exe,
-		Client:  &Client{API: gh.srv.URL},
+		Client:  &Client{API: gh.srv.URL, Web: gh.srv.URL},
 		TempDir: t.TempDir(),
 	}
 	return &rig{gh: gh, u: u, in: in, dir: dir, pkg: p}
@@ -157,6 +173,74 @@ func TestUpdateFlow(t *testing.T) {
 	}
 }
 
+// The API is rate limited: the site gives the tag, the links are built,
+// and the package is still verified.
+func TestUpdateFlowWithoutAPI(t *testing.T) {
+	for _, goos := range []string{"linux", "windows", "darwin"} {
+		t.Run(goos, func(t *testing.T) {
+			r := newRig(t, goos)
+			r.gh.apiStatus = http.StatusForbidden
+			ctx := context.Background()
+			info, err := r.u.Check(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := Info{Current: "0.2.0", Latest: "0.3.0", Available: true,
+				NotesURL: r.gh.srv.URL + "/HardDie/rulka_wails/releases/tag/v0.3.0"}
+			if info != want {
+				t.Errorf("info = %+v", info)
+			}
+			if err := r.u.Download(ctx, nil); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := r.u.Apply(); err != nil {
+				t.Fatal(err)
+			}
+			if appBody(t, r.in) != "new" {
+				t.Error("app not replaced")
+			}
+		})
+	}
+}
+
+func TestWithoutAPIErrors(t *testing.T) {
+	ctx := context.Background()
+	r := newRig(t, "linux")
+	r.gh.apiStatus = http.StatusForbidden
+	r.u.Current = "0.3.0"
+	if info, err := r.u.Check(ctx); err != nil || info.Available || info.Latest != "0.3.0" {
+		t.Errorf("not newer: %+v, %v", info, err)
+	}
+
+	r = newRig(t, "linux")
+	r.gh.apiStatus = http.StatusForbidden
+	r.gh.files[r.pkg.Name(Version{0, 3, 0})][10] ^= 0xff
+	if err := downloadErr(t, r); !errors.Is(err, ErrChecksum) {
+		t.Errorf("tampered: err = %v", err)
+	}
+
+	r = newRig(t, "linux")
+	r.gh.apiStatus = http.StatusForbidden
+	delete(r.gh.files, r.pkg.Name(Version{0, 3, 0}))
+	if err := downloadErr(t, r); err == nil || !strings.Contains(err.Error(), "404") {
+		t.Errorf("missing package: err = %v", err)
+	}
+}
+
+// A working API never leads to the site; a cancelled check stops.
+func TestCheckAsksSiteOnlyWhenNeeded(t *testing.T) {
+	r := newRig(t, "linux")
+	r.u.Check(context.Background())
+	if n := r.gh.calls.Load(); n != 1 {
+		t.Errorf("%d requests, want 1", n)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := r.u.Check(ctx); !errors.Is(err, context.Canceled) {
+		t.Errorf("cancelled: err = %v", err)
+	}
+}
+
 func TestCheckDev(t *testing.T) {
 	r := newRig(t, "linux")
 	for _, cur := range []string{"dev", ""} {
@@ -189,7 +273,7 @@ func TestCheckErrors(t *testing.T) {
 	ctx := context.Background()
 	r := newRig(t, "linux")
 	r.gh.status = http.StatusForbidden
-	if _, err := r.u.Check(ctx); err == nil || !strings.Contains(err.Error(), "403") {
+	if _, err := r.u.Check(ctx); err == nil || strings.Count(err.Error(), "403") != 2 {
 		t.Errorf("403: err = %v", err)
 	}
 

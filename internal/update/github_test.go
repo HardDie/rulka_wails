@@ -41,6 +41,37 @@ func TestLatest(t *testing.T) {
 	}
 }
 
+func TestLatestWeb(t *testing.T) {
+	to := "/new/name/releases/tag/v0.3.0"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodHead {
+			t.Errorf("method %s", r.Method)
+		}
+		switch r.URL.Path {
+		case "/HardDie/rulka_wails/releases/latest":
+			http.Redirect(w, r, to, http.StatusFound)
+		case "/gone":
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	c := &Client{Web: srv.URL + "/"}
+	rel, err := c.LatestWeb(context.Background())
+	if err != nil || rel.Tag != "v0.3.0" || rel.URL != srv.URL+to {
+		t.Fatalf("rel = %+v, %v", rel, err)
+	}
+	want := Asset{Name: "a.zip", URL: srv.URL + "/new/name/releases/download/v0.3.0/a.zip"}
+	if a := rel.WebAsset("a.zip"); a != want {
+		t.Errorf("asset = %+v", a)
+	}
+	// No release yet (GitHub goes to the list), an empty tag, a 404.
+	for _, to = range []string{"/HardDie/rulka_wails/releases", "/x/releases/tag/", "/gone"} {
+		if _, err := c.LatestWeb(context.Background()); err == nil {
+			t.Errorf("%s accepted", to)
+		}
+	}
+}
+
 func TestLatestBadJSON(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`{"tag_name":`))
