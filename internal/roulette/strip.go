@@ -223,6 +223,11 @@ func (s *Service) refillRemoved(high float64) {
 
 // trim forgets cells disposed at offset high, past the side cells.
 func (s *Service) trim(high float64) {
+	if len(s.cells) == 0 {
+		// Before the first fill the layout is zero: Range and sideCells
+		// would convert NaN and Inf to int, which differs per CPU.
+		return
+	}
 	first, _ := s.layout.Range(high)
 	first -= s.sideCells()
 	if first > s.base {
