@@ -217,11 +217,13 @@ export function arrows(c: Config, field: Rect): ArrowView[] {
   return out
 }
 
-// How far the Switch frame, `edge` px deep, reaches into the field on each
-// side (ADR 026); 0 where the field padding already clears it.
-export function frameCut(pad: Sides, edge: number): Sides {
-  const cut = (v: number) => Math.max(edge - v, 0)
-  return {left: cut(pad.left), right: cut(pad.right), top: cut(pad.top), bottom: cut(pad.bottom)}
+// How far the Switch frame reaches into the field on each side (ADR 026);
+// 0 where the field padding already clears it. The frame is `edge.w` deep at
+// the window's left and right, `edge.h` at its top and bottom. For an
+// upright strip only: sideways the home screen masks the strip itself.
+export function frameCut(pad: Sides, edge: Size): Sides {
+  const cut = (e: number, v: number) => Math.max(e - v, 0)
+  return {left: cut(edge.w, pad.left), right: cut(edge.w, pad.right), top: cut(edge.h, pad.top), bottom: cut(edge.h, pad.bottom)}
 }
 
 // Least gap between the pointer and the Switch frame.
@@ -229,11 +231,11 @@ export const POINTER_GAP = 12
 
 // The Switch style's pointer (ADR 026): the cell box on the field's centre
 // line, where the winner stops, in the local frame. Across the strip it
-// stays inside the frame, which cuts `cut` off the field.
-export function pointerRect(c: Config, field: Rect, cut: Sides): Rect {
+// stays inside the frame, which cuts `cut` off the field, even grown by `pop`.
+export function pointerRect(c: Config, field: Rect, cut: Sides, pop = 1): Rect {
   const cell = cellSize(c)
   const h = cell.h
-  const w = Math.max(Math.min(cell.w, field.w - 2 * (Math.max(cut.left, cut.right) + POINTER_GAP)), 0)
+  const w = Math.max(Math.min(cell.w, (field.w - 2 * (Math.max(cut.left, cut.right) + POINTER_GAP)) / pop), 0)
   return {x: field.x + (field.w - w) / 2, y: field.y + (field.h - h) / 2, w, h}
 }
 
@@ -260,3 +262,30 @@ export function coverShift(view: Size, deg: number, k: number): {x: number; y: n
 }
 
 const round = (v: number) => Math.round(v * 1000) / 1000 + 0
+
+// ---- Switch home screen (ADR 026) ----
+
+// The state as the home screen draws it: the strip is scaled by `scale`, so
+// the field grows to still fill `width`, and covers stay within `cell`.
+export function homeState(st: State, width: number, scale: number, cell: number): State {
+  const f = st.config.fieldSize
+  return {
+    ...st,
+    field: {...st.field, h: Math.max(width / scale - f.top - f.bottom, 0)},
+    config: {...st.config, cellWidth: Math.min(st.config.cellWidth, cell)},
+  } as State
+}
+
+// A file name as a title: without a list number like "003 ".
+export function gameTitle(name: string): string {
+  return name.replace(/^(0\d+|\d{3})[\s._-]+(?=\S)/, '')
+}
+
+// Title of the game at rest in the centre; '' while spinning, for an empty
+// cell and for one still covered (no spoiler).
+export function centreTitle(st: State): string {
+  if (st.spin) return ''
+  const [a, b] = visibleRange(st, st.strip.offset)
+  const c = cellsInRange(st, a, b, st.strip.offset).find((x) => Math.abs(x.y) < 2)
+  return c?.entry && !c.covered ? gameTitle(c.entry.name) : ''
+}

@@ -12,6 +12,7 @@ Owner decisions (2026-12-31):
 |----|----------|--------|
 | P12.1 | Style page, Switch style | Done |
 | P12.2 | Dark band around the Switch frame | Done |
+| P12.3 | Console frame and home screen | Done |
 
 ## P12.1. Style page, Switch style
 
@@ -34,3 +35,11 @@ Owner decisions (2026-12-31):
 3. Outputs: `SWITCH.margin`, `frameCut`; ADR 026 §3.7.
 4. Tests: Vitest geometry; Playwright band at every rotation.
 5. Done when: a dark band shows on all four sides.
+
+## P12.3. Console frame and home screen
+
+1. Goal: the Switch style feels like the console.
+2. Inputs: P12.2, ADR 025, 026.
+3. Outputs: `SwitchFrame.svelte`, `SwitchHome.svelte`, `homeState`; ADR 026 §3–§5.
+4. Tests: Vitest rest, spin, title; Playwright layout at every rotation.
+5. Done when: the owner approved the screenshot.

@@ -51,9 +51,12 @@ With `config.style` `switch` (ADR 026, `docs/architecture/026-roulette-styles.md
 
 * No `CellBackground`, `CellBorder` or arrows. `arrowsPresence` and the arrow size have no effect.
 * Images sit in `drawnRect(place, size)`, the box the picture itself takes, so the rounded corners cut the picture and not the bars of `object-fit: contain`.
-* `Pointer` is an outline on `pointerRect(config, field, cut)`: the cell box on the field's centre line, outside the mask. It scales by up to `SWITCH.pulse` with the arrow swing, so it pulses on each tick.
+* `Pointer` sits on `pointerRect(config, field, cut, pop)`: the cell box on the field's centre line, outside the mask. It has two boxes: `Pointer` grows by `SWITCH.pop` at rest (CSS transition), `PointerOutline` inside it scales by up to `SWITCH.pulse` with the arrow swing. The centre `ImageCell` grows with it. No cell is scaled during a spin.
 * Closed-mode covers are flat plates over the whole cell.
-* `WorkWindow.svelte` draws `SwitchFrame` (blue left half, red right half) in place of `RouletterBackground` and `Border`, `SWITCH.margin` px inside the window's edge. `frameCut` gives how far it reaches into the field; `CellsContainer` is clipped by that.
+* `WorkWindow.svelte` draws `SwitchFrame.svelte` (the console) in place of `RouletterBackground` and `Border`, `SWITCH.margin` px inside the window's edge.
+* Upright, `frameCut` gives how far the console reaches into the field; `CellsContainer` is clipped by that.
+* Sideways, `WorkWindow` mounts `SwitchHome.svelte` (clock, title, icons, bottom bar) in the console's screen and draws the strip from `homeState`: scaled by `SWITCH.home.scale`, with a field widened to still fill the window and the cell width limited to `SWITCH.home.cell`. The extra cells come from Go's side cells (ADR 025).
+* `centreTitle` gives the title: the centre entry's name through `gameTitle`, empty while `state.spin` is set.
 
 ## Versus the references
 

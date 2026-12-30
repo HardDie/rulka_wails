@@ -7,9 +7,13 @@
 -->
 <script lang="ts">
   import Sliced from './Sliced.svelte'
+  import SwitchFrame from './SwitchFrame.svelte'
+  import SwitchHome from './SwitchHome.svelte'
   import RouletteStrip from './RouletteStrip.svelte'
   import type {State} from '../lib/model'
   import type {Frame} from '../lib/animator'
+  import {centreTitle, homeState, sideways} from '../lib/strip'
+  import {WORK_WIDTH} from '../lib/overlay'
   import {COMMON_BORDER} from '../lib/sprites'
   import {DEFAULT_THEME, isSwitch, SWITCH} from '../lib/theme'
 
@@ -28,31 +32,40 @@
 
   // SPRITE_BACKGROUND_IMG colors: fixed (ADR 017 §12).
   const background = DEFAULT_THEME.background
-  // Switch style (ADR 026): one rounded line, half blue, half red.
+  // Switch style (ADR 026): a console instead of the frame.
   let flat = $derived(isSwitch(st?.config))
-  const flatFrame = `linear-gradient(${SWITCH.background}, ${SWITCH.background}) padding-box, ` +
-    `linear-gradient(90deg, ${SWITCH.left} 50%, ${SWITCH.right} 50%) border-box`
+  // Sideways the console shows a home screen around a smaller strip.
+  const H = SWITCH.home
+  let home = $derived(flat && st && sideways(st.config.startRotation) ? homeState(st, width ?? WORK_WIDTH, H.scale, H.cell) : null)
+  const screen = `${SWITCH.margin + SWITCH.line}px ${SWITCH.margin + SWITCH.rail + SWITCH.line}px`
 </script>
 
 <div class="work" data-el="WorkWindow" style:width={width ? `${width}px` : null}>
   <div class="fill" data-el="View">
     {#if flat}
-      <div class="flat-frame" data-el="SwitchFrame" style:background={flatFrame}
-        style:inset="{SWITCH.margin}px" style:border-width="{SWITCH.line}px"></div>
+      <SwitchFrame />
     {:else}
       <div class="work-inner" data-el="RouletterBackground" style:background={background.inner}></div>
       <Sliced sprite={COMMON_BORDER} tint={background.outer} el="Border" />
     {/if}
   </div>
-  {#if st}
+  {#snippet strip(x: State)}
     <!-- RouletteStrip draws CellsContainer and the arrows over the frame. -->
     <RouletteStrip
-      state={st}
-      offset={frame?.offset ?? st.strip.offset}
+      state={x}
+      offset={frame?.offset ?? x.strip.offset}
       swing={frame?.swing ?? 0}
       covers={frame?.covers}
       {onCellClick}
     />
+  {/snippet}
+  {#if home}
+    <div class="screen" style:inset={screen}>
+      <SwitchHome title={centreTitle(home)} />
+      <div class="stage" style:transform="translateY({-H.up}px) scale({H.scale})">{@render strip(home)}</div>
+    </div>
+  {:else if st}
+    {@render strip(st)}
   {/if}
 </div>
 
@@ -72,11 +85,15 @@
     inset: 0;
   }
 
-  .flat-frame {
+  .screen {
     position: absolute;
-    box-sizing: border-box;
-    border: solid transparent;
-    border-radius: 34px;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
   }
 
   .work-inner {

@@ -23,6 +23,8 @@ for (const rot of [0, 90, 180, 270]) {
 
     test('the outline frames the centre cell', async ({page}, info) => {
       await pickSwitch(page)
+      // The centre cell and the outline ease to their size at rest.
+      await page.waitForTimeout(400)
       const field = await box(page, 'CellsContainer')
       const p = await box(page, 'Pointer')
       expect(p.x + p.width / 2).toBeCloseTo(field.x + field.width / 2, 0)
@@ -37,6 +39,14 @@ for (const rot of [0, 90, 180, 270]) {
       const work = await box(page, 'WorkWindow')
       const frame = await box(page, 'SwitchFrame')
       expect([frame.x - work.x, frame.y - work.y, work.width - frame.width, work.height - frame.height].map(Math.round)).toEqual([28, 28, 56, 56])
+      // Sideways: the home screen, nothing overlapping the outline.
+      await expect(el(page, 'SwitchHome')).toHaveCount(rot % 180 ? 1 : 0)
+      if (rot % 180) {
+        const title = await box(page, 'SwitchTitle')
+        const icons = await box(page, 'SwitchIcons')
+        expect(title.y + title.height).toBeLessThanOrEqual(p.y)
+        expect(icons.y).toBeGreaterThanOrEqual(p.y + p.height)
+      }
       await info.attach('switch', {body: await page.screenshot(), contentType: 'image/png'})
     })
   })

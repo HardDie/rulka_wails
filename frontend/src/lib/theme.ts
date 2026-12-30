@@ -33,15 +33,28 @@ export function isSwitch(c: {style?: string} | null | undefined): boolean {
 // The Switch style: flat colors and lines, no sprites. Sizes in reference px.
 export const SWITCH = {
   background: '#2d2d2d',
-  // Left and right half of the outer frame.
+  // Left and right controller.
   left: '#0ab9e6',
   right: '#ff3c28',
   // Dark band outside the frame: keeps it off the stream's own borders.
   margin: 28,
-  // Width of the frame line.
-  line: 10,
+  // Width of a controller, and of the black bezel around the screen.
+  rail: 96,
+  line: 22,
+  bezel: '#0a0a0a',
   // Outline around the winner place; it replaces the arrows.
-  pointer: '#ffffff',
+  pointer: '#12bfe6',
+  // It breathes to this color and back.
+  breath: '#a5f3ff',
+  // Title of the selected game.
+  accent: '#22cdf2',
+  // Soft light around the outline.
+  glow: '0 0 22px 2px rgba(10, 185, 230, 0.45)',
+  // At rest the centre cell and the outline grow by this factor.
+  pop: 1.07,
+  // Home screen (sideways strip): the strip's scale, its shift up and the
+  // tallest cover that leaves room for the title and the icons.
+  home: {scale: 0.8, up: 30, cell: 712},
   // Closed-mode cover.
   cover: '#454545',
   // The outline grows by this much at full swing.

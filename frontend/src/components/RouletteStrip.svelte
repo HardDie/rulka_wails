@@ -6,7 +6,7 @@
   omits it and its cells take no clicks.
   Geometry lives in lib/strip.ts; motion comes from lib/animator.ts.
   The Switch style (ADR 026) draws bare rounded images and an outline
-  on the winner place instead of cell borders and arrows.
+  on the winner place; both grow at rest, instead of cell borders and arrows.
   Cells carry their file name as `data-tooltip-text` (ImageCell's Tooltip).
 -->
 <script lang="ts">
@@ -25,6 +25,7 @@
     placeImage,
     pointerRect,
     rotation,
+    sideways,
     cellsInRange,
     visibleRange,
     viewSize,
@@ -63,11 +64,18 @@
   let first = $derived(range[0])
   let last = $derived(range[1])
   let cells = $derived(cellsInRange(st, first, last, 0, covers))
+  const NO_CUT = {left: 0, right: 0, top: 0, bottom: 0}
+  const FRAME_EDGE = {w: SWITCH.margin + SWITCH.rail + SWITCH.line, h: SWITCH.margin + SWITCH.line}
   let flat = $derived(isSwitch(cfg))
   let arrowList = $derived(flat ? [] : arrows(cfg, field))
-  // The Switch frame sits inside the window's edge and masks the cells there.
-  let cut = $derived(frameCut(cfg.fieldSize, SWITCH.margin + SWITCH.line))
-  let pointer = $derived(flat ? pointerRect(cfg, field, cut) : null)
+  // Upright, the Switch frame masks the cells at its edge; sideways the
+  // home screen does (WorkWindow).
+  let cut = $derived(sideways(cfg.startRotation) ? NO_CUT : frameCut(cfg.fieldSize, FRAME_EDGE))
+  let pointer = $derived(flat ? pointerRect(cfg, field, cut, SWITCH.pop) : null)
+  // Switch style: at rest the cell under the outline stands out. Only CSS
+  // transitions move it, so a spin costs no extra work per frame.
+  let resting = $derived(flat && !st.spin)
+  const popped = (y: number) => resting && Math.abs(y + offset) < 2
   let smooth = $derived(cfg.imageParameters.filtation)
   // Rulka's CellCover sits on ImageContent: only Closed cells take clicks.
   let clickable = $derived(!!onCellClick && cfg.cellMode === CellMode.Closed)
@@ -90,7 +98,7 @@
   <div
     class="field"
     data-el="CellsContainer"
-    style:clip-path={flat ? `inset(${cut.top}px ${cut.right}px ${cut.bottom}px ${cut.left}px round 24px)` : null}
+    style:clip-path={flat ? `inset(${cut.top}px ${cut.right}px ${cut.bottom}px ${cut.left}px round 10px)` : null}
     style:left="{field.x}px"
     style:top="{field.y}px"
     style:width="{field.w}px"
@@ -103,6 +111,8 @@
         class="cell"
         data-el="ImageCell"
         data-cell={c.index}
+        class:flat
+        style:transform={popped(c.y) ? `scale(${SWITCH.pop})` : null}
         data-item={c.entry?.id ?? 0}
         data-tooltip-text={c.entry?.name}
         style:left="{c.rect.x}px"
@@ -195,6 +205,7 @@
   {/each}
 
   {#if pointer}
+    <!-- Two boxes: the outer eases in and out of rest, the inner ticks. -->
     <div
       class="pointer"
       data-el="Pointer"
@@ -202,9 +213,18 @@
       style:top="{pointer.y}px"
       style:width="{pointer.w}px"
       style:height="{pointer.h}px"
-      style:border-color={SWITCH.pointer}
-      style:transform={swing ? `scale(${1 + SWITCH.pulse * swing})` : null}
-    ></div>
+      style:transform={resting ? `scale(${SWITCH.pop})` : null}
+    >
+      <div
+        class="outline"
+        data-el="PointerOutline"
+        style:border-color={SWITCH.pointer}
+        style:box-shadow={SWITCH.glow}
+        style:transform={swing ? `scale(${1 + SWITCH.pulse * swing})` : null}
+      >
+        <div class="breath" style:border-color={SWITCH.breath}></div>
+      </div>
+    </div>
   {/if}
 </div>
 
@@ -259,15 +279,43 @@
   /* Switch style: round corners. */
   .image.flat,
   .inset.flat {
-    border-radius: 14px;
+    border-radius: 8px;
+  }
+
+  .cell.flat,
+  .pointer {
+    transition: transform 0.22s ease-out;
   }
 
   .pointer {
     position: absolute;
-    box-sizing: border-box;
-    border: 9px solid;
-    border-radius: 26px;
     pointer-events: none;
+  }
+
+  .outline {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border: 8px solid;
+    border-radius: 18px;
+  }
+
+  /* A second line over the first; only its opacity moves (compositor). */
+  .breath {
+    position: absolute;
+    inset: -8px;
+    border: 8px solid;
+    border-radius: 18px;
+    animation: breath 2.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes breath {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   .cover-mask,
