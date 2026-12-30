@@ -29,3 +29,4 @@
 | UC-25 | Set the sound volumes | `frontend/src/components/SettingsPage.svelte` | Implemented | [uc-25-sound-volumes.md](desktop-ui/uc-25-sound-volumes.md) |
 | UC-26 | Update the app | `frontend/src/components/UpdatePanel.svelte` | Implemented | [uc-26-update-app.md](desktop-ui/uc-26-update-app.md) |
 | UC-27 | Use own sound files | `frontend/src/components/SettingsPage.svelte` | Implemented | [uc-27-sound-files.md](desktop-ui/uc-27-sound-files.md) |
+| UC-28 | Choose the roulette style | `frontend/src/components/StylePage.svelte` | Implemented | [uc-28-choose-style.md](desktop-ui/uc-28-choose-style.md) |

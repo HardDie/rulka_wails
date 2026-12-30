@@ -62,7 +62,7 @@ Use option 1.
    1. On every draft change, if no field is red.
    2. A red field sends nothing; the last valid preview stays.
 5. Leaving a page (`resetsOnLeave` in `lib/form.ts`).
-   1. From Settings or OBS, to any other page, with a dirty draft.
+   1. From Settings, Style or OBS, to any other page, with a dirty draft.
    2. The draft becomes `base`; `Discard` is called.
    3. The Save error text is cleared.
    4. The leave dialog is removed.

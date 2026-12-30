@@ -1,6 +1,6 @@
 # Assets
 
-Assets under `frontend/src/assets/`. All of them come from Rulka by Amanwaf (see `NOTICE`), except the fonts. Sounds were re-encoded to mono MP3.
+Assets under `frontend/src/assets/`. All of them come from Rulka by Amanwaf (see `NOTICE`), except the fonts and `iconStyle`. Sounds were re-encoded to mono MP3.
 
 Only what the work window, the OBS page, the panel's Rulka look and the sounds use is kept (ADR 017 §13.3, ADR 020). `TestAssetsDocMatchesFiles` in `assets_doc_test.go` checks that the table under Files lists exactly the files on disk; `TestAssetsAreReferenced` fails when a file under `frontend/src/assets/` is not referenced by app source.
 
@@ -48,10 +48,13 @@ Wine Tahoma has Tahoma's metrics, so text keeps its size and line breaks. CSS sh
 | `icons/iconSettings.png` | Sprite `iconSettings` | 64×64 |  | Nav button Settings (`lib/nav.ts`) |
 | `icons/iconRandomizer.png` | Sprite `iconRandomizer` | 64×64 |  | Nav button Home (`lib/nav.ts`) |
 | `icons/iconYoutubeSettings.png` | Sprite `iconYoutubeSettings` | 64×64 |  | Nav button OBS (`lib/nav.ts`) |
+| `icons/iconStyle.png` | none, made for the port | 64×64 |  | Nav button Style (`lib/nav.ts`) |
 
 ## Not from Rulka
 
-None. The OBS Studio logo used by v0.1.0 was replaced by `iconYoutubeSettings` (owner, 2026-12-02).
+`icons/iconStyle.png`: a paint palette drawn for this project in the style of Rulka's icons (ADR 026). The Switch style uses no image files and no Nintendo assets.
+
+The OBS Studio logo used by v0.1.0 was replaced by `iconYoutubeSettings` (owner, 2026-12-02).
 
 ## App icon
 

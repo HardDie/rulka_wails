@@ -3,9 +3,10 @@
 import iconImageViewer from '../assets/icons/iconImageViewer.png'
 import iconRandomizer from '../assets/icons/iconRandomizer.png'
 import iconSettings from '../assets/icons/iconSettings.png'
+import iconStyle from '../assets/icons/iconStyle.png'
 import iconYoutubeSettings from '../assets/icons/iconYoutubeSettings.png'
 
-export type PageId = 'home' | 'images' | 'settings' | 'obs'
+export type PageId = 'home' | 'images' | 'settings' | 'style' | 'obs'
 
 export interface NavPage {
   id: PageId
@@ -13,7 +14,7 @@ export interface NavPage {
   label: string
   // data-el of the nav button.
   el: string
-  // Icon url: a Rulka sprite, drawn at ICON_SIZE with sharp pixels.
+  // Icon url: a Rulka sprite (Style: our own, same look), drawn at ICON_SIZE with sharp pixels.
   icon: string
 }
 
@@ -24,6 +25,7 @@ export const PAGES: readonly NavPage[] = [
   {id: 'home', label: 'PORT_NAV_HOME', el: 'NavHome', icon: iconRandomizer},
   {id: 'images', label: 'PORT_NAV_IMAGES', el: 'NavImages', icon: iconImageViewer},
   {id: 'settings', label: 'PORT_NAV_SETTINGS', el: 'NavSettings', icon: iconSettings},
+  {id: 'style', label: 'PORT_NAV_STYLE', el: 'NavStyle', icon: iconStyle},
   {id: 'obs', label: 'PORT_NAV_OBS', el: 'NavObs', icon: iconYoutubeSettings},
 ]
 

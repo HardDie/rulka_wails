@@ -3,10 +3,10 @@ import {ariaCurrent, go, ICON_SIZE, isPage, PAGES, START_PAGE} from './nav'
 import {TABLES} from './i18n'
 
 describe('nav', () => {
-  it('has four pages in order, Home first', () => {
-    expect(PAGES.map((p) => p.id)).toEqual(['home', 'images', 'settings', 'obs'])
+  it('has five pages in order, Home first', () => {
+    expect(PAGES.map((p) => p.id)).toEqual(['home', 'images', 'settings', 'style', 'obs'])
     expect(START_PAGE).toBe('home')
-    expect(new Set(PAGES.map((p) => p.el)).size).toBe(4)
+    expect(new Set(PAGES.map((p) => p.el)).size).toBe(5)
   })
 
   it('labels every page in both languages', () => {
@@ -14,14 +14,15 @@ describe('nav', () => {
       expect(TABLES.en[p.label], p.label).toBeTruthy()
       expect(TABLES.ru[p.label], p.label).toBeTruthy()
     }
-    expect(PAGES.map((p) => TABLES.en[p.label])).toEqual(['Home', 'Images', 'Settings', 'OBS'])
+    expect(PAGES.map((p) => TABLES.en[p.label])).toEqual(['Home', 'Images', 'Settings', 'Style', 'OBS'])
   })
 
-  it('gives every page a Rulka icon (P7.4, owner 2026-12-02)', () => {
+  it('gives every page an icon (P7.4; Style: ADR 026)', () => {
     expect(PAGES.map((p) => p.icon.split('/').pop())).toEqual([
       'iconRandomizer.png',
       'iconImageViewer.png',
       'iconSettings.png',
+      'iconStyle.png',
       'iconYoutubeSettings.png',
     ])
     expect(ICON_SIZE).toBe(64)

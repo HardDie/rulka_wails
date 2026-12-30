@@ -14,6 +14,7 @@
    2. Images: the image list.
    3. Settings: the settings.
    4. OBS: the OBS page (UC-20, UC-21).
+   5. Style: the roulette look (UC-28).
 3. That page opens below the nav row.
    1. Its icon is bright; its tab joins the blue frame.
    2. The other icons are dimmed.
@@ -25,7 +26,7 @@
 * **2a. The user clicks the open page:** Nothing changes.
 * **4a. The Images list was scrolled:** It starts at the top next time.
 * **4b. The OBS preview was running:** The iframe and its stream stop.
-* **2b. Unsaved edits, leaving Settings or OBS:** No dialog; they are dropped.
+* **2b. Unsaved edits, leaving Settings, Style or OBS:** No dialog; they are dropped.
   * The windows return to the saved values, then the page opens.
   * Details: UC-24.
 * **2c. Unsaved edits, between Settings and OBS:** Dropped too (UC-24).

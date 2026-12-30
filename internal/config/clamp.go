@@ -119,6 +119,9 @@ func (c Config) Clamp() Config {
 		}
 	}
 	c.CustomSprites = d.CustomSprites
+	if c.Style != StyleSwitch {
+		c.Style = StyleRulka
+	}
 	return c
 }
 

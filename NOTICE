@@ -152,3 +152,10 @@ docs/screenshots/home.png is a screenshot of this port, made by the
 env-gated test in frontend/e2e/home.spec.ts (HOME_SHOT), scaled to 960 px.
 It shows Rulka's sprites and icons (section 4) and numbered test
 images drawn as SVG by frontend/test/states.ts (refImageSvg).
+
+
+9. Assets made for this project
+===============================
+
+frontend/src/assets/icons/iconStyle.png is a paint palette icon drawn for
+this project in the style of Rulka's icons. It is not taken from Rulka.

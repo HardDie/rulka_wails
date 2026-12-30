@@ -292,6 +292,7 @@ export namespace config {
 	    customSounds: Sound[];
 	    customSprites: Sprite[];
 	    recentTextName: string;
+	    style: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Config(source);
@@ -316,6 +317,7 @@ export namespace config {
 	        this.customSounds = this.convertValues(source["customSounds"], Sound);
 	        this.customSprites = this.convertValues(source["customSprites"], Sprite);
 	        this.recentTextName = source["recentTextName"];
+	        this.style = source["style"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

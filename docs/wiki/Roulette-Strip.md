@@ -45,6 +45,16 @@
 * Tints are the fixed `DEFAULT_THEME` of `lib/theme.ts` (ADR 017 §12): cells `cellEven`, the cover `cellOdd`. The arrows' default tint is white, so they are drawn untinted; `config.customSprites` is not read.
 * Each cell with an image carries `data-tooltip-text` with the entry name. The app's `Tooltip` shows it while ALT is held (see [Localization](Localization)); the OBS page mounts no tooltip. As in Rulka, a covered cell still shows its name.
 
+## Switch style
+
+With `config.style` `switch` (ADR 026, `docs/architecture/026-roulette-styles.md`) the same geometry is drawn without sprites:
+
+* No `CellBackground`, `CellBorder` or arrows. `arrowsPresence` and the arrow size have no effect.
+* Images sit in `drawnRect(place, size)`, the box the picture itself takes, so the rounded corners cut the picture and not the bars of `object-fit: contain`.
+* `Pointer` is an outline on `pointerRect(config, field)`: the cell box on the field's centre line, outside the mask. It scales by up to `SWITCH.pulse` with the arrow swing, so it pulses on each tick.
+* Closed-mode covers are flat plates over the whole cell.
+* `WorkWindow.svelte` draws `SwitchFrame` (blue left half, red right half) in place of `RouletterBackground` and `Border`.
+
 ## Versus the references
 
 Playwright (`frontend/e2e/strip.spec.ts`) renders the reference states at 1344×756 and compares with boxes measured on Rulka screenshots (`frontend/test/ref-captures/`):

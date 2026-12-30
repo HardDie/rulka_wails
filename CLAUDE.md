@@ -19,6 +19,7 @@ Rules for agents and contributors.
 7. Exception by owner decision (P6, ADR 017).
    1. The right panel and the settings are simplified.
    2. The work window and the OBS page still match Rulka.
+   3. Other looks are opt-in styles (ADR 026).
 
 ## 2. Stack
 

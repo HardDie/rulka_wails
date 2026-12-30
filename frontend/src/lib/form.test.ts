@@ -270,6 +270,7 @@ describe('leaving a page', () => {
     expect(resetsOnLeave('obs', 'images', true)).toBe(true)
     expect(resetsOnLeave('settings', 'obs', true)).toBe(true)
     expect(resetsOnLeave('obs', 'settings', true)).toBe(true)
+    expect(resetsOnLeave('style', 'home', true)).toBe(true)
     expect(resetsOnLeave('settings', 'settings', true)).toBe(false)
     expect(resetsOnLeave('settings', 'home', false)).toBe(false)
     expect(resetsOnLeave('home', 'images', true)).toBe(false)

@@ -30,6 +30,7 @@ Enums are stored as ints, colors as `{r,g,b,a}` floats (0–1).
 | `customSounds` | `Sound[]` | `[]` | 4 entries | volume 0–1 |
 | `customSprites` | `Sprite[]` | `[]` | 5 entries | forced, see below |
 | `recentTextName` | string | `""` | `""` | kept, not used |
+| `style` | `Style` | `"rulka"` | `"rulka"` | `rulka` or `switch`; anything else becomes `rulka`. The port's own key, not in Rulka (ADR 026) |
 
 Notes:
 

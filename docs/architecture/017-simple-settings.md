@@ -100,7 +100,7 @@ Use options 1, 4, 6, 10 and 12.
    6. A 1 px border, transparent since P8.3 (ADR 020).
       1. Nav y 21–85; the page y 85–1059, 478 px wide.
 3. Navigation.
-   1. `data-el="PanelNav"`: one row of four buttons, 64 px high; icons since P7.4 (§3.10).
+   1. `data-el="PanelNav"`: one row of five buttons, 64 px high; icons since P7.4 (§3.10).
    2. Home, Images, Settings, OBS; start page Home.
    3. The current page has `aria-current="page"`; its tab joins the frame (ADR 020).
    4. Below it, `data-el="PanelPage"`: the open page, `overflow-y: auto`.
@@ -116,7 +116,7 @@ Use options 1, 4, 6, 10 and 12.
        3. OBS: Rulka's `iconYoutubeSettings`.
        4. `PORT_NAV_*` is each button's `aria-label` and hover `title`.
        5. Rulka icons: 64 × 64 sprites, `image-rendering: pixelated`.
-       6. Every nav icon is a Rulka sprite; no vector logo.
+       6. Nav icons are Rulka sprites, but Style (ADR 026); no vector logo.
        7. Open page: full opacity; its tab joins the frame (ADR 020).
        8. Other buttons: 0.7 opacity until hovered.
        9. `lib/nav.ts`: `icon`, `pixel`, `iconSize`.
@@ -442,6 +442,9 @@ Use options 1, 4, 6, 10 and 12.
        3. `Clamp()` keeps `cellCoverage`, clamped to 0.01–1.
        4. Pivot, attach point and `isOn` stay forced.
        5. The app window and the OBS page draw the stored size.
+    11. Looks are back as whole styles (owner decision 2026-12-31, [ADR 026](026-roulette-styles.md)).
+       1. `customSprites` stays forced; the port's `style` key picks the look.
+       2. A fifth page, Style, sits between Settings and OBS.
 13. Code and assets removed.
     1. Each sub-step deletes what it replaces.
        1. P6.2: `Screen`'s tabs, panel sprite, Save button; `lib/tabs.ts`.

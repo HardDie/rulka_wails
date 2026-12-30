@@ -3,6 +3,7 @@
   import HomePage from './components/HomePage.svelte'
   import ImagesPage from './components/ImagesPage.svelte'
   import SettingsPage from './components/SettingsPage.svelte'
+  import StylePage from './components/StylePage.svelte'
   import SaveBar from './components/SaveBar.svelte'
   import ObsPage from './components/ObsPage.svelte'
   import Tooltip from './components/Tooltip.svelte'
@@ -23,7 +24,7 @@
   let sound: Sound | null = null
 
   // Settings form (ADR 017 §7.4): base is the saved form from Go, draft is
-  // what Settings and OBS edit. State events never touch the draft.
+  // what Settings, Style and OBS edit. State events never touch the draft.
   let base = $state.raw<Form | null>(null)
   let draft = $state.raw<Draft | null>(null)
   let saving = $state(false)
@@ -62,7 +63,7 @@
     }
   }
 
-  // Navigation: leaving Settings or OBS without Save drops the edits;
+  // Navigation: leaving Settings, Style or OBS without Save drops the edits;
   // Go applies the saved config again (ADR 024).
   let page = $state<PageId>(START_PAGE)
   function navigate(next: PageId) {
@@ -143,6 +144,13 @@
         <div class="form">
           <div class="scroll" data-el="FormScroll">
             <SettingsPage {draft} {errors} onchange={(d) => (draft = d)} onpicksound={settings.pickSound} />
+          </div>
+          {@render saveBar()}
+        </div>
+      {:else if p === 'style'}
+        <div class="form">
+          <div class="scroll" data-el="FormScroll">
+            <StylePage {draft} onchange={(d) => (draft = d)} />
           </div>
           {@render saveBar()}
         </div>

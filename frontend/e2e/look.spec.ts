@@ -76,7 +76,7 @@ test.describe('Rulka look at 1920x1080', () => {
     expect(inside(frame, panel)).toBe(true)
     expect(Math.abs(frame.y + frame.height - (panel.y + panel.height - 1))).toBeLessThanOrEqual(1)
     expect(await sprite(page, '[data-el="PanelFrame"]')).toMatch(/^url\("data:image\/png/)
-    for (const name of ['NavHome', 'NavImages', 'NavSettings', 'NavObs']) {
+    for (const name of ['NavHome', 'NavImages', 'NavSettings', 'NavStyle', 'NavObs']) {
       expect(await sprite(page, `[data-el="${name}"]`), name).toContain('commonBorderBookmark')
     }
     // The open tab is above the frame line; the others are under it.

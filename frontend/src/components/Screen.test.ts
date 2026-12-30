@@ -20,16 +20,16 @@ describe('Screen', () => {
     }
   })
 
-  it('has four icon nav buttons with accessible names, no text (P7.4)', () => {
+  it('has five icon nav buttons with accessible names, no text (P7.4)', () => {
     const {container} = render(Screen)
     const buttons = [...el(container, 'PanelNav').querySelectorAll('button')]
-    expect(buttons.map((b) => b.dataset.el)).toEqual(['NavHome', 'NavImages', 'NavSettings', 'NavObs'])
-    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Главная', 'Картинки', 'Настройки', 'OBS'])
-    expect(buttons.map((b) => b.title)).toEqual(['Главная', 'Картинки', 'Настройки', 'OBS'])
-    expect(buttons.map((b) => b.textContent!.trim())).toEqual(['', '', '', ''])
+    expect(buttons.map((b) => b.dataset.el)).toEqual(['NavHome', 'NavImages', 'NavSettings', 'NavStyle', 'NavObs'])
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Главная', 'Картинки', 'Настройки', 'Стиль', 'OBS'])
+    expect(buttons.map((b) => b.title)).toEqual(['Главная', 'Картинки', 'Настройки', 'Стиль', 'OBS'])
+    expect(buttons.map((b) => b.textContent!.trim())).toEqual(['', '', '', '', ''])
     const imgs = buttons.map((b) => b.querySelector('img')!)
-    expect(imgs.map((i) => i.alt)).toEqual(['', '', '', ''])
-    expect(imgs.map((i) => i.getAttribute('width'))).toEqual(['64', '64', '64', '64'])
+    expect(imgs.map((i) => i.alt)).toEqual(['', '', '', '', ''])
+    expect(imgs.map((i) => i.getAttribute('width'))).toEqual(['64', '64', '64', '64', '64'])
   })
 
   it('opens Home and mounts only the open page', async () => {
@@ -40,7 +40,7 @@ describe('Screen', () => {
     expect(container.querySelectorAll('[data-el="Body"]')).toHaveLength(1)
     expect(el(container, 'Body').textContent).toBe('home')
 
-    for (const [name, id] of [['NavImages', 'images'], ['NavSettings', 'settings'], ['NavObs', 'obs'], ['NavHome', 'home']]) {
+    for (const [name, id] of [['NavImages', 'images'], ['NavSettings', 'settings'], ['NavStyle', 'style'], ['NavObs', 'obs'], ['NavHome', 'home']]) {
       await fireEvent.click(el(container, name))
       expect(current()).toEqual([name])
       expect(container.querySelectorAll('[data-el="Body"]')).toHaveLength(1)

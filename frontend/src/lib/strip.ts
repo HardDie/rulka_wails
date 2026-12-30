@@ -99,6 +99,17 @@ export function placeImage(box: Rect, img: Size, fill: number): ImagePlace | nul
   return {rect: box, fit: 'contain'}
 }
 
+// The box the picture itself takes inside `place` (object-fit resolved),
+// so rounded corners cut the picture, not the empty bars around it.
+export function drawnRect(place: ImagePlace, img: Size): Rect {
+  const r = place.rect
+  if (place.fit === 'fill') return r
+  const k = Math.min(r.w / img.w, r.h / img.h)
+  const w = img.w * k
+  const h = img.h * k
+  return {x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h}
+}
+
 // One cell to draw.
 export interface CellView {
   // Strip index (first + k).
@@ -204,6 +215,13 @@ export function arrows(c: Config, field: Rect): ArrowView[] {
   if (c.arrowsPresence?.[0]) add('left', cx - reach)
   if (c.arrowsPresence?.[1]) add('right', cx + reach)
   return out
+}
+
+// The Switch style's pointer (ADR 026): the cell box on the field's centre
+// line, where the winner stops, in the local frame.
+export function pointerRect(c: Config, field: Rect): Rect {
+  const {w, h} = cellSize(c)
+  return {x: field.x + (field.w - w) / 2, y: field.y + (field.h - h) / 2, w, h}
 }
 
 // RouletteArrow.maxAngle in Unity degrees (counter-clockwise).

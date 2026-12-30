@@ -29,7 +29,7 @@ test.describe('language switch', () => {
     // The nav row is always mounted; it follows the language.
     const names = el(page, 'PanelNav').locator('button')
     await expect(names.nth(0)).toHaveAccessibleName('Home')
-    expect(await names.evaluateAll((b) => b.map((x) => x.getAttribute('aria-label')))).toEqual(['Home', 'Images', 'Settings', 'OBS'])
+    expect(await names.evaluateAll((b) => b.map((x) => x.getAttribute('aria-label')))).toEqual(['Home', 'Images', 'Settings', 'Style', 'OBS'])
     await expect(el(page, 'SetLanguage').locator('h2')).toHaveText('Language')
     await el(page, 'NavHome').click()
     await expect(homeRoll(page)).toHaveText('Roll')
@@ -92,7 +92,7 @@ test.describe('tooltips', () => {
 
   test('the panel has no tooltips', async ({page}) => {
     await page.goto('/')
-    for (const nav of ['NavHome', 'NavImages', 'NavSettings', 'NavObs']) {
+    for (const nav of ['NavHome', 'NavImages', 'NavSettings', 'NavStyle', 'NavObs']) {
       await el(page, nav).click()
       await expect(el(page, 'Panel').locator('[data-tooltip], [data-tooltip-text]'), nav).toHaveCount(0)
     }

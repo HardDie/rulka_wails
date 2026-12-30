@@ -11,7 +11,7 @@
   import type {State} from '../lib/model'
   import type {Frame} from '../lib/animator'
   import {COMMON_BORDER} from '../lib/sprites'
-  import {DEFAULT_THEME} from '../lib/theme'
+  import {DEFAULT_THEME, isSwitch, SWITCH} from '../lib/theme'
 
   interface Props {
     // Roulette state; null: frame and background only.
@@ -28,12 +28,20 @@
 
   // SPRITE_BACKGROUND_IMG colors: fixed (ADR 017 §12).
   const background = DEFAULT_THEME.background
+  // Switch style (ADR 026): one rounded line, half blue, half red.
+  let flat = $derived(isSwitch(st?.config))
+  const flatFrame = `linear-gradient(${SWITCH.background}, ${SWITCH.background}) padding-box, ` +
+    `linear-gradient(90deg, ${SWITCH.left} 50%, ${SWITCH.right} 50%) border-box`
 </script>
 
 <div class="work" data-el="WorkWindow" style:width={width ? `${width}px` : null}>
   <div class="fill" data-el="View">
-    <div class="work-inner" data-el="RouletterBackground" style:background={background.inner}></div>
-    <Sliced sprite={COMMON_BORDER} tint={background.outer} el="Border" />
+    {#if flat}
+      <div class="flat-frame" data-el="SwitchFrame" style:background={flatFrame}></div>
+    {:else}
+      <div class="work-inner" data-el="RouletterBackground" style:background={background.inner}></div>
+      <Sliced sprite={COMMON_BORDER} tint={background.outer} el="Border" />
+    {/if}
   </div>
   {#if st}
     <!-- RouletteStrip draws CellsContainer and the arrows over the frame. -->
@@ -61,6 +69,14 @@
   .fill {
     position: absolute;
     inset: 0;
+  }
+
+  .flat-frame {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border: 10px solid transparent;
+    border-radius: 34px;
   }
 
   .work-inner {

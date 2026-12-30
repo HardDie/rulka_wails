@@ -16,6 +16,7 @@
 | P9 | Sound files | [phase-9-sound-files.md](phase-9-sound-files.md) | Done |
 | P10 | Live settings preview | [phase-10-live-preview.md](phase-10-live-preview.md) | Done |
 | P11 | OBS source size | [phase-11-obs-source-size.md](phase-11-obs-source-size.md) | Done |
+| P12 | Roulette styles | [phase-12-styles.md](phase-12-styles.md) | Done |
 
 ## 2. Order
 
@@ -30,6 +31,7 @@
 9. P9 needs P6 (the Settings page).
 10. P10 needs P6 and P9.
 11. P11 needs P4 and P6.
+12. P12 needs P6 and P10.
 
 ## 3. Sub-step format
 

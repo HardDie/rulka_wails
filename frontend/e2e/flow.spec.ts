@@ -152,6 +152,23 @@ test('load folder, spin, delete winner: the OBS page stays in sync', async ({pag
   expect(await imageNames(page)).toEqual(after.items.map((x) => x.name))
   await expect(el(page, 'ImagesCount')).toHaveText('9')
 
+  // 6. The Switch style (ADR 026): OBS follows the preview; Save keeps it,
+  // and the cells keep their images.
+  await el(page, 'NavStyle').click()
+  await el(page, 'Style/switch').click()
+  for (const p of [page, obs]) {
+    await expect(el(p, 'SwitchFrame')).toBeVisible()
+    await expect(el(p, 'Pointer')).toBeVisible()
+    await expect(el(p, 'ArrowRight')).toHaveCount(0)
+  }
+  await el(page, 'SaveChanges').click()
+  await expect(el(page, 'SaveChanges')).toBeDisabled()
+  await el(page, 'NavHome').click()
+  await expect(el(page, 'SwitchFrame')).toBeVisible()
+  await expect(el(obs, 'SwitchFrame')).toBeVisible()
+  expect(await strip(page)).toEqual(emptied)
+  expect(await strip(obs)).toEqual(emptied)
+
   await obs.close()
   expect(errors).toEqual([])
 })

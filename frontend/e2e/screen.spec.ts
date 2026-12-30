@@ -28,6 +28,7 @@ const NAV: [string, string, string][] = [
   ['NavHome', 'Главная', 'HomePage'],
   ['NavImages', 'Картинки', 'ImagesPage'],
   ['NavSettings', 'Настройки', 'SettingsPage'],
+  ['NavStyle', 'Стиль', 'StylePage'],
   ['NavObs', 'OBS', 'ObsPage'],
 ]
 
@@ -51,12 +52,12 @@ test.describe('screen frame at 1920x1080', () => {
     })
   }
 
-  test('nav: four icon buttons in one row, Home open', async ({page}) => {
+  test('nav: five icon buttons in one row, Home open', async ({page}) => {
     await page.goto('/')
     const buttons = page.locator('[data-el="PanelNav"] button')
-    await expect(buttons).toHaveCount(4)
+    await expect(buttons).toHaveCount(5)
     // Icon only: no visible text; the name is aria-label and the hover title.
-    await expect(buttons).toHaveText(['', '', '', ''])
+    await expect(buttons).toHaveText(['', '', '', '', ''])
     for (const [name, label] of NAV) {
       await expect(page.getByRole('button', {name: label, exact: true}), name).toHaveAttribute('data-el', name)
       await expect(page.locator(`[data-el="${name}"]`), name).toHaveAttribute('title', label)
@@ -65,17 +66,18 @@ test.describe('screen frame at 1920x1080', () => {
       // Loaded, not a broken image.
       expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), name).toBe(true)
     }
-    // Rulka's icons: 64 x 64, sharp pixels.
+    // 64 x 64, sharp pixels.
     const icons = page.locator('[data-el="PanelNav"] img')
     const looks = await icons.evaluateAll((list) =>
       list.map((i) => [i.getBoundingClientRect().width, getComputedStyle(i).imageRendering]),
     )
-    expect(looks).toEqual(Array(4).fill([64, 'pixelated']))
+    expect(looks).toEqual(Array(5).fill([64, 'pixelated']))
     const files = await icons.evaluateAll((list) => list.map((i) => (i as HTMLImageElement).src.split('/').pop()))
     expect(files.map((f) => f!.replace(/\?.*$/, ''))).toEqual([
       'iconRandomizer.png',
       'iconImageViewer.png',
       'iconSettings.png',
+      'iconStyle.png',
       'iconYoutubeSettings.png',
     ])
     await expect(page.locator('[aria-current="page"]')).toHaveAttribute('data-el', 'NavHome')
@@ -115,7 +117,7 @@ test.describe('screen frame at 1920x1080', () => {
     test.skip(!NAV_SHOT, 'set NAV_SHOT to a PNG path')
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
-    await expect(page.locator('[data-el="PanelNav"] img')).toHaveCount(4)
+    await expect(page.locator('[data-el="PanelNav"] img')).toHaveCount(5)
     mkdirSync(dirname(NAV_SHOT!), {recursive: true})
     await page.locator('[data-el="PanelNav"]').screenshot({path: NAV_SHOT!})
   })

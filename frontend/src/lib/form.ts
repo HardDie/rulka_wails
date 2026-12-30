@@ -384,7 +384,7 @@ export function parseDigits(raw: string): {text: string; value: number} {
 // ---- Leaving ----
 
 // Pages that edit the draft (ADR 017 §7.6).
-export const DRAFT_PAGES = ['settings', 'obs'] as const
+export const DRAFT_PAGES = ['settings', 'style', 'obs'] as const
 
 // Leaving `from` for any other page drops unsaved edits (ADR 024):
 // the draft and the work window go back to the saved form.

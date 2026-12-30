@@ -44,7 +44,7 @@ The builds are not signed, so the OS warns on the first start.
 
 ## Use
 
-The panel on the right has four pages: Home, Images, Settings and OBS (icons at the top; hover for the name).
+The panel on the right has five pages: Home, Images, Settings, Style and OBS (icons at the top; hover for the name).
 
 1. **Images**: "Load folder" or "Load image" (`.png`, `.jpg`). "Remove" or "Clear" take images off the list; files on disk are not touched.
 2. **Home**: "Roll" spins, "Stop" slows it down to a winner. "Delete winner" removes the image on the centre line from the list. "Shuffle" puts new images in the cells.

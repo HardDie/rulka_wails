@@ -216,7 +216,7 @@ test.describe('settings page', () => {
     await save(page).click()
     await expect(save(page)).toBeDisabled()
     await expect(el(page, 'NavHome')).toHaveAccessibleName('Home')
-    expect(await el(page, 'PanelNav').locator('button').evaluateAll((b) => b.map((x) => x.title))).toEqual(['Home', 'Images', 'Settings', 'OBS'])
+    expect(await el(page, 'PanelNav').locator('button').evaluateAll((b) => b.map((x) => x.title))).toEqual(['Home', 'Images', 'Settings', 'Style', 'OBS'])
     await expect(el(page, 'SetSpin').locator('h2')).toHaveText('Spin')
     expect((await saves(page)).map((f) => f.language)).toEqual(['en'])
     await page.reload()

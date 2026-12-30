@@ -37,6 +37,16 @@ const (
 	FillFull
 )
 
+// Style is the look of the work window and the OBS page (ADR 026).
+// It is the port's own field; Rulka's JSON has no such key.
+type Style string
+
+// Styles.
+const (
+	StyleRulka  Style = "rulka"
+	StyleSwitch Style = "switch"
+)
+
 // Element IDs of the custom sprites.
 const (
 	SpriteBackground = "SPRITE_BACKGROUND_IMG"
@@ -148,6 +158,7 @@ type Config struct {
 	CustomSounds    []Sound         `json:"customSounds"`
 	CustomSprites   []Sprite        `json:"customSprites"`
 	RecentTextName  string          `json:"recentTextName"`
+	Style           Style           `json:"style"`
 }
 
 func uniform(v float64) ContentSize {
@@ -181,6 +192,7 @@ func Constructor() Config {
 		FieldSize:     uniform(10),
 		CustomSounds:  []Sound{},
 		CustomSprites: []Sprite{},
+		Style:         StyleRulka,
 	}
 }
 
