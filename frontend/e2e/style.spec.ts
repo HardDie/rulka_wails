@@ -17,7 +17,9 @@ async function pickSwitch(page: Page) {
 
 for (const rot of [0, 90, 180, 270]) {
   test.describe(`at ${rot}°`, () => {
-    test.use({wailsState: refState(rot)})
+    const st = refState(rot)
+    st.config.cellWidth = 710
+    test.use({wailsState: st})
 
     test('the outline frames the centre cell', async ({page}, info) => {
       await pickSwitch(page)
@@ -31,6 +33,10 @@ for (const rot of [0, 90, 180, 270]) {
       }))
       const same = cells.filter((c) => [p.x, p.y, p.width, p.height].every((v, i) => Math.abs(v - c[i]) <= 1.5))
       expect(same).toHaveLength(1)
+      // A dark band keeps the frame off the window's edge.
+      const work = await box(page, 'WorkWindow')
+      const frame = await box(page, 'SwitchFrame')
+      expect([frame.x - work.x, frame.y - work.y, work.width - frame.width, work.height - frame.height].map(Math.round)).toEqual([28, 28, 56, 56])
       await info.attach('switch', {body: await page.screenshot(), contentType: 'image/png'})
     })
   })

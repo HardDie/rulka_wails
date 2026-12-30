@@ -48,6 +48,10 @@ Use option 1.
    4. A white outline on the winner place replaces the arrows.
    5. The outline pulses on each tick, by the arrow swing.
    6. Closed-mode covers are flat grey plates.
+   7. A 28 px dark band stays outside the frame.
+      1. On stream the frame no longer merges with the scene's borders.
+      2. The frame masks the cells at its line.
+      3. The outline shrinks to fit inside the frame.
 4. Geometry and motion are the same in both styles.
    1. The outline is one cell in size.
    2. No setting changes with the style.

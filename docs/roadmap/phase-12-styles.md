@@ -11,6 +11,7 @@ Owner decisions (2026-12-31):
 | ID | Sub-step | Status |
 |----|----------|--------|
 | P12.1 | Style page, Switch style | Done |
+| P12.2 | Dark band around the Switch frame | Done |
 
 ## P12.1. Style page, Switch style
 
@@ -25,3 +26,11 @@ Owner decisions (2026-12-31):
    2. Vitest: the page, both looks, geometry.
    3. Playwright: preview, save, reset, outline place.
 5. Done when: both windows show the saved style.
+
+## P12.2. Dark band around the Switch frame
+
+1. Goal: on stream the frame does not merge with the scene's borders.
+2. Inputs: P12.1, ADR 026.
+3. Outputs: `SWITCH.margin`, `frameCut`; ADR 026 §3.7.
+4. Tests: Vitest geometry; Playwright band at every rotation.
+5. Done when: a dark band shows on all four sides.

@@ -21,6 +21,7 @@
     contentBox,
     drawnRect,
     fieldRect,
+    frameCut,
     placeImage,
     pointerRect,
     rotation,
@@ -64,7 +65,9 @@
   let cells = $derived(cellsInRange(st, first, last, 0, covers))
   let flat = $derived(isSwitch(cfg))
   let arrowList = $derived(flat ? [] : arrows(cfg, field))
-  let pointer = $derived(flat ? pointerRect(cfg, field) : null)
+  // The Switch frame sits inside the window's edge and masks the cells there.
+  let cut = $derived(frameCut(cfg.fieldSize, SWITCH.margin + SWITCH.line))
+  let pointer = $derived(flat ? pointerRect(cfg, field, cut) : null)
   let smooth = $derived(cfg.imageParameters.filtation)
   // Rulka's CellCover sits on ImageContent: only Closed cells take clicks.
   let clickable = $derived(!!onCellClick && cfg.cellMode === CellMode.Closed)
@@ -86,8 +89,8 @@
 >
   <div
     class="field"
-    class:flat
     data-el="CellsContainer"
+    style:clip-path={flat ? `inset(${cut.top}px ${cut.right}px ${cut.bottom}px ${cut.left}px round 24px)` : null}
     style:left="{field.x}px"
     style:top="{field.y}px"
     style:width="{field.w}px"
@@ -253,11 +256,7 @@
     pointer-events: none;
   }
 
-  /* Switch style: round corners; the field follows the outer frame's. */
-  .field.flat {
-    border-radius: 24px;
-  }
-
+  /* Switch style: round corners. */
   .image.flat,
   .inset.flat {
     border-radius: 14px;

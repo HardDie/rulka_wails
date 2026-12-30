@@ -3,7 +3,7 @@ import {render} from '@testing-library/svelte'
 import {describe, expect, it} from 'vitest'
 import WorkWindow from './WorkWindow.svelte'
 import {refState} from '../../test/states'
-import {drawnRect, pointerRect} from '../lib/strip'
+import {drawnRect, frameCut, pointerRect} from '../lib/strip'
 import {isSwitch} from '../lib/theme'
 
 const all = (c: HTMLElement, name: string) => [...c.querySelectorAll<HTMLElement>(`[data-el="${name}"]`)]
@@ -45,7 +45,16 @@ describe('Switch style', () => {
   })
 
   it('pointerRect is the cell box in the middle of the field', () => {
-    expect(pointerRect(state().config, {x: 10, y: 10, w: 1366, h: 1020})).toEqual({x: 193, y: 422, w: 1000, h: 196})
+    const cut = {left: 28, right: 28, top: 28, bottom: 28}
+    expect(pointerRect(state().config, {x: 10, y: 10, w: 1366, h: 1020}, cut)).toEqual({x: 193, y: 422, w: 1000, h: 196})
+    // Sideways a 1000 px cell nearly fills the field: the outline stays inside the frame.
+    expect(pointerRect(state(90).config, {x: 10, y: 10, w: 1020, h: 1366}, cut)).toMatchObject({x: 50, w: 940})
+  })
+
+  it('the frame leaves a band around it and cuts the cells at its line', () => {
+    const {container} = render(WorkWindow, {state: state()})
+    expect(all(container, 'SwitchFrame')[0].style.inset).toBe('28px')
+    expect(frameCut({left: 10, right: 0, top: 50, bottom: 38}, 38)).toEqual({left: 28, right: 38, top: 0, bottom: 0})
   })
 
   it('drawnRect resolves object-fit', () => {

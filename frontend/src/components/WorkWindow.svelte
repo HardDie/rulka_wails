@@ -37,7 +37,8 @@
 <div class="work" data-el="WorkWindow" style:width={width ? `${width}px` : null}>
   <div class="fill" data-el="View">
     {#if flat}
-      <div class="flat-frame" data-el="SwitchFrame" style:background={flatFrame}></div>
+      <div class="flat-frame" data-el="SwitchFrame" style:background={flatFrame}
+        style:inset="{SWITCH.margin}px" style:border-width="{SWITCH.line}px"></div>
     {:else}
       <div class="work-inner" data-el="RouletterBackground" style:background={background.inner}></div>
       <Sliced sprite={COMMON_BORDER} tint={background.outer} el="Border" />
@@ -73,9 +74,8 @@
 
   .flat-frame {
     position: absolute;
-    inset: 0;
     box-sizing: border-box;
-    border: 10px solid transparent;
+    border: solid transparent;
     border-radius: 34px;
   }
 

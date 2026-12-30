@@ -217,10 +217,23 @@ export function arrows(c: Config, field: Rect): ArrowView[] {
   return out
 }
 
+// How far the Switch frame, `edge` px deep, reaches into the field on each
+// side (ADR 026); 0 where the field padding already clears it.
+export function frameCut(pad: Sides, edge: number): Sides {
+  const cut = (v: number) => Math.max(edge - v, 0)
+  return {left: cut(pad.left), right: cut(pad.right), top: cut(pad.top), bottom: cut(pad.bottom)}
+}
+
+// Least gap between the pointer and the Switch frame.
+export const POINTER_GAP = 12
+
 // The Switch style's pointer (ADR 026): the cell box on the field's centre
-// line, where the winner stops, in the local frame.
-export function pointerRect(c: Config, field: Rect): Rect {
-  const {w, h} = cellSize(c)
+// line, where the winner stops, in the local frame. Across the strip it
+// stays inside the frame, which cuts `cut` off the field.
+export function pointerRect(c: Config, field: Rect, cut: Sides): Rect {
+  const cell = cellSize(c)
+  const h = cell.h
+  const w = Math.max(Math.min(cell.w, field.w - 2 * (Math.max(cut.left, cut.right) + POINTER_GAP)), 0)
   return {x: field.x + (field.w - w) / 2, y: field.y + (field.h - h) / 2, w, h}
 }
 

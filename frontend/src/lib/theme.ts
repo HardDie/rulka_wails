@@ -36,6 +36,10 @@ export const SWITCH = {
   // Left and right half of the outer frame.
   left: '#0ab9e6',
   right: '#ff3c28',
+  // Dark band outside the frame: keeps it off the stream's own borders.
+  margin: 28,
+  // Width of the frame line.
+  line: 10,
   // Outline around the winner place; it replaces the arrows.
   pointer: '#ffffff',
   // Closed-mode cover.
